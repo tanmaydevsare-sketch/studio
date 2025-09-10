@@ -6,7 +6,7 @@ import {
     Home, BookOpen, PlusSquare, Users, LogOut, Shield, Briefcase, Building, User, UserSquare, 
     GraduationCap, Contact, HeartHandshake, Wrench, BarChart, Globe, Ticket, Server, 
     DollarSign, UserCheck, MessageSquare, LineChart, Edit, Video, Book, Star,
-    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon
+    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 

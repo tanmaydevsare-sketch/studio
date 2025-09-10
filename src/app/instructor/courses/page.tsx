@@ -2,11 +2,13 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Video, FileText, HelpCircle, Puzzle, MousePointerClick, Zap, Layers, Bot, Edit } from 'lucide-react';
 import { courses } from '@/lib/data';
+import type { Course } from '@/lib/types';
 import { CourseCard } from '@/components/course-card';
 import { CourseListItem } from '@/components/course-list-item';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -18,24 +20,89 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogDescription,
+  DialogFooter,
+  DialogClose,
 } from "@/components/ui/dialog"
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { useToast } from '@/hooks/use-toast';
 
 type ViewType = 'list' | 'grid' | 'table';
 
-const lessonTypes = [
-    { icon: Video, title: 'Video Lessons', description: 'Upload your own videos or link to external services to deliver a classic classroom-style experience.' },
-    { icon: FileText, title: 'Document/Text Lessons', description: 'Perfect for articles, detailed explanations, transcripts, or tutorials with rich text formatting and code blocks.' },
-    { icon: HelpCircle, title: 'Quizzes', description: 'A general container for assessments, leading to a more complex quiz builder.' },
-    { icon: List, title: 'Multiple Choice Questions (MCQ)', description: 'Create questions with several options and designate the correct answer for automated grading.' },
-    { icon: Puzzle, title: 'Drag & Drop Activities', description: 'An interactive way to test matching concepts, like connecting terms to their definitions.' },
-    { icon: MousePointerClick, title: 'Interactive Scenarios', description: 'Present real-world situations where students make choices and receive immediate feedback on the consequences.' },
-    { icon: Layers, title: 'Flashcards', description: 'A simple and effective tool for memorization with a term on one side and its definition on the other.' },
-    { icon: Bot, title: 'AI Chat Roleplay', description: 'Set up simulated conversations with an AI bot to train students in specific skills like customer support or negotiations.' },
-];
+const newCourseSchema = z.object({
+  title: z.string().min(5, {
+    message: 'Title must be at least 5 characters.',
+  }),
+  description: z.string().min(20, {
+    message: 'Description must be at least 20 characters.',
+  }),
+  category: z.string({
+    required_error: "Please select a category.",
+  }),
+});
+
 
 export default function MyCoursesPage() {
   const [view, setView] = useState<ViewType>('list');
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof newCourseSchema>>({
+      resolver: zodResolver(newCourseSchema),
+      defaultValues: {
+          title: '',
+          description: '',
+      },
+  });
+
+  function onSubmit(values: z.infer<typeof newCourseSchema>) {
+      // In a real app, this would be an API call.
+      // Here, we simulate creating a new course.
+      const newCourseId = values.title.toLowerCase().replace(/\s+/g, '-').slice(0, 50);
+      const newCourse: Course = {
+          id: newCourseId,
+          title: values.title,
+          description: values.description,
+          category: values.category,
+          instructor: 'Jane Doe', // Assuming the logged in user
+          imageUrl: 'https://picsum.photos/seed/newcourse/600/400',
+          imageHint: 'abstract illustration',
+          modules: [],
+      };
+
+      // This part is a simulation. In a real app, you'd update your data source.
+      // We are not actually modifying the file here.
+      console.log("New course created:", newCourse);
+
+      toast({
+          title: "Course Created!",
+          description: `"${values.title}" has been successfully created.`,
+      });
+      
+      // Close the dialog and redirect
+      document.getElementById('close-dialog-button')?.click();
+      router.push(`/instructor/courses/${newCourseId}/edit`);
+  }
 
   const instructorCourses = courses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith');
 
@@ -56,45 +123,72 @@ export default function MyCoursesPage() {
                         Start Building
                     </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-3xl">
+                <DialogContent className="max-w-xl">
                     <DialogHeader>
-                        <DialogTitle className="text-2xl font-heading">The Academix Course Builder</DialogTitle>
+                        <DialogTitle className="text-2xl font-heading">Create a New Course</DialogTitle>
                         <DialogDescription>
-                            An overview of the tools at your disposal to create engaging learning experiences.
+                            Fill out the basic details for your new course. You can add content later.
                         </DialogDescription>
                     </DialogHeader>
-                    <ScrollArea className="max-h-[70vh]">
-                        <div className="pr-6 space-y-6">
-                            <div>
-                                <h3 className="text-lg font-semibold font-heading mb-2">Foundational Building Blocks</h3>
-                                <p className="text-muted-foreground mb-4">These are the foundational pieces for organizing your course.</p>
-                                <ul className="space-y-3 list-disc list-inside">
-                                    <li><span className="font-semibold">Modules:</span> The main sections or chapters of your course (e.g., "Week 1: Introduction").</li>
-                                    <li><span className="font-semibold">Lessons:</span> The individual content pieces within each module, which can be any of the types below.</li>
-                                    <li><span className="font-semibold">Drag-and-Drop Interface:</span> The entire structure is fluid. You can drag and drop modules and lessons to reorder the course flow at any time.</li>
-                                </ul>
-                            </div>
-
-                            <div className="border-t pt-6">
-                                <h3 className="text-lg font-semibold font-heading mb-2">Interactive Lesson Types</h3>
-                                <p className="text-muted-foreground mb-4">This is where the course builder truly shines. Mix and match these types to keep learners engaged.</p>
-                                <div className="space-y-4">
-                                    {lessonTypes.map(lt => {
-                                        const Icon = lt.icon;
-                                        return (
-                                            <div key={lt.title} className="flex items-start gap-4">
-                                                <Icon className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
-                                                <div>
-                                                    <h4 className="font-semibold">{lt.title}</h4>
-                                                    <p className="text-sm text-muted-foreground">{lt.description}</p>
-                                                </div>
-                                            </div>
-                                        )
-                                    })}
-                                </div>
-                            </div>
-                        </div>
-                    </ScrollArea>
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pt-4">
+                            <FormField
+                                control={form.control}
+                                name="title"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Course Title</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="e.g., 'Mastering Next.js 14'" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="description"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Course Description</FormLabel>
+                                        <FormControl>
+                                            <Textarea placeholder="Describe what students will learn..." {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="category"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Category</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select a course category" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                <SelectItem value="programming">Programming</SelectItem>
+                                                <SelectItem value="design">Design</SelectItem>
+                                                <SelectItem value="business">Business</SelectItem>
+                                                <SelectItem value="marketing">Marketing</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                  <Button type="button" variant="ghost" id="close-dialog-button">Cancel</Button>
+                                </DialogClose>
+                                <Button type="submit">Create and Edit</Button>
+                            </DialogFooter>
+                        </form>
+                    </Form>
                 </DialogContent>
             </Dialog>
             <Button asChild variant="secondary">

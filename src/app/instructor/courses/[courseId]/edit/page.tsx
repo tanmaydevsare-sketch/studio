@@ -5,8 +5,13 @@ import { notFound, useParams } from 'next/navigation';
 import { courses } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Settings } from 'lucide-react';
+import { ArrowLeft, Book, Settings, Trash2 } from 'lucide-react';
 import { CourseBuilder } from '@/components/course-builder';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function CourseEditPage() {
     const params = useParams();
@@ -25,23 +30,67 @@ export default function CourseEditPage() {
                         <ArrowLeft className="h-4 w-4" />
                         Back to My Courses
                     </Link>
-                    <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Course Builder: {course.title}</h2>
+                    <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">{course.title}</h2>
                     <p className="mt-1 text-muted-foreground">
-                        Drag and drop modules and lessons to structure your course.
+                        Use the tabs below to build and configure your course.
                     </p>
                 </div>
-                <div className="flex gap-2">
-                    <Button variant="outline" asChild>
-                        <Link href={`/instructor/courses/${course.id}/settings`}>
-                           <Settings className="mr-2 h-4 w-4" />
-                           Settings
-                        </Link>
-                    </Button>
-                    <Button>Publish</Button>
-                </div>
+                <Button>Publish</Button>
             </div>
 
-            <CourseBuilder course={course} />
+            <Tabs defaultValue="structure" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="setup">
+                        <Settings className="mr-2 h-4 w-4" />
+                        Course Setup
+                    </TabsTrigger>
+                    <TabsTrigger value="structure">
+                        <Book className="mr-2 h-4 w-4" />
+                        Structure & Content
+                    </TabsTrigger>
+                     <TabsTrigger value="settings">
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Danger Zone
+                    </TabsTrigger>
+                </TabsList>
+                <TabsContent value="setup" className="py-6">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>General Information</CardTitle>
+                            <CardDescription>Update the basic details of your course.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="course-title">Course Title</Label>
+                                <Input id="course-title" defaultValue={course.title} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="course-description">Course Description</Label>
+                                <Textarea id="course-description" className="min-h-[120px]" defaultValue={course.description} />
+                            </div>
+                            <Button>Save Changes</Button>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+                <TabsContent value="structure" className="py-6">
+                    <CourseBuilder course={course} />
+                </TabsContent>
+                <TabsContent value="settings" className="py-6">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Danger Zone</CardTitle>
+                            <CardDescription>Manage destructive actions for this course.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex justify-between items-center">
+                            <div>
+                                <p className="font-semibold">Delete this course</p>
+                                <p className="text-sm text-muted-foreground">Once you delete a course, there is no going back. Please be certain.</p>
+                            </div>
+                            <Button variant="destructive">Delete Course</Button>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            </Tabs>
         </div>
     )
 }

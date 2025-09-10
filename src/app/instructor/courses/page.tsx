@@ -14,19 +14,42 @@ import { CourseListItem } from '@/components/course-list-item';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogTrigger,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 type ViewType = 'list' | 'grid' | 'table';
 
 export default function MyCoursesPage() {
   const [view, setView] = useState<ViewType>('list');
+  const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
+  const [newCourseTitle, setNewCourseTitle] = useState('');
   const router = useRouter();
   const { toast } = useToast();
 
   const handleCreateFromScratch = () => {
-    const newCourseId = `new-course-${Date.now()}`;
+    if (!newCourseTitle.trim()) {
+        toast({
+            variant: 'destructive',
+            title: "Title is required",
+            description: "Please enter a title for your new course.",
+        });
+        return;
+    }
+
+    const newCourseId = `new-${newCourseTitle.toLowerCase().replace(/\s+/g, '-').slice(0, 30)}-${Date.now()}`;
     const newCourse: Course = {
         id: newCourseId,
-        title: 'New Course',
+        title: newCourseTitle,
         description: 'Start building your new course by adding a description and creating modules and lessons.',
         category: 'Uncategorized',
         instructor: 'Jane Doe', // Assuming the logged in user
@@ -39,9 +62,11 @@ export default function MyCoursesPage() {
     
     toast({
         title: "Blank Course Created!",
-        description: `You can now start editing your new course.`,
+        description: `You can now start editing "${newCourse.title}".`,
     });
     
+    setNewCourseTitle('');
+    setCreateDialogOpen(false);
     router.push(`/instructor/courses/${newCourseId}/edit`);
   }
 
@@ -63,10 +88,39 @@ export default function MyCoursesPage() {
                     Generate with AI
                 </Link>
             </Button>
-            <Button variant="secondary" onClick={handleCreateFromScratch}>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Create from Scratch
-            </Button>
+            <Dialog open={isCreateDialogOpen} onOpenChange={setCreateDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button variant="secondary">
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Create from Scratch
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Create a New Course</DialogTitle>
+                        <DialogDescription>
+                            Give your new course a title to get started. You can change this and other details later.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="course-title" className="text-right">
+                                Title
+                            </Label>
+                            <Input
+                                id="course-title"
+                                value={newCourseTitle}
+                                onChange={(e) => setNewCourseTitle(e.target.value)}
+                                className="col-span-3"
+                                placeholder="e.g., Mastering Next.js"
+                            />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button onClick={handleCreateFromScratch}>Create and Edit</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
       </div>
 

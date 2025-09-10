@@ -21,7 +21,6 @@ import {
   DialogTrigger,
   DialogDescription,
   DialogFooter,
-  DialogClose,
 } from "@/components/ui/dialog"
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useForm } from 'react-hook-form';
@@ -65,6 +64,7 @@ const newCourseSchema = z.object({
 
 export default function MyCoursesPage() {
   const [view, setView] = useState<ViewType>('list');
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -101,7 +101,7 @@ export default function MyCoursesPage() {
       });
       
       // Close the dialog and redirect
-      document.getElementById('close-dialog-button')?.click();
+      setIsDialogOpen(false);
       router.push(`/instructor/courses/${newCourseId}/edit`);
   }
 
@@ -117,7 +117,7 @@ export default function MyCoursesPage() {
             </p>
         </div>
         <div className="flex gap-2 flex-shrink-0">
-             <Dialog>
+             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
                     <Button>
                         <PlusCircle className="mr-2 h-4 w-4" />
@@ -193,9 +193,7 @@ export default function MyCoursesPage() {
                                         )}
                                     />
                                     <DialogFooter>
-                                        <DialogClose asChild>
-                                          <Button type="button" variant="ghost" id="close-dialog-button">Cancel</Button>
-                                        </DialogClose>
+                                        <Button type="button" variant="ghost" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
                                         <Button type="submit">Create and Edit Course</Button>
                                     </DialogFooter>
                                 </form>
@@ -211,13 +209,11 @@ export default function MyCoursesPage() {
                                             <p className="font-medium">{course.title}</p>
                                             <p className="text-sm text-muted-foreground">{course.modules.length} modules</p>
                                         </div>
-                                        <DialogClose asChild>
-                                            <Button asChild size="sm">
-                                                <Link href={`/instructor/courses/${course.id}/edit`}>
-                                                   <Edit className="mr-2 h-3 w-3" /> Manage
-                                                </Link>
-                                            </Button>
-                                        </DialogClose>
+                                        <Button asChild size="sm" onClick={() => setIsDialogOpen(false)}>
+                                            <Link href={`/instructor/courses/${course.id}/edit`}>
+                                                <Edit className="mr-2 h-3 w-3" /> Manage
+                                            </Link>
+                                        </Button>
                                      </div>
                                 ))}
                                 </div>
@@ -309,5 +305,3 @@ export default function MyCoursesPage() {
     </div>
   );
 }
-
-    

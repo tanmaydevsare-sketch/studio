@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Video, FileText, HelpCircle, Puzzle, MousePointerClick, Zap, Layers, Bot } from 'lucide-react';
+import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Video, FileText, HelpCircle, Puzzle, MousePointerClick, Zap, Layers, Bot, Edit } from 'lucide-react';
 import { courses } from '@/lib/data';
 import { CourseCard } from '@/components/course-card';
 import { CourseListItem } from '@/components/course-list-item';
@@ -162,8 +162,12 @@ export default function MyCoursesPage() {
                     <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
                     <TableCell className="text-right">
                        <div className="flex gap-2 justify-end flex-shrink-0">
-                          <Button variant="outline" size="sm">Edit Details</Button>
-                          <Button size="sm">Manage Content</Button>
+                          <Button variant="outline" size="sm">Details</Button>
+                          <Button asChild size="sm">
+                            <Link href={`/instructor/courses/${course.id}/edit`}>
+                               <Edit className="mr-2 h-3 w-3" /> Manage
+                            </Link>
+                          </Button>
                       </div>
                     </TableCell>
                   </TableRow>

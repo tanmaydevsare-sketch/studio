@@ -1,8 +1,10 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import type { Course } from '@/lib/types';
 import { Badge } from './ui/badge';
+import { Edit } from 'lucide-react';
 
 interface CourseListItemProps {
   course: Course;
@@ -29,8 +31,12 @@ export function CourseListItem({ course }: CourseListItemProps) {
         </div>
       </div>
       <div className="flex gap-2 flex-shrink-0">
-          <Button variant="outline">Edit Details</Button>
-          <Button>Manage Content</Button>
+          <Button variant="outline">Details</Button>
+          <Button asChild>
+            <Link href={`/instructor/courses/${course.id}/edit`}>
+                <Edit className="mr-2 h-4 w-4" /> Manage Content
+            </Link>
+          </Button>
       </div>
     </div>
   );

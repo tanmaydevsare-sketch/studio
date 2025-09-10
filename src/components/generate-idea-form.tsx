@@ -45,7 +45,7 @@ export function GenerateIdeaForm() {
                 description: state.message,
             });
         }
-    }, [state, toast]);
+    }, [state]);
 
     const handleCreateCourse = () => {
         if (!state.courseStructure) return;

@@ -1,3 +1,4 @@
+
 'use server';
 
 import { generateCourseStructure, GenerateCourseStructureOutput } from '@/ai/flows/generate-course-structure';
@@ -29,7 +30,7 @@ export async function getCourseIdea(prevState: CourseIdeaState, formData: FormDa
 
   try {
     const courseStructure = await generateCourseStructure({ topic: validatedFields.data.topic });
-    return { message: 'Successfully generated course structure.', courseStructure };
+    return { courseStructure };
   } catch (error) {
     console.error(error);
     return { message: 'An error occurred while generating the course idea. Please try again.' };

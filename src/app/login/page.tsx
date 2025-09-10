@@ -32,6 +32,21 @@ export default function LoginPage() {
     const [password, setPassword] = useState('');
     const [selectedRole, setSelectedRole] = useState('');
 
+    const handleRoleChange = (roleName: string) => {
+        setSelectedRole(roleName);
+        if (roleName) {
+            const roleInfo = roles.find(r => r.name === roleName);
+            if (roleInfo) {
+                const demoEmail = `${roleInfo.name.toLowerCase().replace(/\s/g, '.')}@academix.com`;
+                setEmail(demoEmail);
+                setPassword('password'); // Set a default demo password
+            }
+        } else {
+            setEmail('');
+            setPassword('');
+        }
+    };
+
     const handleLogin = () => {
         if (!selectedRole) {
             toast({
@@ -97,6 +112,27 @@ export default function LoginPage() {
                 <CardContent>
                     <div className="space-y-4">
                         <div className="space-y-2">
+                            <Label htmlFor="role">Select Your Role (for Demo)</Label>
+                             <Select onValueChange={handleRoleChange} value={selectedRole}>
+                                <SelectTrigger id="role" className="w-full">
+                                    <SelectValue placeholder="Select a role to autofill demo creds..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {roles.map(role => {
+                                        const Icon = role.icon;
+                                        return (
+                                            <SelectItem key={role.name} value={role.name}>
+                                                <div className="flex items-center gap-3">
+                                                    <Icon className="h-5 w-5 text-muted-foreground" />
+                                                    <span>{role.name} ({role.title})</span>
+                                                </div>
+                                            </SelectItem>
+                                        )
+                                    })}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
                             <Input 
                                 id="email" 
@@ -117,27 +153,6 @@ export default function LoginPage() {
                                 onChange={(e) => setPassword(e.target.value)}
                                 required 
                             />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="role">Select Your Role</Label>
-                             <Select onValueChange={setSelectedRole} value={selectedRole}>
-                                <SelectTrigger id="role" className="w-full">
-                                    <SelectValue placeholder="I am a..." />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {roles.map(role => {
-                                        const Icon = role.icon;
-                                        return (
-                                            <SelectItem key={role.name} value={role.name}>
-                                                <div className="flex items-center gap-3">
-                                                    <Icon className="h-5 w-5 text-muted-foreground" />
-                                                    <span>{role.name} ({role.title})</span>
-                                                </div>
-                                            </SelectItem>
-                                        )
-                                    })}
-                                </SelectContent>
-                            </Select>
                         </div>
                     </div>
                     <Button onClick={handleLogin} className="w-full mt-6" size="lg" disabled={!email || !password || !selectedRole}>

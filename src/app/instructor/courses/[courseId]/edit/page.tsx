@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useParams, usePathname } from 'next/navigation';
@@ -46,9 +47,8 @@ export default function CourseEditPage() {
     }
     
     const getCurrentTab = () => {
-        if (pathname.endsWith('/gamification')) return 'gamification';
-        if (pathname.endsWith('/settings')) return 'settings';
-        if (pathname.endsWith('/edit')) return 'structure';
+        if (pathname.includes('/gamification')) return 'gamification';
+        if (pathname.includes('/settings')) return 'settings';
         return 'structure';
     }
 
@@ -74,13 +74,9 @@ export default function CourseEditPage() {
                 <Button>Publish Course</Button>
             </div>
 
-            <Tabs defaultValue={getCurrentTab()} className="w-full">
-                <TabsList className="grid w-full grid-cols-4">
-                    <TabsTrigger value="setup" disabled>
-                       <Settings className="mr-2 h-4 w-4" />
-                       Course Setup
-                    </TabsTrigger>
-                     <TabsTrigger value="structure" asChild>
+            <Tabs value={getCurrentTab()} className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="structure" asChild>
                         <Link href={`/instructor/courses/${courseId}/edit`}>
                             <Book className="mr-2 h-4 w-4" />
                             Structure & Content
@@ -92,32 +88,12 @@ export default function CourseEditPage() {
                             Gamification
                        </Link>
                     </TabsTrigger>
-                     <TabsTrigger value="settings" disabled>
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Danger Zone
+                     <TabsTrigger value="settings">
+                        <Settings className="mr-2 h-4 w-4" />
+                        Settings & Danger Zone
                     </TabsTrigger>
                 </TabsList>
 
-                {/* This approach keeps the main page cleaner and delegates content to sub-routes */}
-                 <TabsContent value="setup" className="py-6">
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>General Information</CardTitle>
-                            <CardDescription>Update the basic details of your course.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="course-title">Course Title</Label>
-                                <Input id="course-title" defaultValue={course.title} />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="course-description">Course Description</Label>
-                                <Textarea id="course-description" className="min-h-[120px]" defaultValue={course.description} />
-                            </div>
-                            <Button>Save Changes</Button>
-                        </CardContent>
-                    </Card>
-                </TabsContent>
                  <TabsContent value="structure" className="py-6">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                         <div>

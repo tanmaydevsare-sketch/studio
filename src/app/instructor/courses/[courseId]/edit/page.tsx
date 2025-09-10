@@ -1,23 +1,24 @@
 
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, usePathname } from 'next/navigation';
 import { courses as initialCourses } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Book, Settings, Trash2, Award, Gamepad2 } from 'lucide-react';
+import { ArrowLeft, Book, Settings, Trash2, Gamepad2 } from 'lucide-react';
 import { CourseBuilder } from '@/components/course-builder';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { Course, Lesson, Module } from '@/lib/types';
+import type { Course, Lesson } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { LessonPreview } from '@/components/lesson-preview';
 
 export default function CourseEditPage() {
     const params = useParams();
+    const pathname = usePathname();
     const courseId = params.courseId as string;
     const [course, setCourse] = useState<Course | null>(null);
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
@@ -28,6 +29,7 @@ export default function CourseEditPage() {
             const newCourse = JSON.parse(newCourseData);
             if (newCourse.id === courseId) {
                 setCourse(newCourse);
+                // Clean up sessionStorage after use
                 sessionStorage.removeItem('newly-created-course');
                 return;
             }
@@ -42,10 +44,18 @@ export default function CourseEditPage() {
     const handleSelectLesson = (lesson: Lesson) => {
         setSelectedLesson(lesson);
     }
+    
+    const getCurrentTab = () => {
+        if (pathname.endsWith('/gamification')) return 'gamification';
+        if (pathname.endsWith('/settings')) return 'settings';
+        if (pathname.endsWith('/edit')) return 'structure';
+        return 'structure';
+    }
 
 
     if (!course) {
-        return <div>Loading course...</div>;
+        // A loading state is helpful for better UX
+        return <div>Loading course details...</div>;
     }
 
     return (
@@ -61,31 +71,35 @@ export default function CourseEditPage() {
                         Use the tabs below to build and configure your course.
                     </p>
                 </div>
-                <Button>Publish</Button>
+                <Button>Publish Course</Button>
             </div>
 
-            <Tabs defaultValue="structure" className="w-full">
+            <Tabs defaultValue={getCurrentTab()} className="w-full">
                 <TabsList className="grid w-full grid-cols-4">
-                    <TabsTrigger value="setup">
-                        <Settings className="mr-2 h-4 w-4" />
-                        Course Setup
+                    <TabsTrigger value="setup" disabled>
+                       <Settings className="mr-2 h-4 w-4" />
+                       Course Setup
                     </TabsTrigger>
-                    <TabsTrigger value="structure">
-                        <Book className="mr-2 h-4 w-4" />
-                        Structure & Content
+                     <TabsTrigger value="structure" asChild>
+                        <Link href={`/instructor/courses/${courseId}/edit`}>
+                            <Book className="mr-2 h-4 w-4" />
+                            Structure & Content
+                        </Link>
                     </TabsTrigger>
-                     <TabsTrigger value="gamification">
-                       <Link href={`/instructor/courses/${courseId}/gamification`} className="flex items-center">
-                        <Gamepad2 className="mr-2 h-4 w-4" />
-                        Gamification
+                     <TabsTrigger value="gamification" asChild>
+                       <Link href={`/instructor/courses/${courseId}/gamification`}>
+                            <Gamepad2 className="mr-2 h-4 w-4" />
+                            Gamification
                        </Link>
                     </TabsTrigger>
-                     <TabsTrigger value="settings">
+                     <TabsTrigger value="settings" disabled>
                         <Trash2 className="mr-2 h-4 w-4" />
                         Danger Zone
                     </TabsTrigger>
                 </TabsList>
-                <TabsContent value="setup" className="py-6">
+
+                {/* This approach keeps the main page cleaner and delegates content to sub-routes */}
+                 <TabsContent value="setup" className="py-6">
                      <Card>
                         <CardHeader>
                             <CardTitle>General Information</CardTitle>
@@ -104,7 +118,7 @@ export default function CourseEditPage() {
                         </CardContent>
                     </Card>
                 </TabsContent>
-                <TabsContent value="structure" className="py-6">
+                 <TabsContent value="structure" className="py-6">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                         <div>
                              <CourseBuilder course={course} onSelectLesson={handleSelectLesson} />
@@ -114,7 +128,7 @@ export default function CourseEditPage() {
                         </div>
                     </div>
                 </TabsContent>
-                <TabsContent value="settings" className="py-6">
+                 <TabsContent value="settings" className="py-6">
                      <Card>
                         <CardHeader>
                             <CardTitle>Danger Zone</CardTitle>

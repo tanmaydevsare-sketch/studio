@@ -27,10 +27,9 @@ export default function LoginPage() {
     const router = useRouter();
 
     const handleLogin = () => {
-        // For now, we'll just redirect to the dashboard.
-        // In a real app, you'd handle authentication here.
         if (selectedRole) {
-            console.log(`Simulating login for: ${selectedRole}`);
+            // Simulate storing user role for the session
+            localStorage.setItem('userRole', selectedRole);
             router.push('/dashboard');
         }
     };

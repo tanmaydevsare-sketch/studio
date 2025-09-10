@@ -4,6 +4,7 @@ import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Bell, PanelLeft, Moon, Sun, Monitor, LogOut } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -48,10 +49,15 @@ export function AppHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const title = getTitleFromPath(pathname);
+  const [currentRole, setCurrentRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    const role = localStorage.getItem('userRole');
+    setCurrentRole(role);
+  }, [pathname]);
 
   const handleLogout = () => {
-    // In a real app, you would clear session/token here
-    console.log('Simulating logout');
+    localStorage.removeItem('userRole');
     router.push('/');
   }
 
@@ -79,12 +85,12 @@ export function AppHeader() {
                 <Button variant="ghost" size="icon" className="rounded-full">
                     <Avatar className="h-8 w-8">
                       <AvatarImage src="https://picsum.photos/seed/user-avatar/100/100" alt="User" />
-                      <AvatarFallback>U</AvatarFallback>
+                      <AvatarFallback>{currentRole ? currentRole.charAt(0) : 'U'}</AvatarFallback>
                     </Avatar>
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuLabel>{currentRole || 'My Account'}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>

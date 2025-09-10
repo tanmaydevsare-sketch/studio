@@ -7,8 +7,22 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UserPlus, LogIn } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { UserPlus, Shield, Briefcase, Building, User, UserSquare, GraduationCap, Contact, HeartHandshake, Users, Wrench } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+
+const roles = [
+    { name: 'Superadmin', title: 'Platform Owner', icon: Shield },
+    { name: 'Client', title: 'Reseller', icon: Briefcase },
+    { name: 'Admin', title: 'Institution Manager', icon: Building },
+    { name: 'Instructor', title: 'Teacher/Trainer', icon: User },
+    { name: 'Independent Instructor', title: 'Solo Creator', icon: UserSquare },
+    { name: 'Student', title: 'Institutional Learner', icon: GraduationCap },
+    { name: 'Independent Student', title: 'Public Learner', icon: Contact },
+    { name: 'Parent', title: 'Guardian', icon: HeartHandshake },
+    { name: 'Staff', title: 'Administrative Support', icon: Users },
+    { name: 'Technical Support', title: 'Platform Support', icon: Wrench },
+];
 
 export default function SignupPage() {
     const router = useRouter();
@@ -16,6 +30,7 @@ export default function SignupPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [selectedRole, setSelectedRole] = useState('');
 
     const handleSignup = () => {
         if (password !== confirmPassword) {
@@ -27,13 +42,24 @@ export default function SignupPage() {
             return;
         }
 
-        console.log(`Simulating signup for: ${email}`);
+        if (!selectedRole) {
+            toast({
+                variant: 'destructive',
+                title: 'Signup Failed',
+                description: 'Please select a role.',
+            });
+            return;
+        }
+
+        console.log(`Simulating signup for: ${email} with role: ${selectedRole}`);
         toast({
             title: 'Signup Successful',
             description: 'Redirecting to login...',
         });
         
         // In a real app, you'd handle account creation and then redirect.
+        // We can use localStorage to "remember" the user's role for the login simulation
+        localStorage.setItem(`role_${email}`, selectedRole);
         router.push('/login');
     };
 
@@ -81,6 +107,27 @@ export default function SignupPage() {
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                                 required 
                             />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="role">Select Your Role</Label>
+                             <Select onValueChange={setSelectedRole} value={selectedRole}>
+                                <SelectTrigger id="role" className="w-full">
+                                    <SelectValue placeholder="I am a..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {roles.map(role => {
+                                        const Icon = role.icon;
+                                        return (
+                                            <SelectItem key={role.name} value={role.name}>
+                                                <div className="flex items-center gap-3">
+                                                    <Icon className="h-5 w-5 text-muted-foreground" />
+                                                    <span>{role.name}</span>
+                                                </div>
+                                            </SelectItem>
+                                        )
+                                    })}
+                                </SelectContent>
+                            </Select>
                         </div>
                     </div>
                     <Button onClick={handleSignup} className="w-full mt-6" size="lg">

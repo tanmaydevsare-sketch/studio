@@ -5,77 +5,77 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Shield, Briefcase, Building, User, UserSquare, GraduationCap, Contact, HeartHandshake, Users, Wrench, LogIn } from 'lucide-react';
-import type { ElementType } from 'react';
-
-const roles: { name: string; title: string; icon: ElementType }[] = [
-    { name: 'Superadmin', title: 'Platform Owner', icon: Shield },
-    { name: 'Client', title: 'Reseller', icon: Briefcase },
-    { name: 'Admin', title: 'Institution Manager', icon: Building },
-    { name: 'Instructor', title: 'Teacher/Trainer', icon: User },
-    { name: 'Independent Instructor', title: 'Solo Creator', icon: UserSquare },
-    { name: 'Student', title: 'Institutional Learner', icon: GraduationCap },
-    { name: 'Independent Student', title: 'Public Learner', icon: Contact },
-    { name: 'Parent', title: 'Guardian', icon: HeartHandshake },
-    { name: 'Staff', title: 'Administrative Support', icon: Users },
-    { name: 'Technical Support', title: 'Platform Support', icon: Wrench },
-];
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { LogIn } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
-    const [selectedRole, setSelectedRole] = useState<string | null>(null);
     const router = useRouter();
+    const { toast } = useToast();
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
 
     const handleLogin = () => {
-        if (selectedRole) {
-            // Simulate storing user role for the session
-            localStorage.setItem('userRole', selectedRole);
-            router.push('/dashboard');
-        }
-    };
+        // In a real app, you would validate credentials here.
+        // We'll simulate fetching the user's role based on their email.
+        const mockUserRoles: { [email: string]: string } = {
+            'student@academix.com': 'Student',
+            'instructor@academix.com': 'Instructor',
+            'admin@academix.com': 'Admin',
+        };
 
-    const RoleIcon = selectedRole ? roles.find(r => r.name === selectedRole)?.icon : LogIn;
+        const role = mockUserRoles[email] || 'Independent Student';
+
+        localStorage.setItem('userRole', role);
+        toast({
+            title: 'Login Successful',
+            description: `Logged in as ${role}. Redirecting to dashboard...`,
+        });
+        router.push('/dashboard');
+    };
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-background">
             <Card className="w-full max-w-md">
                 <CardHeader className="text-center">
                     <div className="flex justify-center mb-4">
-                        {RoleIcon && <RoleIcon className="h-12 w-12 text-primary" />}
+                        <LogIn className="h-12 w-12 text-primary" />
                     </div>
-                    <CardTitle className="text-2xl font-headline">Select a Role to Login</CardTitle>
+                    <CardTitle className="text-2xl font-headline">Welcome Back</CardTitle>
                     <CardDescription>
-                        Choose a user role to simulate logging into the platform.
+                        Enter your credentials to access your account.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="space-y-6">
-                         <Select onValueChange={setSelectedRole}>
-                            <SelectTrigger className="w-full h-12 text-base">
-                                <SelectValue placeholder="Select a role..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {roles.map(role => {
-                                    const Icon = role.icon;
-                                    return (
-                                        <SelectItem key={role.name} value={role.name}>
-                                            <div className="flex items-center gap-3">
-                                                <Icon className="h-5 w-5 text-muted-foreground" />
-                                                <div>
-                                                    <p className="font-semibold">{role.name}</p>
-                                                    <p className="text-xs text-muted-foreground">{role.title}</p>
-                                                </div>
-                                            </div>
-                                        </SelectItem>
-                                    )
-                                })}
-                            </SelectContent>
-                        </Select>
-                        <Button onClick={handleLogin} disabled={!selectedRole} className="w-full" size="lg">
-                            <LogIn className="mr-2 h-5 w-5" />
-                            Login as {selectedRole || '...'}
-                        </Button>
+                    <div className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="email">Email</Label>
+                            <Input 
+                                id="email" 
+                                type="email" 
+                                placeholder="name@example.com" 
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required 
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="password">Password</Label>
+                            <Input 
+                                id="password" 
+                                type="password"
+                                placeholder="••••••••"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required 
+                            />
+                        </div>
                     </div>
+                    <Button onClick={handleLogin} className="w-full mt-6" size="lg" disabled={!email || !password}>
+                        <LogIn className="mr-2 h-5 w-5" />
+                        Login
+                    </Button>
                      <div className="mt-4 text-center text-sm">
                         Don't have an account?{' '}
                         <Link href="/signup" className="underline">

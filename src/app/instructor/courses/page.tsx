@@ -13,96 +13,36 @@ import { CourseCard } from '@/components/course-card';
 import { CourseListItem } from '@/components/course-list-item';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog"
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import { useToast } from '@/hooks/use-toast';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 type ViewType = 'list' | 'grid' | 'table';
 
-const newCourseSchema = z.object({
-  title: z.string().min(5, {
-    message: 'Title must be at least 5 characters.',
-  }),
-  description: z.string().min(20, {
-    message: 'Description must be at least 20 characters.',
-  }),
-  category: z.string({
-    required_error: "Please select a category.",
-  }),
-});
-
-
 export default function MyCoursesPage() {
   const [view, setView] = useState<ViewType>('list');
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof newCourseSchema>>({
-      resolver: zodResolver(newCourseSchema),
-      defaultValues: {
-          title: '',
-          description: '',
-      },
-  });
+  const handleCreateFromScratch = () => {
+    const newCourseId = `new-course-${Date.now()}`;
+    const newCourse: Course = {
+        id: newCourseId,
+        title: 'New Course',
+        description: 'Start building your new course by adding a description and creating modules and lessons.',
+        category: 'Uncategorized',
+        instructor: 'Jane Doe', // Assuming the logged in user
+        imageUrl: `https://picsum.photos/seed/${newCourseId}/600/400`,
+        imageHint: 'abstract illustration',
+        modules: [],
+    };
 
-  function onSubmit(values: z.infer<typeof newCourseSchema>) {
-      const newCourseId = values.title.toLowerCase().replace(/\s+/g, '-').slice(0, 50);
-      const newCourse: Course = {
-          id: newCourseId,
-          title: values.title,
-          description: values.description,
-          category: values.category,
-          instructor: 'Jane Doe', // Assuming the logged in user
-          imageUrl: `https://picsum.photos/seed/${newCourseId}/600/400`,
-          imageHint: 'abstract illustration',
-          modules: [],
-      };
-
-      // In a real app, this would be an API call, and you'd update your global state.
-      // Here, we use sessionStorage to pass the new course to the edit page.
-      sessionStorage.setItem('newly-created-course', JSON.stringify(newCourse));
-      
-      console.log("New course created:", newCourse);
-
-      toast({
-          title: "Course Created!",
-          description: `"${values.title}" has been successfully created.`,
-      });
-      
-      // Close the dialog and redirect
-      setIsDialogOpen(false);
-      router.push(`/instructor/courses/${newCourseId}/edit`);
+    sessionStorage.setItem('newly-created-course', JSON.stringify(newCourse));
+    
+    toast({
+        title: "Blank Course Created!",
+        description: `You can now start editing your new course.`,
+    });
+    
+    router.push(`/instructor/courses/${newCourseId}/edit`);
   }
 
   const instructorCourses = courses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith');
@@ -117,116 +57,15 @@ export default function MyCoursesPage() {
             </p>
         </div>
         <div className="flex gap-2 flex-shrink-0">
-             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogTrigger asChild>
-                    <Button>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Start Building
-                    </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle className="text-2xl font-heading">Course Management</DialogTitle>
-                        <DialogDescription>
-                            Create a new course from scratch or edit an existing one.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <Tabs defaultValue="create" className="mt-4">
-                        <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="create">
-                               <PlusCircle className="mr-2 h-4 w-4" /> Create New
-                            </TabsTrigger>
-                            <TabsTrigger value="edit">
-                                <Edit className="mr-2 h-4 w-4" /> Edit Existing
-                            </TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="create" className="py-4">
-                             <Form {...form}>
-                                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                                    <FormField
-                                        control={form.control}
-                                        name="title"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Course Title</FormLabel>
-                                                <FormControl>
-                                                    <Input placeholder="e.g., 'Mastering Next.js 14'" {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <FormField
-                                        control={form.control}
-                                        name="description"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Course Description</FormLabel>
-                                                <FormControl>
-                                                    <Textarea placeholder="Describe what students will learn..." {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <FormField
-                                        control={form.control}
-                                        name="category"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Category</FormLabel>
-                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                                    <FormControl>
-                                                        <SelectTrigger>
-                                                            <SelectValue placeholder="Select a course category" />
-                                                        </SelectTrigger>
-                                                    </FormControl>
-                                                    <SelectContent>
-                                                        <SelectItem value="programming">Programming</SelectItem>
-                                                        <SelectItem value="design">Design</SelectItem>
-                                                        <SelectItem value="business">Business</SelectItem>
-                                                        <SelectItem value="marketing">Marketing</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <DialogFooter>
-                                        <Button type="button" variant="ghost" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
-                                        <Button type="submit">Create and Edit Course</Button>
-                                    </DialogFooter>
-                                </form>
-                            </Form>
-                        </TabsContent>
-                        <TabsContent value="edit" className="py-4">
-                            <h4 className="font-semibold mb-4">Your Courses</h4>
-                            <ScrollArea className="h-72">
-                                <div className="space-y-2 pr-4">
-                                {instructorCourses.map(course => (
-                                     <div key={course.id} className="border p-3 rounded-lg flex items-center justify-between">
-                                        <div>
-                                            <p className="font-medium">{course.title}</p>
-                                            <p className="text-sm text-muted-foreground">{course.modules.length} modules</p>
-                                        </div>
-                                        <Button asChild size="sm" onClick={() => setIsDialogOpen(false)}>
-                                            <Link href={`/instructor/courses/${course.id}/edit`}>
-                                                <Edit className="mr-2 h-3 w-3" /> Manage
-                                            </Link>
-                                        </Button>
-                                     </div>
-                                ))}
-                                </div>
-                            </ScrollArea>
-                        </TabsContent>
-                    </Tabs>
-                </DialogContent>
-            </Dialog>
-            <Button asChild variant="secondary">
+             <Button asChild>
                  <Link href="/create">
                     <Wand2 className="mr-2 h-4 w-4" />
                     Generate with AI
                 </Link>
+            </Button>
+            <Button variant="secondary" onClick={handleCreateFromScratch}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Create from Scratch
             </Button>
         </div>
       </div>

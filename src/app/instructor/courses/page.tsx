@@ -77,8 +77,6 @@ export default function MyCoursesPage() {
   });
 
   function onSubmit(values: z.infer<typeof newCourseSchema>) {
-      // In a real app, this would be an API call.
-      // Here, we simulate creating a new course.
       const newCourseId = values.title.toLowerCase().replace(/\s+/g, '-').slice(0, 50);
       const newCourse: Course = {
           id: newCourseId,
@@ -86,13 +84,15 @@ export default function MyCoursesPage() {
           description: values.description,
           category: values.category,
           instructor: 'Jane Doe', // Assuming the logged in user
-          imageUrl: 'https://picsum.photos/seed/newcourse/600/400',
+          imageUrl: `https://picsum.photos/seed/${newCourseId}/600/400`,
           imageHint: 'abstract illustration',
           modules: [],
       };
 
-      // This part is a simulation. In a real app, you'd update your data source.
-      // We are not actually modifying the file here.
+      // In a real app, this would be an API call, and you'd update your global state.
+      // Here, we use sessionStorage to pass the new course to the edit page.
+      sessionStorage.setItem('newly-created-course', JSON.stringify(newCourse));
+      
       console.log("New course created:", newCourse);
 
       toast({
@@ -128,7 +128,7 @@ export default function MyCoursesPage() {
                     <DialogHeader>
                         <DialogTitle className="text-2xl font-heading">Course Management</DialogTitle>
                         <DialogDescription>
-                            Create a new course or edit an existing one.
+                            Create a new course from scratch or edit an existing one.
                         </DialogDescription>
                     </DialogHeader>
                     <Tabs defaultValue="create" className="mt-4">
@@ -309,3 +309,5 @@ export default function MyCoursesPage() {
     </div>
   );
 }
+
+    

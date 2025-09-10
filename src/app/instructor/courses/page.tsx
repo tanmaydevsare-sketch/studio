@@ -7,42 +7,27 @@ import { courses } from '@/lib/data';
 export default function MyCoursesPage() {
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">My Courses</h2>
-        <p className="mt-2 text-muted-foreground">
-          The primary area for all course and content management.
-        </p>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="flex flex-col items-center justify-center text-center p-6">
-            <CardHeader>
-                <div className="flex justify-center mb-4">
-                    <PlusCircle className="h-10 w-10 text-primary" />
-                </div>
-                <CardTitle>Create New Course</CardTitle>
-                <CardDescription>Build a course from scratch with full control over content and structure.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Button asChild>
-                    <Link href="/create">Start Building</Link>
-                </Button>
-            </CardContent>
-        </Card>
-        <Card className="flex flex-col items-center justify-center text-center p-6">
-            <CardHeader>
-                 <div className="flex justify-center mb-4">
-                    <Wand2 className="h-10 w-10 text-primary" />
-                </div>
-                <CardTitle>AI Course Generator</CardTitle>
-                <CardDescription>Generate a course outline, title, and description instantly from a topic.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                 <Button asChild>
-                    <Link href="/create">Generate with AI</Link>
-                </Button>
-            </CardContent>
-        </Card>
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+        <div>
+            <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">My Courses</h2>
+            <p className="mt-2 text-muted-foreground">
+              The primary area for all course and content management.
+            </p>
+        </div>
+        <div className="flex gap-2 flex-shrink-0">
+            <Button asChild>
+                <Link href="/create">
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Start Building
+                </Link>
+            </Button>
+            <Button asChild variant="secondary">
+                 <Link href="/create">
+                    <Wand2 className="mr-2 h-4 w-4" />
+                    Generate with AI
+                </Link>
+            </Button>
+        </div>
       </div>
 
       <Card>

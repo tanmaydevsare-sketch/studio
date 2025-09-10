@@ -40,15 +40,12 @@ export function GenerateIdeaForm() {
     const formRef = useRef<HTMLFormElement>(null);
 
     useEffect(() => {
-        if (state.message && !state.courseStructure) {
+        if (state?.message && !state.courseStructure) {
             toast({
                 variant: 'destructive',
                 title: 'Error Generating Course',
                 description: state.message,
             });
-        }
-        if (state.courseStructure) {
-            formRef.current?.reset();
         }
     }, [state, toast]);
 

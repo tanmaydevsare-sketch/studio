@@ -1,7 +1,7 @@
 
 'use client';
 
-import { notFound, useParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { courses as initialCourses } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react';
 export default function CourseEditPage() {
     const params = useParams();
     const courseId = params.courseId as string;
-    const [course, setCourse] = useState<Course | undefined>(undefined);
+    const [course, setCourse] = useState<Course | null>(null);
 
     useEffect(() => {
         // Attempt to get the newly created course from sessionStorage
@@ -34,14 +34,16 @@ export default function CourseEditPage() {
         }
         // Fallback to initial data if not found in session
         const existingCourse = initialCourses.find(c => c.id === courseId);
-        setCourse(existingCourse);
+        if (existingCourse) {
+            setCourse(existingCourse);
+        }
 
     }, [courseId]);
 
 
     if (!course) {
         // You can show a loader here
-        return <div>Loading...</div>;
+        return <div>Loading course...</div>;
     }
 
     return (

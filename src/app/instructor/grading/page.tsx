@@ -69,7 +69,7 @@ export default function GradingPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground">Certificate management tools will be displayed here.</p>
+            <p className="text-muted-foreground">Certificate management tools and a link to the certificate designer will be displayed here.</p>
             <Button variant="outline" className="mt-4">Manage Certificates</Button>
           </CardContent>
         </Card>

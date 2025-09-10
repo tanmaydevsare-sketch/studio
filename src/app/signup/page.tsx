@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -72,6 +73,7 @@ export default function SignupPage() {
             description: 'Redirecting to login...',
         });
         
+        // Redirect to the role selection login page
         router.push('/login');
     };
 
@@ -104,7 +106,8 @@ export default function SignupPage() {
                             <Label htmlFor="password">Password</Label>
                             <Input 
                                 id="password" 
-                                type="password" 
+                                type="password"
+                                placeholder="••••••••"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required 
@@ -115,6 +118,7 @@ export default function SignupPage() {
                             <Input 
                                 id="confirm-password" 
                                 type="password" 
+                                placeholder="••••••••"
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                                 required 
@@ -133,7 +137,7 @@ export default function SignupPage() {
                                             <SelectItem key={role.name} value={role.name}>
                                                 <div className="flex items-center gap-3">
                                                     <Icon className="h-5 w-5 text-muted-foreground" />
-                                                    <span>{role.name}</span>
+                                                    <span>{role.name} ({role.title})</span>
                                                 </div>
                                             </SelectItem>
                                         )
@@ -157,3 +161,4 @@ export default function SignupPage() {
         </div>
     );
 }
+

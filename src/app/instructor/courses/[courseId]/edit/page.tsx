@@ -2,7 +2,7 @@
 'use client';
 
 import { notFound, useParams } from 'next/navigation';
-import { courses } from '@/lib/data';
+import { courses as initialCourses } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft, Book, Settings, Trash2 } from 'lucide-react';
@@ -12,14 +12,36 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import type { Course } from '@/lib/types';
+import { useEffect, useState } from 'react';
 
 export default function CourseEditPage() {
     const params = useParams();
     const courseId = params.courseId as string;
-    const course = courses.find(c => c.id === courseId);
+    const [course, setCourse] = useState<Course | undefined>(undefined);
+
+    useEffect(() => {
+        // Attempt to get the newly created course from sessionStorage
+        const newCourseData = sessionStorage.getItem('newly-created-course');
+        if (newCourseData) {
+            const newCourse = JSON.parse(newCourseData);
+            if (newCourse.id === courseId) {
+                setCourse(newCourse);
+                // Clean up sessionStorage after use
+                sessionStorage.removeItem('newly-created-course');
+                return;
+            }
+        }
+        // Fallback to initial data if not found in session
+        const existingCourse = initialCourses.find(c => c.id === courseId);
+        setCourse(existingCourse);
+
+    }, [courseId]);
+
 
     if (!course) {
-        notFound();
+        // You can show a loader here
+        return <div>Loading...</div>;
     }
 
     return (

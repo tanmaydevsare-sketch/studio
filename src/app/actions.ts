@@ -1,6 +1,6 @@
 'use server';
 
-import { generateCourseStructure } from '@/ai/flows/generate-course-structure';
+import { generateCourseStructure, GenerateCourseStructureOutput } from '@/ai/flows/generate-course-structure';
 import { z } from 'zod';
 
 const courseIdeaSchema = z.object({
@@ -9,7 +9,7 @@ const courseIdeaSchema = z.object({
 
 export type CourseIdeaState = {
   message?: string;
-  courseStructure?: string;
+  courseStructure?: GenerateCourseStructureOutput;
   errors?: {
     topic?: string[];
   };
@@ -28,7 +28,7 @@ export async function getCourseIdea(prevState: CourseIdeaState, formData: FormDa
   }
 
   try {
-    const { courseStructure } = await generateCourseStructure({ topic: validatedFields.data.topic });
+    const courseStructure = await generateCourseStructure({ topic: validatedFields.data.topic });
     return { message: 'Successfully generated course structure.', courseStructure };
   } catch (error) {
     console.error(error);

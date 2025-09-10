@@ -5,8 +5,10 @@ import { useState } from 'react';
 import type { Course, Module, Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, HelpCircle, Bot } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, HelpCircle, Bot, Check, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: Video,
@@ -15,15 +17,24 @@ const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     roleplay: Bot,
 };
 
+const lessonTypeLabels: Record<Lesson['type'], string> = {
+    video: 'Video',
+    text: 'Text',
+    quiz: 'Quiz',
+    roleplay: 'Roleplay',
+};
+
 interface CourseBuilderProps {
     course: Course;
 }
 
 export function CourseBuilder({ course }: CourseBuilderProps) {
     const [modules, setModules] = useState<Module[]>(course.modules);
+    const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
+    const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
+    const [editingValue, setEditingValue] = useState('');
 
     // In a real application, these functions would make API calls to update the database.
-    // For now, they just manipulate local state.
 
     const handleAddModule = () => {
         const newModule: Module = {
@@ -33,23 +44,63 @@ export function CourseBuilder({ course }: CourseBuilderProps) {
         };
         setModules([...modules, newModule]);
     };
+    
+    const handleDeleteModule = (moduleId: string) => {
+        setModules(modules.filter(m => m.id !== moduleId));
+    };
 
-    const handleAddLesson = (moduleId: string) => {
+    const handleAddLesson = (moduleId: string, type: Lesson['type']) => {
         const newLesson: Lesson = {
             id: `lesson-${Date.now()}`,
-            title: 'New Lesson',
+            title: `New ${lessonTypeLabels[type]} Lesson`,
             duration: 10,
-            type: 'video',
+            type: type,
             content: '',
         };
-        const updatedModules = modules.map(module => {
-            if (module.id === moduleId) {
-                return { ...module, lessons: [...module.lessons, newLesson] };
-            }
-            return module;
-        });
-        setModules(updatedModules);
+        setModules(modules.map(module => 
+            module.id === moduleId 
+                ? { ...module, lessons: [...module.lessons, newLesson] } 
+                : module
+        ));
     };
+
+    const handleDeleteLesson = (moduleId: string, lessonId: string) => {
+        setModules(modules.map(module => 
+            module.id === moduleId
+                ? { ...module, lessons: module.lessons.filter(l => l.id !== lessonId) }
+                : module
+        ));
+    };
+
+    const startEditing = (type: 'module' | 'lesson', id: string, currentTitle: string) => {
+        if (type === 'module') {
+            setEditingModuleId(id);
+            setEditingLessonId(null);
+        } else {
+            setEditingLessonId(id);
+            setEditingModuleId(null);
+        }
+        setEditingValue(currentTitle);
+    };
+
+    const cancelEditing = () => {
+        setEditingModuleId(null);
+        setEditingLessonId(null);
+        setEditingValue('');
+    };
+
+    const saveEditing = () => {
+        if (editingModuleId) {
+            setModules(modules.map(m => m.id === editingModuleId ? { ...m, title: editingValue } : m));
+        } else if (editingLessonId) {
+            setModules(modules.map(m => ({
+                ...m,
+                lessons: m.lessons.map(l => l.id === editingLessonId ? { ...l, title: editingValue } : l)
+            })));
+        }
+        cancelEditing();
+    };
+
 
     return (
         <div className="space-y-4">
@@ -58,15 +109,38 @@ export function CourseBuilder({ course }: CourseBuilderProps) {
                     <CardHeader className="flex flex-row items-center gap-4 p-4">
                        <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
                        <div className="flex-1">
-                         <h3 className="text-lg font-semibold">{module.title}</h3>
+                         {editingModuleId === module.id ? (
+                            <div className="flex items-center gap-2">
+                                <Input value={editingValue} onChange={(e) => setEditingValue(e.target.value)} className="h-9" />
+                                <Button size="icon" className="h-9 w-9" onClick={saveEditing}><Check className="h-4 w-4" /></Button>
+                                <Button size="icon" variant="ghost" className="h-9 w-9" onClick={cancelEditing}><X className="h-4 w-4" /></Button>
+                            </div>
+                         ) : (
+                            <h3 className="text-lg font-semibold">{module.title}</h3>
+                         )}
                        </div>
                        <div className="flex items-center gap-2">
-                           <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
-                           <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4" /></Button>
-                           <Button variant="secondary" size="sm" onClick={() => handleAddLesson(module.id)}>
-                               <PlusCircle className="mr-2 h-4 w-4" />
-                               Add Lesson
-                           </Button>
+                           <Button variant="ghost" size="icon" onClick={() => startEditing('module', module.id, module.title)}><Edit className="h-4 w-4" /></Button>
+                           <Button variant="ghost" size="icon" onClick={() => handleDeleteModule(module.id)}><Trash2 className="h-4 w-4" /></Button>
+                           <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                   <Button variant="secondary" size="sm">
+                                       <PlusCircle className="mr-2 h-4 w-4" />
+                                       Add Lesson
+                                   </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    {(Object.keys(lessonTypeLabels) as Array<keyof typeof lessonTypeLabels>).map(type => {
+                                        const Icon = lessonTypeIcons[type];
+                                        return (
+                                            <DropdownMenuItem key={type} onClick={() => handleAddLesson(module.id, type)}>
+                                                <Icon className="mr-2 h-4 w-4" />
+                                                <span>{lessonTypeLabels[type]}</span>
+                                            </DropdownMenuItem>
+                                        )
+                                    })}
+                                </DropdownMenuContent>
+                           </DropdownMenu>
                        </div>
                     </CardHeader>
                     <CardContent className="pl-12 pr-4 pb-4">
@@ -77,18 +151,28 @@ export function CourseBuilder({ course }: CourseBuilderProps) {
                                  <div key={lesson.id} className="flex items-center gap-4 p-3 rounded-md border bg-background">
                                      <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
                                      <Icon className="h-5 w-5 text-primary flex-shrink-0" />
-                                     <span className="flex-1 font-medium">{lesson.title}</span>
-                                     <Badge variant="outline" className="hidden sm:inline-flex">{lesson.type}</Badge>
-                                     <span className="text-sm text-muted-foreground hidden md:inline-block">{lesson.duration} min</span>
-                                     <div className="flex items-center gap-1">
-                                        <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
-                                        <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4" /></Button>
-                                     </div>
+                                     {editingLessonId === lesson.id ? (
+                                        <div className="flex-1 flex items-center gap-2">
+                                            <Input value={editingValue} onChange={(e) => setEditingValue(e.target.value)} className="h-8" />
+                                            <Button size="icon" className="h-8 w-8" onClick={saveEditing}><Check className="h-4 w-4" /></Button>
+                                            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={cancelEditing}><X className="h-4 w-4" /></Button>
+                                        </div>
+                                     ) : (
+                                         <>
+                                            <span className="flex-1 font-medium">{lesson.title}</span>
+                                            <Badge variant="outline" className="hidden sm:inline-flex capitalize">{lesson.type}</Badge>
+                                            <span className="text-sm text-muted-foreground hidden md:inline-block">{lesson.duration} min</span>
+                                            <div className="flex items-center gap-1">
+                                                <Button variant="ghost" size="icon" onClick={() => startEditing('lesson', lesson.id, lesson.title)}><Edit className="h-4 w-4" /></Button>
+                                                <Button variant="ghost" size="icon" onClick={() => handleDeleteLesson(module.id, lesson.id)}><Trash2 className="h-4 w-4" /></Button>
+                                            </div>
+                                         </>
+                                     )}
                                  </div>
                                )
                             }) : (
                                 <div className="text-center py-4">
-                                    <p className="text-muted-foreground text-sm">This module has no lessons.</p>
+                                    <p className="text-muted-foreground text-sm">This module has no lessons. Click "Add Lesson" to get started.</p>
                                 </div>
                             )}
                        </div>

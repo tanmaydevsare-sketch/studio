@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFormState, useFormStatus } from 'react-dom';
@@ -7,9 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getCourseIdea, type CourseIdeaState } from '@/app/actions';
 import { Loader2, Wand2, PlusCircle, ArrowRight } from 'lucide-react';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import type { Course, Module, Lesson } from '@/lib/types';
+import type { Course } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 function SubmitButton() {
@@ -36,6 +37,7 @@ export function GenerateIdeaForm() {
     const [state, dispatch] = useFormState(getCourseIdea, initialState);
     const { toast } = useToast();
     const router = useRouter();
+    const formRef = useRef<HTMLFormElement>(null);
 
     useEffect(() => {
         if (state.message && state.message !== 'Successfully generated course structure.') {
@@ -89,6 +91,13 @@ export function GenerateIdeaForm() {
         router.push(`/instructor/courses/${newCourseId}/edit`);
     }
 
+    // Reset form when the result is shown
+    useEffect(() => {
+        if (state.courseStructure) {
+            formRef.current?.reset();
+        }
+    }, [state.courseStructure]);
+
     return (
         <Card>
             <CardHeader>
@@ -98,7 +107,7 @@ export function GenerateIdeaForm() {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form action={dispatch} className="space-y-4">
+                <form ref={formRef} action={dispatch} className="space-y-4">
                     <div className="space-y-2">
                         <Textarea
                             id="topic"

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Home, PlusSquare, Users, Bot } from 'lucide-react';
+import { BookOpen, Home, PlusSquare, Users, Bot, LogIn } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import {
@@ -22,6 +22,7 @@ const navItems = [
   { href: '/courses', label: 'Browse Courses', icon: BookOpen },
   { href: '/create', label: 'Create Course', icon: PlusSquare },
   { href: '/roles', label: 'User Roles', icon: Users },
+  { href: '/login', label: 'Login', icon: LogIn },
 ];
 
 export function AppSidebar() {

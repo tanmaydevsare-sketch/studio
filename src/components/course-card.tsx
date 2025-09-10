@@ -1,0 +1,41 @@
+import Link from 'next/link';
+import Image from 'next/image';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import type { Course } from '@/lib/types';
+import { ArrowRight } from 'lucide-react';
+
+interface CourseCardProps {
+  course: Course;
+}
+
+export function CourseCard({ course }: CourseCardProps) {
+  return (
+    <Link href={`/courses/${course.id}`} className="group block h-full">
+      <Card className="flex flex-col h-full overflow-hidden transition-transform transform-gpu hover:-translate-y-1 hover:shadow-xl">
+        <CardHeader className="p-0">
+          <div className="relative h-48 w-full">
+            <Image
+              src={course.imageUrl}
+              alt={course.title}
+              fill
+              className="object-cover"
+              data-ai-hint={course.imageHint}
+            />
+          </div>
+        </CardHeader>
+        <CardContent className="p-4 flex-grow">
+            <Badge variant="secondary" className="mb-2">{course.category}</Badge>
+            <CardTitle className="text-lg leading-tight font-headline">{course.title}</CardTitle>
+            <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{course.description}</p>
+        </CardContent>
+        <CardFooter className="p-4 pt-0">
+            <div className="flex items-center justify-between w-full text-sm font-semibold text-primary">
+                <span>View Course</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </div>
+        </CardFooter>
+      </Card>
+    </Link>
+  );
+}

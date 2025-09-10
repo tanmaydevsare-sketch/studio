@@ -1,0 +1,75 @@
+import type { Course, UserCourseProgress } from '@/lib/types';
+
+export const courses: Course[] = [
+  {
+    id: 'intro-to-web-dev',
+    title: 'Introduction to Web Development',
+    description: 'Learn the fundamentals of HTML, CSS, and JavaScript to build modern websites.',
+    instructor: 'Jane Doe',
+    category: 'Programming',
+    imageUrl: 'https://picsum.photos/seed/webdev/600/400',
+    imageHint: 'web development',
+    modules: [
+      {
+        id: 'module-1',
+        title: 'Module 1: Getting Started with HTML',
+        lessons: [
+          { id: 'html-1', title: 'HTML Basics', duration: 15, type: 'video', content: '...' },
+          { id: 'html-2', title: 'Structuring Documents', duration: 20, type: 'text', content: '...' },
+          { id: 'html-3', title: 'Quiz: HTML Fundamentals', duration: 10, type: 'quiz', content: '...' },
+        ],
+      },
+      {
+        id: 'module-2',
+        title: 'Module 2: Styling with CSS',
+        lessons: [
+          { id: 'css-1', title: 'CSS Selectors', duration: 18, type: 'video', content: '...' },
+          { id: 'css-2', title: 'The Box Model', duration: 22, type: 'text', content: '...' },
+          { id: 'css-3', title: 'AI Roleplay: Client Negotiation', duration: 15, type: 'roleplay', content: '...' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'advanced-javascript',
+    title: 'Advanced JavaScript Concepts',
+    description: 'Dive deep into asynchronous programming, functional patterns, and the latest ES features.',
+    instructor: 'John Smith',
+    category: 'Programming',
+    imageUrl: 'https://picsum.photos/seed/js/600/400',
+    imageHint: 'javascript code',
+    modules: [
+        {
+            id: 'js-module-1',
+            title: 'Module 1: Asynchronous JavaScript',
+            lessons: [
+              { id: 'js-1', title: 'Promises and Async/Await', duration: 25, type: 'video', content: '...' },
+              { id: 'js-2', title: 'Event Loop', duration: 15, type: 'text', content: '...' },
+            ],
+        },
+    ],
+  },
+  {
+    id: 'ux-design-fundamentals',
+    title: 'UX Design Fundamentals',
+    description: 'Master the principles of user experience design to create intuitive and delightful products.',
+    instructor: 'Alice Johnson',
+    category: 'Design',
+    imageUrl: 'https://picsum.photos/seed/ux/600/400',
+    imageHint: 'design wireframe',
+    modules: [],
+  },
+];
+
+export const userProgress: UserCourseProgress[] = [
+  {
+    courseId: 'intro-to-web-dev',
+    completedLessons: ['html-1', 'html-2'],
+    totalLessons: 6,
+  },
+  {
+    courseId: 'advanced-javascript',
+    completedLessons: ['js-1'],
+    totalLessons: 2,
+  },
+];

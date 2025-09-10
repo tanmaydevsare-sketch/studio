@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "webdev",
+      "description": "A computer screen with code for web development.",
+      "imageUrl": "https://picsum.photos/seed/webdev/600/400",
+      "imageHint": "web development"
+    },
+    {
+      "id": "js",
+      "description": "JavaScript code on a dark background.",
+      "imageUrl": "https://picsum.photos/seed/js/600/400",
+      "imageHint": "javascript code"
+    },
+    {
+      "id": "ux",
+      "description": "Wireframes and design sketches for a user experience project.",
+      "imageUrl": "https://picsum.photos/seed/ux/600/400",
+      "imageHint": "design wireframe"
+    },
+    {
+      "id": "landing-hero",
+      "description": "An abstract, modern image representing learning and technology.",
+      "imageUrl": "https://picsum.photos/seed/academix-hero/1200/800",
+      "imageHint": "modern learning"
+    },
+    {
+      "id": "user-avatar",
+      "description": "A placeholder for user avatar.",
+      "imageUrl": "https://picsum.photos/seed/user-avatar/100/100",
+      "imageHint": "person portrait"
+    }
+  ]
 }

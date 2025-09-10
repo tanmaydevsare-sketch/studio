@@ -1,0 +1,79 @@
+import { courses } from '@/lib/data';
+import { notFound } from 'next/navigation';
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { PlayCircle, FileText, HelpCircle, Bot } from 'lucide-react';
+import type { Lesson } from '@/lib/types';
+
+const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
+    video: PlayCircle,
+    text: FileText,
+    quiz: HelpCircle,
+    roleplay: Bot,
+};
+
+export default function CourseDetailPage({ params }: { params: { courseId: string } }) {
+    const course = courses.find(c => c.id === params.courseId);
+
+    if (!course) {
+        notFound();
+    }
+
+    const totalLessons = course.modules.reduce((acc, module) => acc + module.lessons.length, 0);
+
+    return (
+        <div className="max-w-4xl mx-auto">
+            <div className="grid md:grid-cols-3 gap-8">
+                <div className="md:col-span-2 space-y-4">
+                    <h1 className="text-3xl md:text-4xl font-bold font-headline">{course.title}</h1>
+                    <p className="text-muted-foreground text-lg">{course.description}</p>
+                    <p className="text-sm">Created by <span className="font-semibold text-primary">{course.instructor}</span></p>
+                </div>
+                <div className="md:col-span-1">
+                    <div className="relative aspect-video rounded-lg overflow-hidden shadow-lg">
+                        <Image src={course.imageUrl} alt={course.title} fill className="object-cover" data-ai-hint={course.imageHint} />
+                    </div>
+                     <Button asChild size="lg" className="w-full mt-4">
+                        <Link href={`/courses/${course.id}/lessons/${course.modules[0]?.lessons[0]?.id || ''}`}>
+                            Start Learning
+                        </Link>
+                    </Button>
+                </div>
+            </div>
+
+            <div className="mt-12">
+                <h2 className="text-2xl font-bold font-headline mb-4">Course Content</h2>
+                <Accordion type="single" collapsible className="w-full" defaultValue={`item-${course.modules[0]?.id}`}>
+                    {course.modules.map((module) => (
+                        <AccordionItem value={`item-${module.id}`} key={module.id}>
+                            <AccordionTrigger className="text-lg font-semibold hover:no-underline">
+                                {module.title}
+                            </AccordionTrigger>
+                            <AccordionContent>
+                                <ul className="space-y-2 p-2">
+                                    {module.lessons.map(lesson => {
+                                        const Icon = lessonTypeIcons[lesson.type];
+                                        return (
+                                            <li key={lesson.id}>
+                                                <Link href={`/courses/${course.id}/lessons/${lesson.id}`} className="flex items-center justify-between p-3 rounded-md hover:bg-accent/50 transition-colors">
+                                                    <div className="flex items-center gap-4">
+                                                        <Icon className="h-5 w-5 text-primary" />
+                                                        <span className="font-medium">{lesson.title}</span>
+                                                    </div>
+                                                    <span className="text-sm text-muted-foreground">{lesson.duration} min</span>
+                                                </Link>
+                                            </li>
+                                        )
+                                    })}
+                                </ul>
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
+                {totalLessons === 0 && <p className="text-muted-foreground mt-4">Lessons are coming soon for this course!</p>}
+            </div>
+        </div>
+    );
+}

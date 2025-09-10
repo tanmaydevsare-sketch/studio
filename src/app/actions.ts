@@ -30,7 +30,7 @@ export async function getCourseIdea(prevState: CourseIdeaState, formData: FormDa
 
   try {
     const courseStructure = await generateCourseStructure({ topic: validatedFields.data.topic });
-    return { courseStructure };
+    return { message: 'Success!', courseStructure };
   } catch (error) {
     console.error(error);
     return { message: 'An error occurred while generating the course idea. Please try again.' };

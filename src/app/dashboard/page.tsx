@@ -1,15 +1,42 @@
+
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CourseProgressCard } from '@/components/course-progress-card';
 import { courses, userProgress } from '@/lib/data';
 import type { Course, UserCourseProgress } from '@/lib/types';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const [role, setRole] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const userRole = localStorage.getItem('userRole');
+    setRole(userRole);
+    if (userRole === 'Instructor') {
+      router.replace('/instructor/dashboard');
+    } else {
+      setLoading(false);
+    }
+  }, [router]);
+
   const userCourses = userProgress.map(progress => {
     const course = courses.find(c => c.id === progress.courseId);
     return { ...course, ...progress };
-  }).filter(item => item.title); // Filter out any unfound courses
+  }).filter(item => item.title);
+
+  if (loading || role === 'Instructor') {
+    return (
+      <div className="flex justify-center items-center h-full">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

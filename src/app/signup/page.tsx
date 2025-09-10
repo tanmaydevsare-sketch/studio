@@ -55,6 +55,15 @@ export default function SignupPage() {
         // We can use localStorage to "remember" the user's role for the login simulation.
         // This is not a secure practice for a real application.
         const mockUserDatabase: {[email: string]: string} = JSON.parse(localStorage.getItem('mockUsers') || '{}');
+        if (mockUserDatabase[email]) {
+            toast({
+                variant: 'destructive',
+                title: 'Signup Failed',
+                description: 'An account with this email already exists.',
+            });
+            return;
+        }
+
         mockUserDatabase[email] = selectedRole;
         localStorage.setItem('mockUsers', JSON.stringify(mockUserDatabase));
 
@@ -133,7 +142,7 @@ export default function SignupPage() {
                             </Select>
                         </div>
                     </div>
-                    <Button onClick={handleSignup} className="w-full mt-6" size="lg">
+                    <Button onClick={handleSignup} className="w-full mt-6" size="lg" disabled={!email || !password || !selectedRole}>
                         <UserPlus className="mr-2 h-5 w-5" />
                         Sign Up
                     </Button>

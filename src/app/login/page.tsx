@@ -36,6 +36,13 @@ export default function LoginPage() {
                 'student@academix.com': 'Student',
                 'instructor@academix.com': 'Instructor',
                 'admin@academix.com': 'Admin',
+                'superadmin@academix.com': 'Superadmin',
+                'client@academix.com': 'Client',
+                'independent-instructor@academix.com': 'Independent Instructor',
+                'independent-student@academix.com': 'Independent Student',
+                'parent@academix.com': 'Parent',
+                'staff@academix.com': 'Staff',
+                'support@academix.com': 'Technical Support',
             };
             const demoRole = mockUserRoles[email];
             if(demoRole) {
@@ -64,7 +71,7 @@ export default function LoginPage() {
                     </div>
                     <CardTitle className="text-2xl font-heading">Welcome Back</CardTitle>
                     <CardDescription>
-                        Enter your credentials to access your account.
+                        Enter your credentials to access your account. For demo, you can use any password with the following emails: student@academix.com, instructor@academix.com, admin@academix.com, etc.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

@@ -42,7 +42,7 @@ export default function LoginPage() {
                     <div className="flex justify-center mb-4">
                         <LogIn className="h-12 w-12 text-primary" />
                     </div>
-                    <CardTitle className="text-2xl font-headline">Welcome Back</CardTitle>
+                    <CardTitle className="text-2xl font-heading">Welcome Back</CardTitle>
                     <CardDescription>
                         Enter your credentials to access your account.
                     </CardDescription>

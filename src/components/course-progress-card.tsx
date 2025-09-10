@@ -29,7 +29,7 @@ export function CourseProgressCard({ course }: CourseProgressCardProps) {
         </div>
       </CardHeader>
       <CardContent className="p-4 flex-grow">
-        <CardTitle className="text-lg leading-tight font-headline mb-2">{course.title}</CardTitle>
+        <CardTitle className="text-lg leading-tight font-heading mb-2">{course.title}</CardTitle>
         <p className="text-sm text-muted-foreground">By {course.instructor}</p>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex-col items-start gap-2">

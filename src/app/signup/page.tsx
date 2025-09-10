@@ -70,7 +70,7 @@ export default function SignupPage() {
                     <div className="flex justify-center mb-4">
                         <UserPlus className="h-12 w-12 text-primary" />
                     </div>
-                    <CardTitle className="text-2xl font-headline">Create an Account</CardTitle>
+                    <CardTitle className="text-2xl font-heading">Create an Account</CardTitle>
                     <CardDescription>
                         Join Academix to start your AI-powered learning journey.
                     </CardDescription>

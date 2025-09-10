@@ -8,6 +8,18 @@ import { AppHeader } from '@/components/app-header';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import { usePathname } from 'next/navigation';
+import { Inter as FontSans, Lexend as FontHeading } from 'next/font/google';
+import { cn } from '@/lib/utils';
+
+const fontSans = FontSans({
+  subsets: ['latin'],
+  variable: '--font-sans',
+});
+
+const fontHeading = FontHeading({
+  subsets: ['latin'],
+  variable: '--font-heading',
+});
 
 const metadata: Metadata = {
   title: 'Academix',
@@ -27,15 +39,13 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="font-body antialiased">
+      <body
+        className={cn(
+          'min-h-screen bg-background font-sans antialiased',
+          fontSans.variable,
+          fontHeading.variable
+        )}
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -55,9 +65,7 @@ export default function RootLayout({
               </div>
             </SidebarProvider>
           ) : (
-            <>
-              {children}
-            </>
+            <>{children}</>
           )}
           <Toaster />
         </ThemeProvider>

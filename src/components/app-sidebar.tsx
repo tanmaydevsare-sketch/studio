@@ -145,7 +145,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" variant="sidebar" side="left" className="border-r">
       <SidebarHeader className="h-16 items-center justify-center p-4">
-        <Link href="/" className="flex items-center gap-2 font-headline font-bold text-lg text-primary-foreground group-data-[collapsible=icon]:hidden">
+        <Link href="/" className="flex items-center gap-2 font-heading font-bold text-lg text-primary-foreground group-data-[collapsible=icon]:hidden">
           <Bot className="h-6 w-6 text-accent" />
           Academix
         </Link>

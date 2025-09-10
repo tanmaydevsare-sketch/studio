@@ -26,7 +26,7 @@ export function CourseCard({ course }: CourseCardProps) {
         </CardHeader>
         <CardContent className="p-4 flex-grow">
             <Badge variant="secondary" className="mb-2">{course.category}</Badge>
-            <CardTitle className="text-lg leading-tight font-headline">{course.title}</CardTitle>
+            <CardTitle className="text-lg leading-tight font-heading">{course.title}</CardTitle>
             <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{course.description}</p>
         </CardContent>
         <CardFooter className="p-4 pt-0">

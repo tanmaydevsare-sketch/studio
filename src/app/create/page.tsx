@@ -7,7 +7,7 @@ export default function CreatePage() {
     return (
         <div className="max-w-4xl mx-auto">
              <div>
-                <h2 className="text-2xl md:text-3xl font-bold font-headline tracking-tight">Create & Inspire</h2>
+                <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Create & Inspire</h2>
                 <p className="mt-2 text-muted-foreground">
                     Generate course ideas with AI or build your course from scratch.
                 </p>

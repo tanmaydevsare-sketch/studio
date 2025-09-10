@@ -27,7 +27,7 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
         <div className="max-w-4xl mx-auto">
             <div className="grid md:grid-cols-3 gap-8">
                 <div className="md:col-span-2 space-y-4">
-                    <h1 className="text-3xl md:text-4xl font-bold font-headline">{course.title}</h1>
+                    <h1 className="text-3xl md:text-4xl font-bold font-heading">{course.title}</h1>
                     <p className="text-muted-foreground text-lg">{course.description}</p>
                     <p className="text-sm">Created by <span className="font-semibold text-primary">{course.instructor}</span></p>
                 </div>
@@ -44,7 +44,7 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
             </div>
 
             <div className="mt-12">
-                <h2 className="text-2xl font-bold font-headline mb-4">Course Content</h2>
+                <h2 className="text-2xl font-bold font-heading mb-4">Course Content</h2>
                 <Accordion type="single" collapsible className="w-full" defaultValue={`item-${course.modules[0]?.id}`}>
                     {course.modules.map((module) => (
                         <AccordionItem value={`item-${module.id}`} key={module.id}>

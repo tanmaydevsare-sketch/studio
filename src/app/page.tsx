@@ -7,7 +7,7 @@ export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen">
       <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between h-16 px-4 md:px-6 bg-background/80 backdrop-blur-sm">
-        <Link href="/" className="flex items-center gap-2 font-bold text-lg">
+        <Link href="/" className="flex items-center gap-2 font-bold text-lg font-heading">
           <Bot className="h-6 w-6 text-primary" />
           <span>Academix</span>
         </Link>
@@ -37,7 +37,7 @@ export default function LandingPage() {
              <div className="absolute inset-0 bg-gradient-to-b from-background via-background/80 to-background"></div>
           </div>
           <div className="relative z-10 max-w-3xl">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-headline tracking-tight">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-heading tracking-tight">
               The Future of Learning, Powered by AI
             </h1>
             <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -62,7 +62,7 @@ export default function LandingPage() {
         <section className="py-16 md:py-24 bg-secondary/50">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold font-headline">Why Academix?</h2>
+              <h2 className="text-3xl md:text-4xl font-bold font-heading">Why Academix?</h2>
               <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
                 Discover the features that make our platform the ultimate tool for modern education and training.
               </p>
@@ -72,7 +72,7 @@ export default function LandingPage() {
                 <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary text-primary-foreground mb-4">
                   <Bot className="h-8 w-8" />
                 </div>
-                <h3 className="text-xl font-semibold font-headline">AI-Powered Course Generation</h3>
+                <h3 className="text-xl font-semibold font-heading">AI-Powered Course Generation</h3>
                 <p className="mt-2 text-muted-foreground">
                   Instantly generate comprehensive course outlines and content from a simple topic idea.
                 </p>
@@ -81,7 +81,7 @@ export default function LandingPage() {
                 <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary text-primary-foreground mb-4">
                   <BookOpen className="h-8 w-8" />
                 </div>
-                <h3 className="text-xl font-semibold font-headline">Interactive Learning Modules</h3>
+                <h3 className="text-xl font-semibold font-heading">Interactive Learning Modules</h3>
                 <p className="mt-2 text-muted-foreground">
                   Engage learners with videos, quizzes, text-based lessons, and unique AI roleplaying scenarios.
                 </p>
@@ -90,7 +90,7 @@ export default function LandingPage() {
                  <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary text-primary-foreground mb-4">
                   <Users className="h-8 w-8" />
                 </div>
-                <h3 className="text-xl font-semibold font-headline">Flexible User Roles</h3>
+                <h3 className="text-xl font-semibold font-heading">Flexible User Roles</h3>
                 <p className="mt-2 text-muted-foreground">
                   A comprehensive role system for platform owners, institutions, instructors, and students.
                 </p>

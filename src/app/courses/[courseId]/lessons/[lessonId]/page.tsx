@@ -81,7 +81,7 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                         <ArrowLeft className="h-4 w-4" />
                         Back to {course.title}
                     </Link>
-                    <h1 className="text-3xl md:text-4xl font-bold font-headline">{lesson.title}</h1>
+                    <h1 className="text-3xl md:text-4xl font-bold font-heading">{lesson.title}</h1>
                     <div className="prose dark:prose-invert max-w-none">
                         {renderLessonContent()}
                     </div>

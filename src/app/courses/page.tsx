@@ -7,7 +7,7 @@ export default function CoursesPage() {
   return (
     <div className="space-y-8">
         <div>
-            <h2 className="text-2xl md:text-3xl font-bold font-headline tracking-tight">Explore Courses</h2>
+            <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Explore Courses</h2>
             <p className="mt-2 text-muted-foreground">
                 Find your next learning adventure from our curated catalog.
             </p>

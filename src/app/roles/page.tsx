@@ -122,7 +122,7 @@ export default function RolesPage() {
     return (
         <div className="space-y-8">
             <div>
-                <h2 className="text-2xl md:text-3xl font-bold font-headline tracking-tight">User Roles & Capabilities</h2>
+                <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">User Roles & Capabilities</h2>
                 <p className="mt-2 text-muted-foreground">
                     Understand what each role can do on the Academix platform.
                 </p>
@@ -133,7 +133,7 @@ export default function RolesPage() {
                         <CardHeader className="flex flex-row items-start gap-4 space-y-0 pb-3">
                            <role.icon className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
                            <div className="flex flex-col">
-                                <CardTitle className="text-xl font-headline">{role.name}</CardTitle>
+                                <CardTitle className="text-xl font-heading">{role.name}</CardTitle>
                                 <p className="text-sm text-muted-foreground">{role.title}</p>
                            </div>
                         </CardHeader>

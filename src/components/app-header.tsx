@@ -74,7 +74,7 @@ export function AppHeader() {
           <span className="sr-only">Toggle Sidebar</span>
         </Button>
       )}
-      <h1 className="text-xl font-semibold md:text-2xl font-headline">{title}</h1>
+      <h1 className="text-xl font-semibold md:text-2xl font-heading">{title}</h1>
       <div className="ml-auto flex items-center gap-2">
         <Button variant="ghost" size="icon" className="rounded-full">
             <Bell className="h-5 w-5"/>

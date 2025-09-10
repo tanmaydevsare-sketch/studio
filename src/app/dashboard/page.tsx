@@ -14,7 +14,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-2xl md:text-3xl font-bold font-headline tracking-tight">My Learning</h2>
+        <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">My Learning</h2>
         <p className="mt-2 text-muted-foreground">
           Continue your learning journey and track your progress.
         </p>

@@ -61,7 +61,7 @@ export default function MyCoursesPage() {
                   <h3 className="font-semibold text-lg">{course.title}</h3>
                   <p className="text-sm text-muted-foreground">{course.modules.length} modules, {course.modules.reduce((acc, m) => acc + m.lessons.length, 0)} lessons</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-shrink-0">
                     <Button variant="outline">Edit Details</Button>
                     <Button>Manage Content</Button>
                 </div>

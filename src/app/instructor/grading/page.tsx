@@ -1,7 +1,8 @@
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { GraduationCap, BookCheck, Certificate, CircleDotDashed } from 'lucide-react';
+import { GraduationCap, BookCheck, Verified, CircleDotDashed } from 'lucide-react';
 
 const submissions = [
   { student: "Alice Johnson", course: "Intro to Web Dev", assignment: "HTML Final Project", submitted: "2 hours ago" },
@@ -62,7 +63,7 @@ export default function GradingPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Certificate className="h-6 w-6" />Certificate Management</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Verified className="h-6 w-6" />Certificate Management</CardTitle>
              <CardDescription>
               Track and issue course completion certificates.
             </CardDescription>

@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getCourseIdea, type CourseIdeaState } from '@/app/actions';
-import { Loader2, Wand2, PlusCircle, ArrowRight } from 'lucide-react';
+import { Loader2, Wand2, PlusCircle } from 'lucide-react';
 import React, { useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Course } from '@/lib/types';
@@ -40,20 +40,21 @@ export function GenerateIdeaForm() {
     const formRef = useRef<HTMLFormElement>(null);
 
     useEffect(() => {
-        if (state.message && state.message !== 'Successfully generated course structure.') {
+        if (state.message && !state.courseStructure) {
             toast({
                 variant: 'destructive',
-                title: 'Error',
+                title: 'Error Generating Course',
                 description: state.message,
             });
+        }
+        if (state.courseStructure) {
+            formRef.current?.reset();
         }
     }, [state, toast]);
 
     const handleCreateCourse = () => {
         if (!state.courseStructure) return;
 
-        // In a real app, this would be an API call to a database.
-        // Here, we simulate creating a new course and redirecting.
         const newCourseId = state.courseStructure.title.toLowerCase().replace(/\s+/g, '-').slice(0, 50);
         
         const newCourse: Course = {
@@ -76,11 +77,7 @@ export function GenerateIdeaForm() {
                 }))
             })),
         };
-
-        console.log("Simulating course creation with this data:", newCourse);
         
-        // This is a workaround to pass data to the next page without a real database.
-        // In a real app, you would just save to the DB and redirect.
         sessionStorage.setItem('newly-created-course', JSON.stringify(newCourse));
 
         toast({
@@ -90,13 +87,6 @@ export function GenerateIdeaForm() {
 
         router.push(`/instructor/courses/${newCourseId}/edit`);
     }
-
-    // Reset form when the result is shown
-    useEffect(() => {
-        if (state.courseStructure) {
-            formRef.current?.reset();
-        }
-    }, [state.courseStructure]);
 
     return (
         <Card>

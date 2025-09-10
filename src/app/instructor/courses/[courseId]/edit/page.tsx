@@ -5,34 +5,33 @@ import { useParams } from 'next/navigation';
 import { courses as initialCourses } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Book, Settings, Trash2 } from 'lucide-react';
+import { ArrowLeft, Book, Settings, Trash2, Award, Gamepad2 } from 'lucide-react';
 import { CourseBuilder } from '@/components/course-builder';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { Course } from '@/lib/types';
+import type { Course, Lesson, Module } from '@/lib/types';
 import { useEffect, useState } from 'react';
+import { LessonPreview } from '@/components/lesson-preview';
 
 export default function CourseEditPage() {
     const params = useParams();
     const courseId = params.courseId as string;
     const [course, setCourse] = useState<Course | null>(null);
+    const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
 
     useEffect(() => {
-        // Attempt to get the newly created course from sessionStorage
         const newCourseData = sessionStorage.getItem('newly-created-course');
         if (newCourseData) {
             const newCourse = JSON.parse(newCourseData);
             if (newCourse.id === courseId) {
                 setCourse(newCourse);
-                // Clean up sessionStorage after use
                 sessionStorage.removeItem('newly-created-course');
                 return;
             }
         }
-        // Fallback to initial data if not found in session
         const existingCourse = initialCourses.find(c => c.id === courseId);
         if (existingCourse) {
             setCourse(existingCourse);
@@ -40,9 +39,12 @@ export default function CourseEditPage() {
 
     }, [courseId]);
 
+    const handleSelectLesson = (lesson: Lesson) => {
+        setSelectedLesson(lesson);
+    }
+
 
     if (!course) {
-        // You can show a loader here
         return <div>Loading course...</div>;
     }
 
@@ -63,7 +65,7 @@ export default function CourseEditPage() {
             </div>
 
             <Tabs defaultValue="structure" className="w-full">
-                <TabsList className="grid w-full grid-cols-3">
+                <TabsList className="grid w-full grid-cols-4">
                     <TabsTrigger value="setup">
                         <Settings className="mr-2 h-4 w-4" />
                         Course Setup
@@ -71,6 +73,12 @@ export default function CourseEditPage() {
                     <TabsTrigger value="structure">
                         <Book className="mr-2 h-4 w-4" />
                         Structure & Content
+                    </TabsTrigger>
+                     <TabsTrigger value="gamification">
+                       <Link href={`/instructor/courses/${courseId}/gamification`} className="flex items-center">
+                        <Gamepad2 className="mr-2 h-4 w-4" />
+                        Gamification
+                       </Link>
                     </TabsTrigger>
                      <TabsTrigger value="settings">
                         <Trash2 className="mr-2 h-4 w-4" />
@@ -97,7 +105,14 @@ export default function CourseEditPage() {
                     </Card>
                 </TabsContent>
                 <TabsContent value="structure" className="py-6">
-                    <CourseBuilder course={course} />
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                             <CourseBuilder course={course} onSelectLesson={handleSelectLesson} />
+                        </div>
+                        <div className="hidden lg:block">
+                            <LessonPreview lesson={selectedLesson} />
+                        </div>
+                    </div>
                 </TabsContent>
                 <TabsContent value="settings" className="py-6">
                      <Card>

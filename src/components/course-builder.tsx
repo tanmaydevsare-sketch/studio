@@ -26,15 +26,14 @@ const lessonTypeLabels: Record<Lesson['type'], string> = {
 
 interface CourseBuilderProps {
     course: Course;
+    onSelectLesson: (lesson: Lesson) => void;
 }
 
-export function CourseBuilder({ course }: CourseBuilderProps) {
+export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
     const [modules, setModules] = useState<Module[]>(course.modules);
     const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
     const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
     const [editingValue, setEditingValue] = useState('');
-
-    // In a real application, these functions would make API calls to update the database.
 
     const handleAddModule = () => {
         const newModule: Module = {
@@ -55,7 +54,7 @@ export function CourseBuilder({ course }: CourseBuilderProps) {
             title: `New ${lessonTypeLabels[type]} Lesson`,
             duration: 10,
             type: type,
-            content: '',
+            content: `This is a new ${lessonTypeLabels[type]} lesson. Add your content here.`,
         };
         setModules(modules.map(module => 
             module.id === moduleId 
@@ -148,7 +147,7 @@ export function CourseBuilder({ course }: CourseBuilderProps) {
                             {module.lessons.length > 0 ? module.lessons.map(lesson => {
                                const Icon = lessonTypeIcons[lesson.type] || FileText;
                                return (
-                                 <div key={lesson.id} className="flex items-center gap-4 p-3 rounded-md border bg-background">
+                                 <div key={lesson.id} className="flex items-center gap-4 p-3 rounded-md border bg-background cursor-pointer hover:bg-accent/50" onClick={() => onSelectLesson(lesson)}>
                                      <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
                                      <Icon className="h-5 w-5 text-primary flex-shrink-0" />
                                      {editingLessonId === lesson.id ? (
@@ -163,8 +162,8 @@ export function CourseBuilder({ course }: CourseBuilderProps) {
                                             <Badge variant="outline" className="hidden sm:inline-flex capitalize">{lesson.type}</Badge>
                                             <span className="text-sm text-muted-foreground hidden md:inline-block">{lesson.duration} min</span>
                                             <div className="flex items-center gap-1">
-                                                <Button variant="ghost" size="icon" onClick={() => startEditing('lesson', lesson.id, lesson.title)}><Edit className="h-4 w-4" /></Button>
-                                                <Button variant="ghost" size="icon" onClick={() => handleDeleteLesson(module.id, lesson.id)}><Trash2 className="h-4 w-4" /></Button>
+                                                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); startEditing('lesson', lesson.id, lesson.title)}}><Edit className="h-4 w-4" /></Button>
+                                                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleDeleteLesson(module.id, lesson.id)}}><Trash2 className="h-4 w-4" /></Button>
                                             </div>
                                          </>
                                      )}

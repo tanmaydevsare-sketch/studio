@@ -50,16 +50,19 @@ export default function SignupPage() {
             });
             return;
         }
+        
+        // In a real app, you'd handle account creation here.
+        // We can use localStorage to "remember" the user's role for the login simulation.
+        // This is not a secure practice for a real application.
+        const mockUserDatabase: {[email: string]: string} = JSON.parse(localStorage.getItem('mockUsers') || '{}');
+        mockUserDatabase[email] = selectedRole;
+        localStorage.setItem('mockUsers', JSON.stringify(mockUserDatabase));
 
-        console.log(`Simulating signup for: ${email} with role: ${selectedRole}`);
         toast({
             title: 'Signup Successful',
             description: 'Redirecting to login...',
         });
         
-        // In a real app, you'd handle account creation and then redirect.
-        // We can use localStorage to "remember" the user's role for the login simulation
-        localStorage.setItem(`role_${email}`, selectedRole);
         router.push('/login');
     };
 

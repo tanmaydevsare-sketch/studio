@@ -18,21 +18,41 @@ export default function LoginPage() {
 
     const handleLogin = () => {
         // In a real app, you would validate credentials here.
-        // We'll simulate fetching the user's role based on their email.
-        const mockUserRoles: { [email: string]: string } = {
-            'student@academix.com': 'Student',
-            'instructor@academix.com': 'Instructor',
-            'admin@academix.com': 'Admin',
-        };
+        // We'll simulate fetching the user's role from our mock database.
+        const mockUserDatabase: {[email: string]: string} = JSON.parse(localStorage.getItem('mockUsers') || '{}');
+        
+        const role = mockUserDatabase[email];
 
-        const role = mockUserRoles[email] || 'Independent Student';
-
-        localStorage.setItem('userRole', role);
-        toast({
-            title: 'Login Successful',
-            description: `Logged in as ${role}. Redirecting to dashboard...`,
-        });
-        router.push('/dashboard');
+        if (role) {
+            localStorage.setItem('userRole', role);
+            toast({
+                title: 'Login Successful',
+                description: `Logged in as ${role}. Redirecting to dashboard...`,
+            });
+            router.push('/dashboard');
+        } else {
+             // For demo purposes, we can have default roles if the user is not found
+            const mockUserRoles: { [email: string]: string } = {
+                'student@academix.com': 'Student',
+                'instructor@academix.com': 'Instructor',
+                'admin@academix.com': 'Admin',
+            };
+            const demoRole = mockUserRoles[email];
+            if(demoRole) {
+                localStorage.setItem('userRole', demoRole);
+                toast({
+                    title: 'Login Successful',
+                    description: `Logged in as ${demoRole}. Redirecting to dashboard...`,
+                });
+                router.push('/dashboard');
+            } else {
+                 toast({
+                    variant: 'destructive',
+                    title: 'Login Failed',
+                    description: `No user found with that email. Please sign up.`,
+                });
+            }
+        }
     };
 
     return (

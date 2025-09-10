@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Video, FileText, HelpCircle, Puzzle, MousePointerClick, Zap, Layers, Bot, Edit } from 'lucide-react';
+import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Edit } from 'lucide-react';
 import { courses } from '@/lib/data';
 import type { Course } from '@/lib/types';
 import { CourseCard } from '@/components/course-card';
@@ -46,6 +46,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { useToast } from '@/hooks/use-toast';
+import { Separator } from '@/components/ui/separator';
 
 type ViewType = 'list' | 'grid' | 'table';
 
@@ -123,72 +124,106 @@ export default function MyCoursesPage() {
                         Start Building
                     </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-xl">
+                <DialogContent className="max-w-2xl">
                     <DialogHeader>
-                        <DialogTitle className="text-2xl font-heading">Create a New Course</DialogTitle>
+                        <DialogTitle className="text-2xl font-heading">Course Management</DialogTitle>
                         <DialogDescription>
-                            Fill out the basic details for your new course. You can add content later.
+                            Create a new course or edit an existing one.
                         </DialogDescription>
                     </DialogHeader>
-                    <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pt-4">
-                            <FormField
-                                control={form.control}
-                                name="title"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Course Title</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="e.g., 'Mastering Next.js 14'" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="description"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Course Description</FormLabel>
-                                        <FormControl>
-                                            <Textarea placeholder="Describe what students will learn..." {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="category"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Category</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                            <FormControl>
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Select a course category" />
-                                                </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                <SelectItem value="programming">Programming</SelectItem>
-                                                <SelectItem value="design">Design</SelectItem>
-                                                <SelectItem value="business">Business</SelectItem>
-                                                <SelectItem value="marketing">Marketing</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <DialogFooter>
-                                <DialogClose asChild>
-                                  <Button type="button" variant="ghost" id="close-dialog-button">Cancel</Button>
-                                </DialogClose>
-                                <Button type="submit">Create and Edit</Button>
-                            </DialogFooter>
-                        </form>
-                    </Form>
+                    <Tabs defaultValue="create" className="mt-4">
+                        <TabsList className="grid w-full grid-cols-2">
+                            <TabsTrigger value="create">
+                               <PlusCircle className="mr-2 h-4 w-4" /> Create New
+                            </TabsTrigger>
+                            <TabsTrigger value="edit">
+                                <Edit className="mr-2 h-4 w-4" /> Edit Existing
+                            </TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="create" className="py-4">
+                             <Form {...form}>
+                                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                                    <FormField
+                                        control={form.control}
+                                        name="title"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Course Title</FormLabel>
+                                                <FormControl>
+                                                    <Input placeholder="e.g., 'Mastering Next.js 14'" {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="description"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Course Description</FormLabel>
+                                                <FormControl>
+                                                    <Textarea placeholder="Describe what students will learn..." {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="category"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Category</FormLabel>
+                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Select a course category" />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        <SelectItem value="programming">Programming</SelectItem>
+                                                        <SelectItem value="design">Design</SelectItem>
+                                                        <SelectItem value="business">Business</SelectItem>
+                                                        <SelectItem value="marketing">Marketing</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <DialogFooter>
+                                        <DialogClose asChild>
+                                          <Button type="button" variant="ghost" id="close-dialog-button">Cancel</Button>
+                                        </DialogClose>
+                                        <Button type="submit">Create and Edit Course</Button>
+                                    </DialogFooter>
+                                </form>
+                            </Form>
+                        </TabsContent>
+                        <TabsContent value="edit" className="py-4">
+                            <h4 className="font-semibold mb-4">Your Courses</h4>
+                            <ScrollArea className="h-72">
+                                <div className="space-y-2 pr-4">
+                                {instructorCourses.map(course => (
+                                     <div key={course.id} className="border p-3 rounded-lg flex items-center justify-between">
+                                        <div>
+                                            <p className="font-medium">{course.title}</p>
+                                            <p className="text-sm text-muted-foreground">{course.modules.length} modules</p>
+                                        </div>
+                                        <DialogClose asChild>
+                                            <Button asChild size="sm">
+                                                <Link href={`/instructor/courses/${course.id}/edit`}>
+                                                   <Edit className="mr-2 h-3 w-3" /> Manage
+                                                </Link>
+                                            </Button>
+                                        </DialogClose>
+                                     </div>
+                                ))}
+                                </div>
+                            </ScrollArea>
+                        </TabsContent>
+                    </Tabs>
                 </DialogContent>
             </Dialog>
             <Button asChild variant="secondary">

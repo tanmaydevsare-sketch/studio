@@ -6,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import { courses } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, PlusCircle, GripVertical, Edit, Trash2, Video, FileText, HelpCircle, Bot, List, Puzzle, MousePointerClick, Layers } from 'lucide-react';
+import { ArrowLeft, PlusCircle, GripVertical, Edit, Trash2, Video, FileText, HelpCircle, Bot } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import type { Lesson, Module } from '@/lib/types';
@@ -18,16 +18,6 @@ const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     quiz: HelpCircle,
     roleplay: Bot,
 };
-
-// Mocking more complex lesson types for UI
-const extendedLessonTypeIcons = {
-    ...lessonTypeIcons,
-    mcq: List,
-    drag_drop: Puzzle,
-    interactive_scenario: MousePointerClick,
-    flashcards: Layers,
-};
-
 
 export default function CourseEditPage() {
     const params = useParams();

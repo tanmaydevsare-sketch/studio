@@ -146,10 +146,10 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" variant="sidebar" side="left" className="border-r">
       <SidebarHeader className="h-16 items-center justify-center p-4">
         <Link href="/" className="flex items-center gap-2 font-heading font-bold text-lg text-primary-foreground group-data-[collapsible=icon]:hidden">
-          <Bot className="h-6 w-6 text-accent" />
+          <Bot className="h-6 w-6 text-primary" />
           Academix
         </Link>
-         <Bot className="h-6 w-6 text-accent hidden group-data-[collapsible=icon]:block" />
+         <Bot className="h-6 w-6 text-primary hidden group-data-[collapsible=icon]:block" />
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
@@ -186,7 +186,7 @@ export function AppSidebar() {
             </Avatar>
             <div className="flex flex-col group-data-[collapsible=icon]:hidden">
                 <p className="text-sm font-medium text-sidebar-foreground">{currentRole || 'User'}</p>
-                <p className="text-xs text-sidebar-foreground/70">{currentRole ? `${currentRole.toLowerCase()}@academix.com` : 'user@email.com'}</p>
+                <p className="text-xs text-sidebar-foreground/70">{currentRole ? `${currentRole.toLowerCase().replace(/\s/g, '.')}@academix.com` : 'user@email.com'}</p>
             </div>
          </div>
          <Link href="/login" passHref>

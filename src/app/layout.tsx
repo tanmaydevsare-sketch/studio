@@ -8,19 +8,18 @@ import { AppHeader } from '@/components/app-header';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import { usePathname } from 'next/navigation';
-import { PT_Sans as FontSans } from 'next/font/google';
+import { Inter as FontSans } from 'next/font/google';
 import { cn } from '@/lib/utils';
 
 const fontSans = FontSans({
   subsets: ['latin'],
   variable: '--font-sans',
-  weight: ['400', '700'],
 });
 
 const fontHeading = FontSans({
   subsets: ['latin'],
   variable: '--font-heading',
-  weight: ['700'],
+  weight: '700',
 });
 
 const metadata: Metadata = {

@@ -18,7 +18,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from './ui/separator';
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: Home },
+  { href: '/dashboard', label: 'Dashboard', icon: Home },
   { href: '/courses', label: 'Browse Courses', icon: BookOpen },
   { href: '/create', label: 'Create Course', icon: PlusSquare },
   { href: '/roles', label: 'User Roles', icon: Users },

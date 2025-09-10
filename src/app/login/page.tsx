@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -30,14 +31,14 @@ export default function LoginPage() {
         // In a real app, you'd handle authentication here.
         if (selectedRole) {
             console.log(`Simulating login for: ${selectedRole}`);
-            router.push('/');
+            router.push('/dashboard');
         }
     };
 
     const RoleIcon = selectedRole ? roles.find(r => r.name === selectedRole)?.icon : LogIn;
 
     return (
-        <div className="flex items-center justify-center min-h-full">
+        <div className="flex items-center justify-center min-h-screen bg-background">
             <Card className="w-full max-w-md">
                 <CardHeader className="text-center">
                     <div className="flex justify-center mb-4">
@@ -75,6 +76,12 @@ export default function LoginPage() {
                             <LogIn className="mr-2 h-5 w-5" />
                             Login as {selectedRole || '...'}
                         </Button>
+                    </div>
+                     <div className="mt-4 text-center text-sm">
+                        Don't have an account?{' '}
+                        <Link href="/signup" className="underline">
+                            Sign up
+                        </Link>
                     </div>
                 </CardContent>
             </Card>

@@ -2,8 +2,8 @@
 
 import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Bell, PanelLeft, Moon, Sun, Monitor } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { Bell, PanelLeft, Moon, Sun, Monitor, LogOut } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,10 +17,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useTheme } from 'next-themes';
+import Link from 'next/link';
 
 
 function getTitleFromPath(pathname: string): string {
-    if (pathname === '/') return 'Dashboard';
+    if (pathname === '/dashboard') return 'Dashboard';
     if (pathname.startsWith('/courses/')) {
         // More specific logic could be added here to fetch course/lesson title
         if (pathname.includes('/lessons/')) {
@@ -30,6 +31,9 @@ function getTitleFromPath(pathname: string): string {
     }
     const pathParts = pathname.split('/').filter(Boolean);
     if (pathParts.length === 0) return 'Dashboard';
+
+    // Special case for dashboard
+    if (pathParts[0] === 'dashboard') return 'Dashboard';
 
     const title = pathParts[pathParts.length-1]
         .replace(/-/g, ' ')
@@ -42,7 +46,14 @@ export function AppHeader() {
   const { toggleSidebar, isMobile } = useSidebar();
   const { setTheme } = useTheme();
   const pathname = usePathname();
+  const router = useRouter();
   const title = getTitleFromPath(pathname);
+
+  const handleLogout = () => {
+    // In a real app, you would clear session/token here
+    console.log('Simulating logout');
+    router.push('/');
+  }
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
@@ -98,7 +109,10 @@ export function AppHeader() {
                 <DropdownMenuItem>Settings</DropdownMenuItem>
                 <DropdownMenuItem>Support</DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Logout</DropdownMenuItem>
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
       </div>

@@ -33,91 +33,91 @@ const defaultNavItems = [
 const roleNavItems: Record<string, { href: string; label: string; icon: React.ElementType }[]> = {
     Superadmin: [
         { href: '/dashboard', label: 'Dashboard', icon: Home },
-        { href: '#', label: 'Platform Mgt.', icon: Settings },
-        { href: '#', label: 'Global Users', icon: Globe },
-        { href: '#', label: 'Manage Admins', icon: ShieldCheck },
-        { href: '#', label: 'Manage Clients', icon: Briefcase },
-        { href: '#', label: 'Global Catalog', icon: BookOpen },
-        { href: '#', label: 'Reports', icon: BarChart },
-        { href: '#', label: 'All Tickets', icon: Ticket },
-        { href: '#', label: 'System Status', icon: Server },
-        { href: '#', label: 'Billing', icon: DollarSign },
+        { href: '/superadmin/platform', label: 'Platform Mgt.', icon: Settings },
+        { href: '/superadmin/users', label: 'Global Users', icon: Globe },
+        { href: '/superadmin/admins', label: 'Manage Admins', icon: ShieldCheck },
+        { href: '/superadmin/clients', label: 'Manage Clients', icon: Briefcase },
+        { href: '/superadmin/catalog', label: 'Global Catalog', icon: BookOpen },
+        { href: '/superadmin/reports', label: 'Reports', icon: BarChart },
+        { href: '/superadmin/tickets', label: 'All Tickets', icon: Ticket },
+        { href: '/superadmin/status', label: 'System Status', icon: Server },
+        { href: '/superadmin/billing', label: 'Billing', icon: DollarSign },
     ],
     Client: [
         { href: '/dashboard', label: 'Dashboard', icon: Home },
-        { href: '#', label: 'My Admins', icon: ShieldCheck },
-        { href: '#', label: 'Reports', icon: BarChart },
-        { href: '#', label: 'Billing', icon: DollarSign },
+        { href: '/client/admins', label: 'My Admins', icon: ShieldCheck },
+        { href: '/client/reports', label: 'Reports', icon: BarChart },
+        { href: '/client/billing', label: 'Billing', icon: DollarSign },
     ],
     Admin: [
         { href: '/dashboard', label: 'Dashboard', icon: Home },
-        { href: '#', label: 'Manage Users', icon: Users },
-        { href: '#', label: 'Enrollments', icon: UserCheck },
+        { href: '/admin/users', label: 'Manage Users', icon: Users },
+        { href: '/admin/enrollments', label: 'Enrollments', icon: UserCheck },
         { href: '/courses', label: 'Course Catalog', icon: BookOpen },
-        { href: '#', label: 'Communication', icon: MessageSquare },
-        { href: '#', label: 'Analytics', icon: LineChart },
-        { href: '#', label: 'Reports', icon: BarChart },
-        { href: '#', label: 'Billing', icon: DollarSign },
-        { href: '#', label: 'Grading & Certs', icon: GraduationCap },
+        { href: '/admin/communication', label: 'Communication', icon: MessageSquare },
+        { href: '/admin/analytics', label: 'Analytics', icon: LineChart },
+        { href: '/admin/reports', label: 'Reports', icon: BarChart },
+        { href: '/admin/billing', label: 'Billing', icon: DollarSign },
+        { href: '/admin/grading', label: 'Grading & Certs', icon: GraduationCap },
     ],
     Instructor: [
         { href: '/dashboard', label: 'Dashboard', icon: Home },
         { href: '/create', label: 'My Courses', icon: BookOpen },
-        { href: '#', label: 'Assessments', icon: Edit },
-        { href: '#', label: 'Live Classes', icon: Video },
-        { href: '#', label: 'My Students', icon: Users },
-        { href: '#', label: 'Grading & Certs', icon: GraduationCap },
-        { href: '#', label: 'Communication', icon: MessageSquare },
-        { href: '#', label: 'Analytics', icon: LineChart },
-        { href: '#', label: 'Support', icon: Wrench },
+        { href: '/instructor/assessments', label: 'Assessments', icon: Edit },
+        { href: '/instructor/live-classes', label: 'Live Classes', icon: Video },
+        { href: '/instructor/students', label: 'My Students', icon: Users },
+        { href: '/instructor/grading', label: 'Grading & Certs', icon: GraduationCap },
+        { href: '/instructor/communication', label: 'Communication', icon: MessageSquare },
+        { href: '/instructor/analytics', label: 'Analytics', icon: LineChart },
+        { href: '/instructor/support', label: 'Support', icon: Wrench },
     ],
     'Independent Instructor': [
         { href: '/dashboard', label: 'Dashboard', icon: Home },
         { href: '/create', label: 'My Courses', icon: BookOpen },
-        { href: '#', label: 'My Website', icon: Globe },
-        { href: '#', label: 'Marketing Tools', icon: Star },
-        { href: '#', label: 'Live Classes', icon: Video },
-        { href: '#', label: 'My Students', icon: Users },
-        { href: '#', label: 'Assessments', icon: Edit },
-        { href: '#', label: 'Communication', icon: MessageSquare },
-        { href: '#', label: 'Billing', icon: DollarSign },
-        { href: '#', label: 'Analytics', icon: LineChart },
+        { href: '/independent-instructor/website', label: 'My Website', icon: Globe },
+        { href: '/independent-instructor/marketing', label: 'Marketing Tools', icon: Star },
+        { href: '/independent-instructor/live-classes', label: 'Live Classes', icon: Video },
+        { href: '/independent-instructor/students', label: 'My Students', icon: Users },
+        { href: '/independent-instructor/assessments', label: 'Assessments', icon: Edit },
+        { href: '/independent-instructor/communication', label: 'Communication', icon: MessageSquare },
+        { href: '/independent-instructor/billing', label: 'Billing', icon: DollarSign },
+        { href: '/independent-instructor/analytics', label: 'Analytics', icon: LineChart },
     ],
     Student: [
         { href: '/dashboard', label: 'Dashboard', icon: Home },
         { href: '/courses', label: 'My Courses', icon: Book },
-        { href: '#', label: 'Live Classes', icon: Video },
-        { href: '#', label: 'My Progress', icon: LineChart },
-        { href: '#', label: 'My Assessments', icon: Edit },
-        { href: '#', label: 'My Schedule', icon: Calendar },
+        { href: '/student/live-classes', label: 'Live Classes', icon: Video },
+        { href: '/student/progress', label: 'My Progress', icon: LineChart },
+        { href: '/student/assessments', label: 'My Assessments', icon: Edit },
+        { href: '/student/schedule', label: 'My Schedule', icon: Calendar },
         { href: '/courses', label: 'Course Catalog', icon: Search },
-        { href: '#', label: 'Recommended Links', icon: LinkIcon },
-        { href: '#', label: 'Communication', icon: Mail },
-        { href: '#', label: 'Support', icon: Wrench },
+        { href: '/student/recommendations', label: 'Recommended Links', icon: LinkIcon },
+        { href: '/student/communication', label: 'Communication', icon: Mail },
+        { href: '/student/support', label: 'Support', icon: Wrench },
     ],
     'Independent Student': [
         { href: '/courses', label: 'Browse Courses', icon: Search },
-        { href: '#', label: 'Live Classes', icon: MonitorPlay },
+        { href: '/independent-student/live-classes', label: 'Live Classes', icon: MonitorPlay },
         { href: '/dashboard', label: 'My Learning', icon: BookOpen },
     ],
     Parent: [
         { href: '/dashboard', label: 'Dashboard', icon: Home },
-        { href: '#', label: 'My Children', icon: Users2 },
-        { href: '#', label: 'Progress', icon: LineChart },
-        { href: '#', label: 'Meetings', icon: Calendar },
-        { href: '#', label: 'Messages', icon: Mail },
+        { href: '/parent/children', label: 'My Children', icon: Users2 },
+        { href: '/parent/progress', label: 'Progress', icon: LineChart },
+        { href: '/parent/meetings', label: 'Meetings', icon: Calendar },
+        { href: '/parent/messages', label: 'Messages', icon: Mail },
     ],
     Staff: [
         { href: '/dashboard', label: 'Dashboard', icon: Home },
-        { href: '#', label: 'Enrollments', icon: UserCheck },
-        { href: '#', label: 'Student Directory', icon: Folder },
-        { href: '#', label: 'Student Support', icon: Wrench },
+        { href: '/staff/enrollments', label: 'Enrollments', icon: UserCheck },
+        { href: '/staff/directory', label: 'Student Directory', icon: Folder },
+        { href: '/staff/support', label: 'Student Support', icon: Wrench },
     ],
     'Technical Support': [
         { href: '/dashboard', label: 'Dashboard', icon: Home },
-        { href: '#', label: 'Tickets', icon: Ticket },
-        { href: '#', label: 'System Status', icon: Server },
-        { href: '#', label: 'Knowledge Base', icon: Book },
+        { href: '/support/tickets', label: 'Tickets', icon: Ticket },
+        { href: '/support/status', label: 'System Status', icon: Server },
+        { href: '/support/knowledge-base', label: 'Knowledge Base', icon: Book },
     ],
 };
 
@@ -139,13 +139,17 @@ export function AppSidebar() {
 
   const isActive = (href: string) => {
     if (href ==='#') return false;
+    // Handle cases where the current path is a sub-path of the nav item href
+    if (href !== '/' && pathname.startsWith(href)) {
+      return true;
+    }
     return pathname === href;
   };
 
   return (
     <Sidebar collapsible="icon" variant="sidebar" side="left" className="border-r">
       <SidebarHeader className="h-16 items-center justify-center p-4">
-        <Link href="/" className="flex items-center gap-2 font-heading font-bold text-lg text-primary-foreground group-data-[collapsible=icon]:hidden">
+        <Link href="/" className="flex items-center gap-2 font-heading font-bold text-lg text-sidebar-primary group-data-[collapsible=icon]:hidden">
           <Bot className="h-6 w-6 text-primary" />
           Academix
         </Link>

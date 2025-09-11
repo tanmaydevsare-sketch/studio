@@ -22,6 +22,13 @@ const badges = [
 export default function GamificationPage() {
     const params = useParams();
     const courseId = params.courseId as string;
+    const pathname = usePathname();
+
+    const getCurrentTab = () => {
+        if (pathname.includes('/gamification')) return 'gamification';
+        return 'structure';
+    }
+
 
     return (
     <div className="space-y-6">
@@ -39,7 +46,7 @@ export default function GamificationPage() {
             <Button>Publish Changes</Button>
         </div>
 
-        <Tabs defaultValue="gamification" className="w-full">
+        <Tabs defaultValue={getCurrentTab()} className="w-full">
             <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="structure" asChild>
                     <Link href={`/instructor/courses/${courseId}/edit`}>
@@ -53,7 +60,7 @@ export default function GamificationPage() {
                         Gamification
                    </Link>
                 </TabsTrigger>
-                 <TabsTrigger value="settings">
+                 <TabsTrigger value="settings" disabled>
                     <Settings className="mr-2 h-4 w-4" />
                     Settings & Danger Zone
                 </TabsTrigger>

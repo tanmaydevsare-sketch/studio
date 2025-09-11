@@ -25,20 +25,25 @@ export default function CourseEditPage() {
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
 
     useEffect(() => {
-        const newCourseData = sessionStorage.getItem('newly-created-course');
-        if (newCourseData) {
-            const newCourse = JSON.parse(newCourseData);
-            if (newCourse.id === courseId) {
-                setCourse(newCourse);
-                // Clean up sessionStorage after use
-                sessionStorage.removeItem('newly-created-course');
-                return;
-            }
+        let courseData: Course | undefined;
+        try {
+          const newCourseData = sessionStorage.getItem('newly-created-course');
+          if (newCourseData) {
+              const newCourse = JSON.parse(newCourseData);
+              if (newCourse.id === courseId) {
+                  courseData = newCourse;
+                  // Keep it in session storage until we navigate away
+              }
+          }
+        } catch (e) {
+          console.error("Could not parse course data from session storage", e);
         }
-        const existingCourse = initialCourses.find(c => c.id === courseId);
-        if (existingCourse) {
-            setCourse(existingCourse);
+        
+        if (!courseData) {
+            courseData = initialCourses.find(c => c.id === courseId);
         }
+        
+        setCourse(courseData || null);
 
     }, [courseId]);
 
@@ -48,13 +53,11 @@ export default function CourseEditPage() {
     
     const getCurrentTab = () => {
         if (pathname.includes('/gamification')) return 'gamification';
-        if (pathname.includes('/settings')) return 'settings';
         return 'structure';
     }
 
 
     if (!course) {
-        // A loading state is helpful for better UX
         return <div>Loading course details...</div>;
     }
 
@@ -88,7 +91,7 @@ export default function CourseEditPage() {
                             Gamification
                        </Link>
                     </TabsTrigger>
-                     <TabsTrigger value="settings">
+                     <TabsTrigger value="settings" disabled>
                         <Settings className="mr-2 h-4 w-4" />
                         Settings & Danger Zone
                     </TabsTrigger>
@@ -103,21 +106,6 @@ export default function CourseEditPage() {
                             <LessonPreview lesson={selectedLesson} />
                         </div>
                     </div>
-                </TabsContent>
-                 <TabsContent value="settings" className="py-6">
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>Danger Zone</CardTitle>
-                            <CardDescription>Manage destructive actions for this course.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex justify-between items-center">
-                            <div>
-                                <p className="font-semibold">Delete this course</p>
-                                <p className="text-sm text-muted-foreground">Once you delete a course, there is no going back. Please be certain.</p>
-                            </div>
-                            <Button variant="destructive">Delete Course</Button>
-                        </CardContent>
-                    </Card>
                 </TabsContent>
             </Tabs>
         </div>

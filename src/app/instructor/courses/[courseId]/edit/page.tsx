@@ -6,13 +6,9 @@ import { useParams, usePathname } from 'next/navigation';
 import { courses as initialCourses } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Book, Settings, Trash2, Gamepad2 } from 'lucide-react';
+import { ArrowLeft, Book, Settings, Gamepad2 } from 'lucide-react';
 import { CourseBuilder } from '@/components/course-builder';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import type { Course, Lesson } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { LessonPreview } from '@/components/lesson-preview';
@@ -29,10 +25,9 @@ export default function CourseEditPage() {
         try {
           const newCourseData = sessionStorage.getItem('newly-created-course');
           if (newCourseData) {
-              const newCourse = JSON.parse(newCourseData);
+              const newCourse: Course = JSON.parse(newCourseData);
               if (newCourse.id === courseId) {
                   courseData = newCourse;
-                  // Keep it in session storage until we navigate away
               }
           }
         } catch (e) {
@@ -44,6 +39,20 @@ export default function CourseEditPage() {
         }
         
         setCourse(courseData || null);
+        
+        // Clean up session storage if we navigated away from the new course editor
+        return () => {
+            if (courseData && courseData.id.startsWith('new-')) {
+                const newCourseRaw = sessionStorage.getItem('newly-created-course');
+                if (newCourseRaw) {
+                    const newCourse = JSON.parse(newCourseRaw);
+                    if(newCourse.id === courseId) {
+                        // This logic could be improved, e.g. only remove if user navigates 'away' vs a refresh.
+                        // For now, we'll leave it in session storage for the session.
+                    }
+                }
+            }
+        }
 
     }, [courseId]);
 
@@ -52,7 +61,7 @@ export default function CourseEditPage() {
     }
     
     const getCurrentTab = () => {
-        if (pathname.includes('/gamification')) return 'gamification';
+        if (pathname && pathname.includes('/gamification')) return 'gamification';
         return 'structure';
     }
 

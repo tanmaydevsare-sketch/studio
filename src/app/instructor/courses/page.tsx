@@ -46,7 +46,7 @@ export default function MyCoursesPage() {
         return;
     }
 
-    const newCourseId = `new-${newCourseTitle.toLowerCase().replace(/\s+/g, '-').slice(0, 30)}-${Date.now()}`;
+    const newCourseId = `new-${newCourseTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30)}-${Date.now()}`;
     const newCourse: Course = {
         id: newCourseId,
         title: newCourseTitle,

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -25,7 +26,7 @@ export default function GamificationPage() {
     const pathname = usePathname();
 
     const getCurrentTab = () => {
-        if (pathname.includes('/gamification')) return 'gamification';
+        if (pathname && pathname.includes('/gamification')) return 'gamification';
         return 'structure';
     }
 
@@ -46,7 +47,7 @@ export default function GamificationPage() {
             <Button>Publish Changes</Button>
         </div>
 
-        <Tabs defaultValue={getCurrentTab()} className="w-full">
+        <Tabs value={getCurrentTab()} className="w-full">
             <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="structure" asChild>
                     <Link href={`/instructor/courses/${courseId}/edit`}>

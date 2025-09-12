@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -35,6 +36,7 @@ export default function MyCoursesPage() {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [newCourseTitle, setNewCourseTitle] = useState('');
   const [courses, setCourses] = useState<Course[]>(initialCourses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith'));
+  const router = useRouter();
 
   const handleCreateCourse = (title?: string) => {
     const courseTitle = title || newCourseTitle;
@@ -190,7 +192,7 @@ export default function MyCoursesPage() {
                     <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
                     <TableCell className="text-right">
                        <div className="flex gap-2 justify-end flex-shrink-0">
-                          <Button variant="outline" size="sm">Details</Button>
+                          <Button variant="outline" size="sm" onClick={() => router.push(`/courses/${course.id}`)}>Details</Button>
                           <Button size="sm" onClick={() => handleManageCourse(course)}>
                                <Edit className="mr-2 h-3 w-3" /> Manage
                           </Button>
@@ -205,7 +207,13 @@ export default function MyCoursesPage() {
       </Card>
       
       {selectedCourse && (
-        <Dialog open={isEditDialogOpen} onOpenChange={setEditDialogOpen}>
+        <Dialog open={isEditDialogOpen} onOpenChange={(open) => {
+          if (!open) {
+            handleCloseEditor();
+          } else {
+            setEditDialogOpen(true);
+          }
+        }}>
             <DialogContent className="max-w-7xl h-[90vh]">
                 <CourseEditor course={selectedCourse} onSave={handleSaveCourse} onClose={handleCloseEditor} />
             </DialogContent>

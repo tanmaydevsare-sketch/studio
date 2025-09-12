@@ -28,6 +28,8 @@ export default function CourseEditLayout({
               const newCourse: Course = JSON.parse(newCourseData);
               if (newCourse.id === courseId) {
                   courseData = newCourse;
+              } else {
+                 sessionStorage.removeItem('newly-created-course');
               }
           }
         } catch (e) {
@@ -45,8 +47,8 @@ export default function CourseEditLayout({
     }, [courseId, pathname]);
 
     const getCurrentTab = () => {
-        if (pathname?.includes('/structure')) return 'structure';
-        if (pathname?.includes('/gamification')) return 'gamification';
+        if (pathname?.endsWith('/structure')) return 'structure';
+        if (pathname?.endsWith('/gamification')) return 'gamification';
         return 'setup';
     }
 

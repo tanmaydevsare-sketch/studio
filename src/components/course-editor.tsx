@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { Course, Lesson, Module, Badge } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -37,11 +37,15 @@ const defaultGamificationSettings = {
 }
 
 export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseEditorProps) {
-    const [course, setCourse] = useState<Course>({
-        ...initialCourse,
-        gamification: initialCourse.gamification || defaultGamificationSettings
-    });
+    const [course, setCourse] = useState<Course>(initialCourse);
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+
+    useEffect(() => {
+        setCourse({
+            ...initialCourse,
+            gamification: initialCourse.gamification || defaultGamificationSettings
+        });
+    }, [initialCourse]);
 
     const handleSave = () => {
         onSave(course);
@@ -115,6 +119,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                      <CourseBuilder 
                                         course={course}
                                         onSelectLesson={handleSelectLesson} 
+                                        onModulesChange={handleCourseStructureChange}
                                     />
                                 </div>
                                 <div className="hidden lg:block">

@@ -5,15 +5,26 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import type { Course } from '@/lib/types';
 import { ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 interface CourseCardProps {
   course: Course;
-  onManage: () => void;
+  onManage?: () => void;
 }
 
 export function CourseCard({ course, onManage }: CourseCardProps) {
+  const router = useRouter();
+
+  const handleClick = () => {
+    if (onManage) {
+      onManage();
+    } else {
+      router.push(`/courses/${course.id}`);
+    }
+  };
+
   return (
-    <div onClick={onManage} className="group block h-full cursor-pointer">
+    <div onClick={handleClick} className="group block h-full cursor-pointer">
       <Card className="flex flex-col h-full overflow-hidden transition-transform transform-gpu hover:-translate-y-1 hover:shadow-xl">
         <CardHeader className="p-0">
           <div className="relative h-48 w-full">
@@ -33,7 +44,7 @@ export function CourseCard({ course, onManage }: CourseCardProps) {
         </CardContent>
         <CardFooter className="p-4 pt-0">
             <div className="flex items-center justify-between w-full text-sm font-semibold text-primary">
-                <span>Manage Course</span>
+                <span>{onManage ? 'Manage Course' : 'View Details'}</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </div>
         </CardFooter>

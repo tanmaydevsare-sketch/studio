@@ -19,9 +19,9 @@ const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementTyp
     { type: 'text', label: 'Text', icon: FileText },
     { type: 'quiz', label: 'Quiz', icon: FileQuestion },
     { type: 'interactive-video', label: 'Interactive Video', icon: Clapperboard },
-    { type: 'roleplay', label: 'AI Chat Roleplay', icon: Bot },
+    { type: 'roleplay', label: 'Chat Roleplay', icon: Bot },
     { type: 'flashcard', label: 'Flashcards', icon: BookCopy },
-    { type: 'drag-and-drop', label: 'Drag & Drop Activity', icon: Layers },
+    { type: 'drag-and-drop', label: 'Drag & Drop', icon: Layers },
     { type: 'html-package', label: 'HTML5 Package', icon: Package },
     { type: 'scenario', label: 'Interactive Scenario', icon: BrainCircuit },
 ];
@@ -168,7 +168,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
                                                     return (
                                                         <DropdownMenuItem key={lessonType.type} onClick={() => handleAddLesson(module.id, lessonType.type)}>
                                                             <Icon className="mr-2 h-4 w-4" />
-                                                            <span>Add {lessonType.label}</span>
+                                                            <span>{lessonType.label}</span>
                                                         </DropdownMenuItem>
                                                     )
                                                 })}

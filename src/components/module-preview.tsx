@@ -77,7 +77,7 @@ export function ModulePreview({ module, lessonTypes, getLessonTypeDetails, onAdd
                                     return (
                                         <DropdownMenuItem key={lessonType.type} onClick={() => onAddLesson(module.id, lessonType.type)}>
                                             <Icon className="mr-2 h-4 w-4" />
-                                            <span>Add {lessonType.label}</span>
+                                            <span>{lessonType.label}</span>
                                         </DropdownMenuItem>
                                     )
                                 })}

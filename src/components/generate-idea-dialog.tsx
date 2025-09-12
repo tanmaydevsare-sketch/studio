@@ -1,13 +1,12 @@
 
 'use client';
 
-import { useActionState, useFormStatus } from 'react';
+import { useActionState, useFormStatus, useEffect, useRef } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { getCourseIdea, type CourseIdeaState } from '@/app/actions';
 import { Loader2, Wand2, PlusCircle } from 'lucide-react';
-import React, { useEffect, useRef } from 'react';
 import type { Course } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 

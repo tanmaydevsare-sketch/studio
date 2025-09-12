@@ -92,7 +92,7 @@ export default function MyCoursesPage() {
                 <DialogTrigger asChild>
                     <Button variant="secondary">
                         <PlusCircle className="mr-2 h-4 w-4" />
-                        Create from Scratch
+                        Create Course
                     </Button>
                 </DialogTrigger>
                 <DialogContent>

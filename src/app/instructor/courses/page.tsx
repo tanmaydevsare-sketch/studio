@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -37,7 +36,7 @@ export default function MyCoursesPage() {
   const [courses, setCourses] = useState<Course[]>(initialCourses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith'));
   const router = useRouter();
 
-  const handleCreateFromScratch = () => {
+  const handleCreateCourse = () => {
     if (!newCourseTitle.trim()) {
         alert("Title is required. Please enter a title for your new course.");
         return;
@@ -70,6 +69,11 @@ export default function MyCoursesPage() {
       setCourses(currentCourses => currentCourses.map(c => c.id === updatedCourse.id ? updatedCourse : c));
       setEditDialogOpen(false);
       setSelectedCourse(null);
+  }
+  
+  const handleCloseEditor = () => {
+    setEditDialogOpen(false);
+    setSelectedCourse(null);
   }
 
   return (
@@ -113,11 +117,12 @@ export default function MyCoursesPage() {
                                 onChange={(e) => setNewCourseTitle(e.target.value)}
                                 className="col-span-3"
                                 placeholder="e.g., Mastering Next.js"
+                                onKeyDown={(e) => e.key === 'Enter' && handleCreateCourse()}
                             />
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button onClick={handleCreateFromScratch}>Create Course</Button>
+                        <Button onClick={handleCreateCourse}>Create and Edit Course</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -197,7 +202,7 @@ export default function MyCoursesPage() {
       {selectedCourse && (
         <Dialog open={isEditDialogOpen} onOpenChange={setEditDialogOpen}>
             <DialogContent className="max-w-7xl h-[90vh]">
-                <CourseEditor course={selectedCourse} onSave={handleSaveCourse} />
+                <CourseEditor course={selectedCourse} onSave={handleSaveCourse} onClose={handleCloseEditor} />
             </DialogContent>
         </Dialog>
       )}

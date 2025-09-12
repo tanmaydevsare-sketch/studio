@@ -1,8 +1,7 @@
-
 'use client';
 
 import React, { useState } from 'react';
-import type { Course } from '@/lib/types';
+import type { Course, Lesson, Module } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -16,11 +15,11 @@ import { Switch } from '@/components/ui/switch';
 import { Award, Star, Trophy, PlusCircle, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import { Book, Settings, Gamepad2 } from 'lucide-react';
-import type { Lesson } from '@/lib/types';
 
 interface CourseEditorProps {
     course: Course;
     onSave: (course: Course) => void;
+    onClose: () => void;
 }
 
 const badges = [
@@ -29,7 +28,7 @@ const badges = [
     { name: 'Perfect Score', imageUrl: 'https://picsum.photos/seed/badge3/100/100', description: 'Get 100% on a quiz' },
 ];
 
-export function CourseEditor({ course: initialCourse, onSave }: CourseEditorProps) {
+export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseEditorProps) {
     const [course, setCourse] = useState<Course>(initialCourse);
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
 
@@ -40,6 +39,10 @@ export function CourseEditor({ course: initialCourse, onSave }: CourseEditorProp
     const handleSelectLesson = (lesson: Lesson) => {
         setSelectedLesson(lesson);
     }
+    
+    const handleCourseStructureChange = (modules: Module[]) => {
+        setCourse(prevCourse => ({ ...prevCourse, modules }));
+    };
 
     return (
         <div className="flex flex-col h-full">
@@ -74,7 +77,11 @@ export function CourseEditor({ course: initialCourse, onSave }: CourseEditorProp
                         <TabsContent value="structure">
                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                                 <div>
-                                     <CourseBuilder course={course} onSelectLesson={handleSelectLesson} />
+                                     <CourseBuilder 
+                                        modules={course.modules} 
+                                        onModulesChange={handleCourseStructureChange}
+                                        onSelectLesson={handleSelectLesson} 
+                                    />
                                 </div>
                                 <div className="hidden lg:block">
                                     <LessonPreview lesson={selectedLesson} />
@@ -179,7 +186,7 @@ export function CourseEditor({ course: initialCourse, onSave }: CourseEditorProp
             </div>
 
             <DialogFooter className="border-t pt-4">
-                <Button variant="secondary" onClick={() => onSave(initialCourse)}>Cancel</Button>
+                <Button variant="secondary" onClick={onClose}>Cancel</Button>
                 <Button onClick={handleSave}>Save and Close</Button>
             </DialogFooter>
         </div>

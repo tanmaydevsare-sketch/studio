@@ -1,14 +1,13 @@
-
 'use client';
 
-import { useState } from 'react';
-import type { Course, Module, Lesson } from '@/lib/types';
+import type { Module, Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, HelpCircle, Bot, Check, X, FileQuestion, BrainCircuit } from 'lucide-react';
+import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, FileQuestion, BrainCircuit } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useState } from 'react';
 
 const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementType }[] = [
     { type: 'video', label: 'Video', icon: Video },
@@ -23,12 +22,12 @@ const getLessonTypeDetails = (type: Lesson['type']) => {
 }
 
 interface CourseBuilderProps {
-    course: Course;
+    modules: Module[];
+    onModulesChange: (modules: Module[]) => void;
     onSelectLesson: (lesson: Lesson) => void;
 }
 
-export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
-    const [modules, setModules] = useState<Module[]>(course.modules);
+export function CourseBuilder({ modules, onModulesChange, onSelectLesson }: CourseBuilderProps) {
     const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
     const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
     const [editingValue, setEditingValue] = useState('');
@@ -39,11 +38,11 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
             title: `New Module ${modules.length + 1}`,
             lessons: [],
         };
-        setModules([...modules, newModule]);
+        onModulesChange([...modules, newModule]);
     };
     
     const handleDeleteModule = (moduleId: string) => {
-        setModules(modules.filter(m => m.id !== moduleId));
+        onModulesChange(modules.filter(m => m.id !== moduleId));
     };
 
     const handleAddLesson = (moduleId: string, type: Lesson['type']) => {
@@ -55,19 +54,21 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
             type: type,
             content: `This is a new ${lessonDetails.label} lesson. Add your content here.`,
         };
-        setModules(modules.map(module => 
+        const newModules = modules.map(module => 
             module.id === moduleId 
                 ? { ...module, lessons: [...module.lessons, newLesson] } 
                 : module
-        ));
+        );
+        onModulesChange(newModules);
     };
 
     const handleDeleteLesson = (moduleId: string, lessonId: string) => {
-        setModules(modules.map(module => 
+        const newModules = modules.map(module => 
             module.id === moduleId
                 ? { ...module, lessons: module.lessons.filter(l => l.id !== lessonId) }
                 : module
-        ));
+        );
+        onModulesChange(newModules);
     };
 
     const startEditing = (type: 'module' | 'lesson', id: string, currentTitle: string) => {
@@ -87,18 +88,22 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
         setEditingValue('');
     };
 
-    const saveEditing = () => {
+    const saveEditing = (e?: React.MouseEvent) => {
+        e?.stopPropagation(); // Prevent card click when saving
+        let newModules;
         if (editingModuleId) {
-            setModules(modules.map(m => m.id === editingModuleId ? { ...m, title: editingValue } : m));
+            newModules = modules.map(m => m.id === editingModuleId ? { ...m, title: editingValue } : m);
         } else if (editingLessonId) {
-            setModules(modules.map(m => ({
+            newModules = modules.map(m => ({
                 ...m,
                 lessons: m.lessons.map(l => l.id === editingLessonId ? { ...l, title: editingValue } : l)
-            })));
+            }));
+        }
+        if (newModules) {
+            onModulesChange(newModules);
         }
         cancelEditing();
     };
-
 
     return (
         <div className="space-y-4">
@@ -114,7 +119,7 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
                                 <Button size="icon" variant="ghost" className="h-9 w-9" onClick={cancelEditing}><X className="h-4 w-4" /></Button>
                             </div>
                          ) : (
-                            <h3 className="text-lg font-semibold">{module.title}</h3>
+                            <h3 className="text-lg font-semibold" onClick={() => startEditing('module', module.id, module.title)}>{module.title}</h3>
                          )}
                        </div>
                        <div className="flex items-center gap-2">
@@ -154,11 +159,11 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
                                         <div className="flex-1 flex items-center gap-2">
                                             <Input value={editingValue} onChange={(e) => setEditingValue(e.target.value)} className="h-8" />
                                             <Button size="icon" className="h-8 w-8" onClick={saveEditing}><Check className="h-4 w-4" /></Button>
-                                            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={cancelEditing}><X className="h-4 w-4" /></Button>
+                                            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => {e.stopPropagation(); cancelEditing();}}><X className="h-4 w-4" /></Button>
                                         </div>
                                      ) : (
                                          <>
-                                            <span className="flex-1 font-medium">{lesson.title}</span>
+                                            <span className="flex-1 font-medium" onClick={(e) => { e.stopPropagation(); startEditing('lesson', lesson.id, lesson.title)}}>{lesson.title}</span>
                                             <Badge variant="outline" className="hidden sm:inline-flex capitalize">{lessonDetails.label}</Badge>
                                             <span className="text-sm text-muted-foreground hidden md:inline-block">{lesson.duration} min</span>
                                             <div className="flex items-center gap-1">

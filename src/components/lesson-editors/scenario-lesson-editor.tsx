@@ -139,18 +139,20 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         if(Object.keys(scenario.scenes).length <= 1) return alert("You must have at least one scene.");
 
         setScenario(produce(draft => {
-            delete draft.scenes[sceneId];
-            if (draft.startSceneId === sceneId) {
-                draft.startSceneId = Object.keys(draft.scenes)[0];
-            }
-            if (activeSceneId === sceneId) {
-                setActiveSceneId(Object.keys(draft.scenes)[0]);
-            }
-            // Also need to remove actions pointing to the deleted scene
-            for (const scene of Object.values(draft.scenes)) {
-                for (const object of Object.values(scene.objects)) {
-                    if (object.action?.targetSceneId === sceneId) {
-                        object.action = undefined;
+            if (draft.scenes[sceneId]) {
+                delete draft.scenes[sceneId];
+                if (draft.startSceneId === sceneId) {
+                    draft.startSceneId = Object.keys(draft.scenes)[0];
+                }
+                if (activeSceneId === sceneId) {
+                    setActiveSceneId(Object.keys(draft.scenes)[0]);
+                }
+                // Also need to remove actions pointing to the deleted scene
+                for (const scene of Object.values(draft.scenes)) {
+                    for (const object of Object.values(scene.objects)) {
+                        if (object.action?.targetSceneId === sceneId) {
+                            object.action = undefined;
+                        }
                     }
                 }
             }
@@ -224,7 +226,10 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                                     <div 
                                         key={scene.id} 
                                         className={cn("flex items-center justify-between p-2 rounded-md cursor-pointer", activeSceneId === scene.id ? 'bg-primary/10' : 'hover:bg-accent/50')}
-                                        onClick={() => setActiveSceneId(scene.id)}
+                                        onClick={() => {
+                                            setSelectedObjectId(null);
+                                            setActiveSceneId(scene.id);
+                                        }}
                                     >
                                         <span className="text-sm font-medium truncate">{scene.name}</span>
                                         <Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => { e.stopPropagation(); handleDeleteScene(scene.id)}}><Trash2 className="h-3 w-3"/></Button>
@@ -276,8 +281,9 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                                     />
                                 ) : (
                                     <div className="text-center text-sm text-muted-foreground pt-10">
-                                        <p>Select an object to edit its properties, or add a new one.</p>
-                                        <div className="mt-4 space-y-2">
+                                        <p className="font-semibold">Add to Scene</p>
+                                        <p className="text-xs mt-1 mb-4">Select an object on the canvas to edit its properties, or add a new one.</p>
+                                        <div className="space-y-2">
                                             {tools.map(tool => (
                                                 <Button key={tool.type} variant="outline" className="w-full justify-start" onClick={() => handleAddObject(tool.type as 'text' | 'button')}>
                                                     <tool.icon className="mr-2 h-4 w-4"/> Add {tool.label}

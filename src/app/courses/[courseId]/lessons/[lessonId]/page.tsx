@@ -1,10 +1,11 @@
 
+
 import { courses } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, HelpCircle, Bot, BrainCircuit, BookCopy, Layers } from 'lucide-react';
+import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, HelpCircle, Bot, BrainCircuit, BookCopy, Layers, Package } from 'lucide-react';
 import type { Lesson, Module } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -16,6 +17,8 @@ const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     scenario: BrainCircuit,
     flashcard: BookCopy,
     'drag-and-drop': Layers,
+    'html-package': Package,
+    'interactive-video': PlayCircle, // fallback icon
 };
 
 function getNeighborLessons(courseId: string, lessonId: string) {
@@ -78,6 +81,10 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                 return <p>This would be a deck of interactive flashcards.</p>;
             case 'drag-and-drop':
                 return <p>This would be a drag and drop matching activity.</p>;
+            case 'html-package':
+                return <p>This would be an embedded interactive HTML package.</p>;
+            case 'interactive-video':
+                 return <p>This would be an interactive video with questions.</p>;
             default:
                 return <p>Lesson content not available.</p>;
         }

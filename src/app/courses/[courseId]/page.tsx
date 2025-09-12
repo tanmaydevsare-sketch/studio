@@ -1,11 +1,12 @@
 
+
 import { courses } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { PlayCircle, FileText, HelpCircle, Bot, BrainCircuit, BookCopy, Layers } from 'lucide-react';
+import { PlayCircle, FileText, HelpCircle, Bot, BrainCircuit, BookCopy, Layers, Package } from 'lucide-react';
 import type { Lesson } from '@/lib/types';
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
@@ -16,6 +17,8 @@ const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     scenario: BrainCircuit,
     flashcard: BookCopy,
     'drag-and-drop': Layers,
+    'html-package': Package,
+    'interactive-video': PlayCircle, // fallback icon
 };
 
 export default function CourseDetailPage({ params }: { params: { courseId: string } }) {

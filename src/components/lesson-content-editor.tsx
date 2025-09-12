@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { Lesson } from '@/lib/types';
@@ -9,6 +10,7 @@ import { RoleplayLessonEditor } from './lesson-editors/roleplay-lesson-editor';
 import { InteractiveVideoEditor } from './lesson-editors/interactive-video-editor';
 import { FlashcardLessonEditor } from './lesson-editors/flashcard-lesson-editor';
 import { DragDropLessonEditor } from './lesson-editors/drag-drop-lesson-editor';
+import { HtmlPackageEditor } from './lesson-editors/html-package-editor';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { AlertTriangle } from 'lucide-react';
 
@@ -39,6 +41,8 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
                  return <FlashcardLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'drag-and-drop':
                  return <DragDropLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
+            case 'html-package':
+                 return <HtmlPackageEditor content={lesson.content} onContentChange={handleContentChange} />;
             default:
                 return (
                     <Card>

@@ -6,7 +6,7 @@ import type { Course, Module, Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, FileQuestion, BrainCircuit, Layers, BookCopy, Clapperboard } from 'lucide-react';
+import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, FileQuestion, BrainCircuit, Layers, BookCopy, Clapperboard, Package } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
@@ -22,6 +22,7 @@ const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementTyp
     { type: 'roleplay', label: 'AI Chat Roleplay', icon: Bot },
     { type: 'flashcard', label: 'Flashcards', icon: BookCopy },
     { type: 'drag-and-drop', label: 'Drag & Drop Activity', icon: Layers },
+    { type: 'html-package', label: 'HTML5 Package', icon: Package },
 ];
 
 const getLessonTypeDetails = (type: Lesson['type']) => {

@@ -105,7 +105,7 @@ export function GamificationEditor({ gamificationSettings, onGamificationChange 
                             Badges & Achievements
                         </CardTitle>
                         <CardDescription>
-                            Create and manage badges that students can earn for their accomplishments.
+                            Create and manage badges that students can earn.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>

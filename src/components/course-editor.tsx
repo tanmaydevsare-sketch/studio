@@ -9,11 +9,12 @@ import { DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/co
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CourseSetup } from '@/components/course-setup';
 import { CourseBuilder } from '@/components/course-builder';
-import { Book, Settings, Gamepad2, ArrowLeft, FileCheck } from 'lucide-react';
+import { Book, Settings, ArrowLeft, FileCheck, Award } from 'lucide-react';
 import { GamificationEditor } from './gamification-editor';
 import { LessonContentEditor } from './lesson-content-editor';
 import { AssessmentEditor } from './assessment-editor';
 import { ScrollArea } from './ui/scroll-area';
+import { produce } from 'immer';
 
 
 interface CourseEditorProps {
@@ -64,14 +65,21 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
     }
     
     const handleLessonUpdate = (updatedLesson: Lesson) => {
-        const newModules = course.modules.map(module => ({
-            ...module,
-            lessons: module.lessons.map(lesson =>
-                lesson.id === updatedLesson.id ? updatedLesson : lesson
-            )
-        }));
-        setCourse(prev => ({ ...prev, modules: newModules }));
+        const newCourse = produce(course, draft => {
+            for (const module of draft.modules) {
+                const lessonIndex = module.lessons.findIndex(l => l.id === updatedLesson.id);
+                if (lessonIndex !== -1) {
+                    module.lessons[lessonIndex] = updatedLesson;
+                    break;
+                }
+            }
+        });
+        setCourse(newCourse);
     };
+
+    const handleModulesChange = (modules: Module[]) => {
+        setCourse(prev => ({...prev, modules}));
+    }
 
 
     return (
@@ -99,32 +107,39 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                 <FileCheck className="mr-2 h-4 w-4" />
                                 Assessments
                             </TabsTrigger>
-                            <TabsTrigger value="gamification">
-                                <Gamepad2 className="mr-2 h-4 w-4" />
-                                Gamification
+                            <TabsTrigger value="rewards">
+                                <Award className="mr-2 h-4 w-4" />
+                                Rewards
                             </TabsTrigger>
                         </TabsList>
                         
-                        <TabsContent value="setup" className="flex-grow overflow-y-auto">
-                            <CourseSetup course={course} setCourse={setCourse} />
+                         <TabsContent value="setup" className="flex-grow overflow-y-auto">
+                            <div className="h-full overflow-y-auto">
+                                <CourseSetup course={course} setCourse={setCourse} />
+                            </div>
                         </TabsContent>
                         <TabsContent value="structure" className="flex-grow overflow-hidden">
                            <CourseBuilder 
                                 course={course}
                                 onSelectLesson={handleSelectLesson} 
+                                onModulesChange={handleModulesChange}
                             />
                         </TabsContent>
-                        <TabsContent value="assessments" className="flex-grow overflow-y-auto">
-                            <AssessmentEditor 
-                                assessments={course.assessments || []}
-                                onAssessmentsChange={(assessments) => setCourse(prev => ({...prev, assessments}))}
-                            />
+                        <TabsContent value="assessments" className="flex-grow">
+                             <div className="h-full overflow-y-auto">
+                                <AssessmentEditor 
+                                    assessments={course.assessments || []}
+                                    onAssessmentsChange={(assessments) => setCourse(prev => ({...prev, assessments}))}
+                                />
+                            </div>
                         </TabsContent>
-                        <TabsContent value="gamification" className="flex-grow overflow-y-auto">
-                            <GamificationEditor 
-                                gamificationSettings={course.gamification} 
-                                onGamificationChange={(settings) => setCourse(prev => ({...prev, gamification: settings}))} 
-                            />
+                        <TabsContent value="rewards" className="flex-grow">
+                             <div className="h-full overflow-y-auto">
+                                <GamificationEditor 
+                                    gamificationSettings={course.gamification} 
+                                    onGamificationChange={(settings) => setCourse(prev => ({...prev, gamification: settings}))} 
+                                />
+                            </div>
                         </TabsContent>
                     </Tabs>
                 ) : (

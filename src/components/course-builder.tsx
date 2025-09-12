@@ -33,20 +33,15 @@ const getLessonTypeDetails = (type: Lesson['type']) => {
 interface CourseBuilderProps {
     course: Course;
     onSelectLesson: (lesson: Lesson) => void;
+    onModulesChange: (modules: Module[]) => void;
 }
 
-export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
-    const [modules, setModules] = useState<Module[]>(course.modules);
+export function CourseBuilder({ course, onSelectLesson, onModulesChange }: CourseBuilderProps) {
+    const modules = course.modules;
     const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
     const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
     const [editingValue, setEditingValue] = useState('');
     const [selectedModule, setSelectedModule] = useState<Module | null>(course.modules[0] || null);
-
-    const onModulesChange = (newModules: Module[]) => {
-        setModules(newModules);
-        // This is a bit of a hack, but it works for now to keep parent state in sync.
-        course.modules = newModules; 
-    }
 
     const handleAddModule = () => {
         const newModule: Module = {
@@ -54,7 +49,8 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
             title: `New Module ${modules.length + 1}`,
             lessons: [],
         };
-        onModulesChange([...modules, newModule]);
+        const newModules = [...modules, newModule];
+        onModulesChange(newModules);
         setSelectedModule(newModule);
     };
     

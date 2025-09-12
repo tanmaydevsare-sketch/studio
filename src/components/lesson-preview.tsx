@@ -4,6 +4,7 @@
 import type { Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { PlayCircle, FileText, Bot, Eye, BrainCircuit, FileQuestion, BookCopy, Layers } from 'lucide-react';
+import { ScenarioEditor } from './scenario-editor';
 
 interface LessonPreviewProps {
     lesson: Lesson | null;
@@ -13,7 +14,7 @@ const lessonTypeDetails: Record<Lesson['type'], { icon: React.ElementType, label
     video: { icon: PlayCircle, label: 'Video', description: 'Video Player Preview' },
     text: { icon: FileText, label: 'Text', description: 'This is the text content for the lesson.' },
     quiz: { icon: FileQuestion, label: 'Quiz', description: 'Interactive Quiz Preview' },
-    scenario: { icon: BrainCircuit, label: 'Scenario', description: 'Interactive Scenario Preview' },
+    scenario: { icon: BrainCircuit, label: 'Scenario', description: 'Interactive Scenario Editor' },
     roleplay: { icon: Bot, label: 'AI Roleplay', description: 'AI Roleplay Scenario Preview' },
     flashcard: { icon: BookCopy, label: 'Flashcards', description: 'Flashcard Deck Preview' },
     'drag-and-drop': { icon: Layers, label: 'Drag & Drop', description: 'Drag & Drop Activity Preview' },
@@ -43,6 +44,8 @@ export function LessonPreview({ lesson }: LessonPreviewProps) {
 
     const renderLessonContent = () => {
         switch(lesson.type) {
+            case 'scenario':
+                return <ScenarioEditor />;
             case 'video':
                 return (
                     <div className="aspect-video bg-black rounded-lg flex flex-col items-center justify-center text-white/50">
@@ -58,7 +61,6 @@ export function LessonPreview({ lesson }: LessonPreviewProps) {
                 );
             case 'quiz':
             case 'roleplay':
-            case 'scenario':
             case 'flashcard':
             case 'drag-and-drop':
                  return (

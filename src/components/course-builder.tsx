@@ -23,6 +23,7 @@ const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementTyp
     { type: 'flashcard', label: 'Flashcards', icon: BookCopy },
     { type: 'drag-and-drop', label: 'Drag & Drop Activity', icon: Layers },
     { type: 'html-package', label: 'HTML5 Package', icon: Package },
+    { type: 'scenario', label: 'Interactive Scenario', icon: BrainCircuit },
 ];
 
 const getLessonTypeDetails = (type: Lesson['type']) => {

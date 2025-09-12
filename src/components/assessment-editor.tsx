@@ -369,7 +369,7 @@ const AssessmentSingleEditor = ({ assessment, onSave, onBack }: {
                     />
                 </CardHeader>
                 <CardContent className="flex-grow flex flex-col gap-4 overflow-hidden">
-                    <ScrollArea className="flex-grow">
+                    <ScrollArea>
                          <div className="space-y-4 pr-4">
                             {editedAssessment.questions.map(q => (
                                 <QuestionEditor 
@@ -381,7 +381,7 @@ const AssessmentSingleEditor = ({ assessment, onSave, onBack }: {
                             ))}
                         </div>
                     </ScrollArea>
-                    <div className="flex-shrink-0">
+                    <div className="flex-shrink-0 pt-4">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button variant="outline" className="w-full">

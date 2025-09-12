@@ -218,7 +218,7 @@ export default function MyCoursesPage() {
             setEditDialogOpen(true);
           }
         }}>
-            <DialogContent className="max-w-7xl h-[90vh]">
+            <DialogContent className="max-w-7xl h-[95vh]">
                 <CourseEditor course={selectedCourse} onSave={handleSaveCourse} onClose={handleCloseEditor} />
             </DialogContent>
         </Dialog>

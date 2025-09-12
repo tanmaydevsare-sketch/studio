@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { ScrollArea } from './ui/scroll-area';
 import { ModulePreview } from './module-preview';
 import { cn } from '@/lib/utils';
+import { produce } from 'immer';
 
 const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementType }[] = [
     { type: 'video', label: 'Video', icon: Video },
@@ -71,21 +72,33 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
             type: type,
             content: {}, // Initialize with empty content object
         };
-        const newModules = modules.map(module => 
-            module.id === moduleId 
-                ? { ...module, lessons: [...module.lessons, newLesson] } 
-                : module
-        );
+        const newModules = produce(modules, draft => {
+            const module = draft.find(m => m.id === moduleId);
+            if(module) {
+                module.lessons.push(newLesson);
+            }
+        });
+        
         onModulesChange(newModules);
+        // Find the updated module and set it as selected to refresh the preview
+        const updatedModule = newModules.find(m => m.id === moduleId);
+        if (updatedModule) {
+            setSelectedModule(updatedModule);
+        }
     };
 
     const handleDeleteLesson = (moduleId: string, lessonId: string) => {
-        const newModules = modules.map(module => 
-            module.id === moduleId
-                ? { ...module, lessons: module.lessons.filter(l => l.id !== lessonId) }
-                : module
-        );
+        const newModules = produce(modules, draft => {
+            const module = draft.find(m => m.id === moduleId);
+            if (module) {
+                module.lessons = module.lessons.filter(l => l.id !== lessonId);
+            }
+        });
         onModulesChange(newModules);
+        const updatedModule = newModules.find(m => m.id === moduleId);
+        if (updatedModule) {
+            setSelectedModule(updatedModule);
+        }
     };
 
     const startEditing = (type: 'module' | 'lesson', id: string, currentTitle: string) => {
@@ -107,18 +120,29 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
 
     const saveEditing = (e?: React.MouseEvent | React.KeyboardEvent) => {
         e?.stopPropagation(); // Prevent card click when saving
-        let newModules;
+        
+        const newModules = produce(modules, draft => {
+            if (editingModuleId) {
+                const module = draft.find(m => m.id === editingModuleId);
+                if (module) module.title = editingValue;
+            } else if (editingLessonId) {
+                for (const module of draft) {
+                    const lesson = module.lessons.find(l => l.id === editingLessonId);
+                    if (lesson) {
+                        lesson.title = editingValue;
+                        break;
+                    }
+                }
+            }
+        });
+        
+        onModulesChange(newModules);
+        
         if (editingModuleId) {
-            newModules = modules.map(m => m.id === editingModuleId ? { ...m, title: editingValue } : m);
-        } else if (editingLessonId) {
-            newModules = modules.map(m => ({
-                ...m,
-                lessons: m.lessons.map(l => l.id === editingLessonId ? { ...l, title: editingValue } : l)
-            }));
+            const updatedModule = newModules.find(m => m.id === editingModuleId);
+            if (updatedModule) setSelectedModule(updatedModule);
         }
-        if (newModules) {
-            onModulesChange(newModules);
-        }
+
         cancelEditing();
     };
     
@@ -156,24 +180,6 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
                                      )}
                                    </div>
                                     <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" size="icon" className="h-9 w-9">
-                                                    <PlusCircle className="h-4 w-4" />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent>
-                                                {lessonTypes.map(lessonType => {
-                                                    const Icon = lessonType.icon;
-                                                    return (
-                                                        <DropdownMenuItem key={lessonType.type} onClick={() => handleAddLesson(module.id, lessonType.type)}>
-                                                            <Icon className="mr-2 h-4 w-4" />
-                                                            <span>{lessonType.label}</span>
-                                                        </DropdownMenuItem>
-                                                    )
-                                                })}
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
                                        <Button variant="ghost" size="icon" onClick={() => startEditing('module', module.id, module.title)}><Edit className="h-4 w-4" /></Button>
                                        <Button variant="ghost" size="icon" onClick={() => handleDeleteModule(module.id)}><Trash2 className="h-4 w-4" /></Button>
                                    </div>

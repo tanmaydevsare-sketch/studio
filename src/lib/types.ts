@@ -2,7 +2,7 @@ export type Lesson = {
   id: string;
   title: string;
   duration: number; // in minutes
-  type: 'video' | 'text' | 'quiz' | 'roleplay';
+  type: 'video' | 'text' | 'quiz' | 'roleplay' | 'scenario';
   content: string;
 };
 
@@ -13,7 +13,7 @@ export type Module = {
 };
 
 export type Course = {
-  id: string;
+  id:string;
   title: string;
   description: string;
   instructor: string;

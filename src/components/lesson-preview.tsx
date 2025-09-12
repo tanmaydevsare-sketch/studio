@@ -3,11 +3,20 @@
 
 import type { Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { PlayCircle, FileText, HelpCircle, Bot, Eye } from 'lucide-react';
+import { PlayCircle, FileText, HelpCircle, Bot, Eye, BrainCircuit, FileQuestion } from 'lucide-react';
 
 interface LessonPreviewProps {
     lesson: Lesson | null;
 }
+
+const lessonTypeDetails: Record<Lesson['type'], { icon: React.ElementType, label: string, description: string }> = {
+    video: { icon: PlayCircle, label: 'Video', description: 'Video Player Preview' },
+    text: { icon: FileText, label: 'Text', description: 'This is the text content for the lesson.' },
+    quiz: { icon: FileQuestion, label: 'Quiz', description: 'Interactive Quiz Preview' },
+    scenario: { icon: BrainCircuit, label: 'Scenario', description: 'Interactive Scenario Preview' },
+    roleplay: { icon: Bot, label: 'AI Roleplay', description: 'AI Roleplay Scenario Preview' },
+};
+
 
 export function LessonPreview({ lesson }: LessonPreviewProps) {
     if (!lesson) {
@@ -27,33 +36,31 @@ export function LessonPreview({ lesson }: LessonPreviewProps) {
         );
     }
 
+    const details = lessonTypeDetails[lesson.type] || lessonTypeDetails.text;
+    const Icon = details.icon;
+
     const renderLessonContent = () => {
         switch(lesson.type) {
             case 'video':
                 return (
                     <div className="aspect-video bg-black rounded-lg flex flex-col items-center justify-center text-white/50">
-                        <PlayCircle className="h-16 w-16" />
-                        <p className="mt-2 text-sm">Video Player Preview</p>
+                        <Icon className="h-16 w-16" />
+                        <p className="mt-2 text-sm">{details.description}</p>
                     </div>
                 );
             case 'text':
                 return (
                     <div className="prose dark:prose-invert max-w-none p-4 border rounded-lg bg-background/50">
-                        <p>{lesson.content || 'This is the text content for the lesson.'}</p>
+                        <p>{lesson.content || details.description}</p>
                     </div>
                 );
             case 'quiz':
-                return (
-                    <div className="p-4 border rounded-lg bg-background/50 flex flex-col items-center justify-center text-muted-foreground">
-                        <HelpCircle className="h-16 w-16 mb-2" />
-                        <p>Interactive Quiz Preview</p>
-                    </div>
-                );
             case 'roleplay':
-                return (
-                     <div className="p-4 border rounded-lg bg-background/50 flex flex-col items-center justify-center text-muted-foreground">
-                        <Bot className="h-16 w-16 mb-2" />
-                        <p>AI Roleplay Scenario Preview</p>
+            case 'scenario':
+                 return (
+                     <div className="p-4 border rounded-lg bg-background/50 flex flex-col items-center justify-center text-muted-foreground h-60">
+                        <Icon className="h-16 w-16 mb-2" />
+                        <p>{details.description}</p>
                     </div>
                 );
             default:
@@ -65,7 +72,7 @@ export function LessonPreview({ lesson }: LessonPreviewProps) {
         <Card className="sticky top-20">
             <CardHeader>
                 <CardTitle>{lesson.title}</CardTitle>
-                <CardDescription>Type: <span className="capitalize font-medium">{lesson.type}</span> | Duration: {lesson.duration} min</CardDescription>
+                <CardDescription>Type: <span className="capitalize font-medium">{details.label}</span> | Duration: {lesson.duration} min</CardDescription>
             </CardHeader>
             <CardContent>
                 {renderLessonContent()}

@@ -6,23 +6,21 @@ import type { Course, Module, Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, HelpCircle, Bot, Check, X } from 'lucide-react';
+import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, HelpCircle, Bot, Check, X, FileQuestion, BrainCircuit } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
-const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
-    video: Video,
-    text: FileText,
-    quiz: HelpCircle,
-    roleplay: Bot,
-};
+const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementType }[] = [
+    { type: 'video', label: 'Video', icon: Video },
+    { type: 'text', label: 'Text', icon: FileText },
+    { type: 'quiz', label: 'Quiz', icon: FileQuestion },
+    { type: 'scenario', label: 'Interactive Scenario', icon: BrainCircuit },
+    { type: 'roleplay', label: 'AI Chat Roleplay', icon: Bot },
+];
 
-const lessonTypeLabels: Record<Lesson['type'], string> = {
-    video: 'Video',
-    text: 'Text',
-    quiz: 'Quiz',
-    roleplay: 'Roleplay',
-};
+const getLessonTypeDetails = (type: Lesson['type']) => {
+    return lessonTypes.find(t => t.type === type) || { type: 'text', label: 'Text', icon: FileText };
+}
 
 interface CourseBuilderProps {
     course: Course;
@@ -49,12 +47,13 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
     };
 
     const handleAddLesson = (moduleId: string, type: Lesson['type']) => {
+        const lessonDetails = getLessonTypeDetails(type);
         const newLesson: Lesson = {
             id: `lesson-${Date.now()}`,
-            title: `New ${lessonTypeLabels[type]} Lesson`,
+            title: `New ${lessonDetails.label} Lesson`,
             duration: 10,
             type: type,
-            content: `This is a new ${lessonTypeLabels[type]} lesson. Add your content here.`,
+            content: `This is a new ${lessonDetails.label} lesson. Add your content here.`,
         };
         setModules(modules.map(module => 
             module.id === moduleId 
@@ -129,12 +128,12 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
                                    </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent>
-                                    {(Object.keys(lessonTypeLabels) as Array<keyof typeof lessonTypeLabels>).map(type => {
-                                        const Icon = lessonTypeIcons[type];
+                                    {lessonTypes.map(lessonType => {
+                                        const Icon = lessonType.icon;
                                         return (
-                                            <DropdownMenuItem key={type} onClick={() => handleAddLesson(module.id, type)}>
+                                            <DropdownMenuItem key={lessonType.type} onClick={() => handleAddLesson(module.id, lessonType.type)}>
                                                 <Icon className="mr-2 h-4 w-4" />
-                                                <span>{lessonTypeLabels[type]}</span>
+                                                <span>{lessonType.label}</span>
                                             </DropdownMenuItem>
                                         )
                                     })}
@@ -145,7 +144,8 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
                     <CardContent className="pl-12 pr-4 pb-4">
                        <div className="space-y-3">
                             {module.lessons.length > 0 ? module.lessons.map(lesson => {
-                               const Icon = lessonTypeIcons[lesson.type] || FileText;
+                               const lessonDetails = getLessonTypeDetails(lesson.type);
+                               const Icon = lessonDetails.icon;
                                return (
                                  <div key={lesson.id} className="flex items-center gap-4 p-3 rounded-md border bg-background cursor-pointer hover:bg-accent/50" onClick={() => onSelectLesson(lesson)}>
                                      <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
@@ -159,7 +159,7 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
                                      ) : (
                                          <>
                                             <span className="flex-1 font-medium">{lesson.title}</span>
-                                            <Badge variant="outline" className="hidden sm:inline-flex capitalize">{lesson.type}</Badge>
+                                            <Badge variant="outline" className="hidden sm:inline-flex capitalize">{lessonDetails.label}</Badge>
                                             <span className="text-sm text-muted-foreground hidden md:inline-block">{lesson.duration} min</span>
                                             <div className="flex items-center gap-1">
                                                 <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); startEditing('lesson', lesson.id, lesson.title)}}><Edit className="h-4 w-4" /></Button>

@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { Course, Lesson } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { LessonPreview } from '@/components/lesson-preview';
+import { CourseSetup } from '@/components/course-setup';
 
 export default function CourseEditPage() {
     const params = useParams();
@@ -38,21 +39,10 @@ export default function CourseEditPage() {
             courseData = initialCourses.find(c => c.id === courseId);
         }
         
-        setCourse(courseData || null);
-        
-        // Clean up session storage if we navigated away from the new course editor
-        return () => {
-            if (courseData && courseData.id.startsWith('new-')) {
-                const newCourseRaw = sessionStorage.getItem('newly-created-course');
-                if (newCourseRaw) {
-                    const newCourse = JSON.parse(newCourseRaw);
-                    if(newCourse.id === courseId) {
-                        // This logic could be improved, e.g. only remove if user navigates 'away' vs a refresh.
-                        // For now, we'll leave it in session storage for the session.
-                    }
-                }
-            }
+        if (courseData) {
+            setCourse(courseData);
         }
+        
 
     }, [courseId]);
 
@@ -61,8 +51,9 @@ export default function CourseEditPage() {
     }
     
     const getCurrentTab = () => {
-        if (pathname && pathname.includes('/gamification')) return 'gamification';
-        return 'structure';
+        if (pathname?.includes('/gamification')) return 'gamification';
+        if (pathname?.includes('/structure')) return 'structure';
+        return 'setup';
     }
 
 
@@ -87,9 +78,15 @@ export default function CourseEditPage() {
             </div>
 
             <Tabs value={getCurrentTab()} className="w-full">
-                <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="structure" asChild>
+                <TabsList className="grid w-full grid-cols-4">
+                    <TabsTrigger value="setup" asChild>
                         <Link href={`/instructor/courses/${courseId}/edit`}>
+                            <Settings className="mr-2 h-4 w-4" />
+                            Course Setup
+                        </Link>
+                    </TabsTrigger>
+                    <TabsTrigger value="structure" asChild>
+                        <Link href={`/instructor/courses/${courseId}/edit/structure`}>
                             <Book className="mr-2 h-4 w-4" />
                             Structure & Content
                         </Link>
@@ -102,10 +99,13 @@ export default function CourseEditPage() {
                     </TabsTrigger>
                      <TabsTrigger value="settings" disabled>
                         <Settings className="mr-2 h-4 w-4" />
-                        Settings & Danger Zone
+                        Danger Zone
                     </TabsTrigger>
                 </TabsList>
 
+                <TabsContent value="setup" className="py-6">
+                    <CourseSetup course={course} setCourse={setCourse} />
+                </TabsContent>
                  <TabsContent value="structure" className="py-6">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                         <div>

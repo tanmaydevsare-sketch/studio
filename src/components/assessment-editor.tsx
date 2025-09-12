@@ -9,7 +9,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
-import { PlusCircle, Trash2, GripVertical, FileCheck } from "lucide-react";
+import { PlusCircle, Trash2, GripVertical, FileCheck, ChevronDown } from "lucide-react";
 import { Textarea } from "./ui/textarea";
 import { Checkbox } from "./ui/checkbox";
 
@@ -194,19 +194,22 @@ export function AssessmentEditor({ assessments, onAssessmentsChange }: Assessmen
                 {assessments.map(assessment => (
                     <AccordionItem value={assessment.id} key={assessment.id} className="border-none">
                         <Card>
-                            <AccordionTrigger className="p-4 hover:no-underline">
-                                <div className="flex-1 text-left">
-                                     <Input 
-                                        value={assessment.title}
-                                        onClick={(e) => e.stopPropagation()}
-                                        onChange={(e) => handleAssessmentChange({...assessment, title: e.target.value})}
-                                        className="text-lg font-semibold border-0 shadow-none focus-visible:ring-0 p-0 h-auto"
-                                    />
-                                </div>
-                                <Button variant="ghost" size="icon" className="mr-2" onClick={(e) => {e.stopPropagation(); handleDeleteAssessment(assessment.id)}}>
+                             <div className="flex items-center p-4">
+                                <AccordionTrigger className="flex-1 hover:no-underline p-0">
+                                    <div className="flex-1 text-left">
+                                        <Input
+                                            value={assessment.title}
+                                            onClick={(e) => e.stopPropagation()}
+                                            onChange={(e) => handleAssessmentChange({ ...assessment, title: e.target.value })}
+                                            className="text-lg font-semibold border-0 shadow-none focus-visible:ring-0 p-0 h-auto"
+                                        />
+                                    </div>
+                                    <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                </AccordionTrigger>
+                                <Button variant="ghost" size="icon" className="ml-2" onClick={() => handleDeleteAssessment(assessment.id)}>
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
-                            </AccordionTrigger>
+                            </div>
                             <AccordionContent className="p-4 pt-0">
                                 <div className="space-y-4">
                                    {assessment.questions.map(q => (

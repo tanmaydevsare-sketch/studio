@@ -53,11 +53,11 @@ const objectIcons: { [key: string]: React.ElementType } = {
     'Video': Video,
 }
 
-const toolIcons: { name: SceneObjectType, icon: React.ElementType }[] = [
-    { name: 'Text', icon: Type },
-    { name: 'Button', icon: RectangleHorizontal },
-    { name: 'Image', icon: ImageIcon },
-    { name: 'Video', icon: Video },
+const toolIcons: { type: SceneObjectType, icon: React.ElementType }[] = [
+    { type: 'Text', icon: Type },
+    { type: 'Button', icon: RectangleHorizontal },
+    { type: 'Image', icon: ImageIcon },
+    { type: 'Video', icon: Video },
 ]
 
 export function ScenarioEditor() {
@@ -146,7 +146,7 @@ export function ScenarioEditor() {
             </Button>
             <Separator />
             {toolIcons.map((tool) => (
-                <Button key={tool.name} variant="ghost" size="icon" className="h-9 w-9" aria-label={tool.name} onClick={() => handleAddNewObject(tool.name)}>
+                <Button key={tool.type} variant="ghost" size="icon" className="h-9 w-9" aria-label={tool.type} onClick={() => handleAddNewObject(tool.type)}>
                     <tool.icon className="h-5 w-5" />
                 </Button>
             ))}

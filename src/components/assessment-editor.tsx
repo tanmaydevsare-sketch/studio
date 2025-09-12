@@ -9,8 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
-import { PlusCircle, Trash2, GripVertical, FileCheck, CheckSquare, Type, Tally2, Edit, ArrowLeft } from "lucide-react";
+import { PlusCircle, Trash2, GripVertical, FileCheck, CheckSquare, Type, Tally2, Edit, ArrowLeft, Combine, ListCollapse, Sticker } from "lucide-react";
 import { Textarea } from "./ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
@@ -28,6 +27,9 @@ const questionTypes = [
     { value: 'true-false', label: 'True/False', icon: Tally2 },
     { value: 'short-answer', label: 'Short Answer', icon: Type },
     { value: 'essay', label: 'Essay', icon: Type },
+    { value: 'matching', label: 'Matching', icon: Combine },
+    { value: 'ordering', label: 'Ordering', icon: ListCollapse },
+    { value: 'fill-in-the-blanks', label: 'Fill in the Blanks', icon: Sticker },
 ] as const;
 
 const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
@@ -89,7 +91,7 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                 draft.answer = true;
                 delete draft.options;
                 delete draft.correctOptionId;
-            } else if (newType === 'short-answer' || newType === 'essay') {
+            } else if (newType === 'short-answer' || newType === 'essay' || newType === 'matching' || newType === 'ordering' || newType === 'fill-in-the-blanks') {
                 delete draft.options;
                 delete draft.correctOptionId;
                 delete draft.answer;
@@ -144,9 +146,15 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                 );
             case 'short-answer':
             case 'essay':
-                return (
+                 return (
                     <p className="text-sm text-muted-foreground italic">Manual grading required. No correct answer needs to be set here.</p>
-                )
+                );
+            case 'matching':
+            case 'ordering':
+            case 'fill-in-the-blanks':
+                 return (
+                    <p className="text-sm text-muted-foreground italic">The editor for the "{question.type}" question type is not yet implemented.</p>
+                );
             default:
                 return null;
         }
@@ -260,7 +268,7 @@ export function AssessmentEditor({ assessments, onAssessmentsChange }: Assessmen
                     </CardDescription>
                 </div>
                 <Button onClick={handleAddNew}>
-                    <PlusCircle className="mr-2 h-4 w-4" /> Add New
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add New Assessment
                 </Button>
             </CardHeader>
             <CardContent className="space-y-4">

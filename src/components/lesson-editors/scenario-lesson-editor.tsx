@@ -199,11 +199,6 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         }));
     }
 
-    const tools = [
-        { type: 'text', icon: Type, label: 'Text' },
-        { type: 'button', icon: Square, label: 'Button' },
-    ];
-
     return (
         <Card className="h-full">
             <CardHeader>
@@ -284,11 +279,12 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                                         <p className="font-semibold">Add to Scene</p>
                                         <p className="text-xs mt-1 mb-4">Select an object on the canvas to edit its properties, or add a new one.</p>
                                         <div className="space-y-2">
-                                            {tools.map(tool => (
-                                                <Button key={tool.type} variant="outline" className="w-full justify-start" onClick={() => handleAddObject(tool.type as 'text' | 'button')}>
-                                                    <tool.icon className="mr-2 h-4 w-4"/> Add {tool.label}
-                                                </Button>
-                                            ))}
+                                            <Button variant="outline" className="w-full justify-start" onClick={() => handleAddObject('text')}>
+                                                <Type className="mr-2 h-4 w-4"/> Add Text
+                                            </Button>
+                                            <Button variant="outline" className="w-full justify-start" onClick={() => handleAddObject('button')}>
+                                                <Square className="mr-2 h-4 w-4"/> Add Button
+                                            </Button>
                                         </div>
                                     </div>
                                 )}

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, HelpCircle, Bot } from 'lucide-react';
+import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, HelpCircle, Bot, BrainCircuit, BookCopy, Layers } from 'lucide-react';
 import type { Lesson, Module } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -12,6 +12,9 @@ const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     text: FileText,
     quiz: HelpCircle,
     roleplay: Bot,
+    scenario: BrainCircuit,
+    flashcard: BookCopy,
+    'drag-and-drop': Layers,
 };
 
 function getNeighborLessons(courseId: string, lessonId: string) {
@@ -68,6 +71,12 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                 return <p>This would be an interactive quiz to test your knowledge.</p>;
             case 'roleplay':
                 return <p>This would be an AI-powered chat roleplay to practice real-world scenarios.</p>;
+             case 'scenario':
+                return <p>This would be an interactive scenario with branching logic.</p>;
+            case 'flashcard':
+                return <p>This would be a deck of interactive flashcards.</p>;
+            case 'drag-and-drop':
+                return <p>This would be a drag and drop matching activity.</p>;
             default:
                 return <p>Lesson content not available.</p>;
         }

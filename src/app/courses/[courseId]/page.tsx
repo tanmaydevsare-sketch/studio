@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { PlayCircle, FileText, HelpCircle, Bot } from 'lucide-react';
+import { PlayCircle, FileText, HelpCircle, Bot, BrainCircuit, BookCopy, Layers } from 'lucide-react';
 import type { Lesson } from '@/lib/types';
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
@@ -12,6 +12,9 @@ const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     text: FileText,
     quiz: HelpCircle,
     roleplay: Bot,
+    scenario: BrainCircuit,
+    flashcard: BookCopy,
+    'drag-and-drop': Layers,
 };
 
 export default function CourseDetailPage({ params }: { params: { courseId: string } }) {

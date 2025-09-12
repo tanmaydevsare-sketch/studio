@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -35,12 +36,11 @@ export default function MyCoursesPage() {
   const [isGenerateDialogOpen, setGenerateDialogOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [newCourseTitle, setNewCourseTitle] = useState('');
-  const [courses, setCourses] = useState<Course[]>([]);
+  const [courses, setCourses] = useState<Course[]>(() => 
+    initialCourses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith')
+  );
   const router = useRouter();
 
-  useEffect(() => {
-    setCourses(initialCourses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith'));
-  }, []);
 
   const handleCreateCourse = (title?: string) => {
     const courseTitle = title || newCourseTitle;

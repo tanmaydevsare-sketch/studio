@@ -130,7 +130,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
             <DialogHeader>
                 <DialogTitle className="text-2xl font-bold font-heading tracking-tight">{course.title}</DialogTitle>
                 <DialogDescription>
-                    Use the tabs below to build and configure your course.
+                    {activeView === 'tabs' ? 'Use the tabs below to build and configure your course.' : `Editing: ${selectedLesson?.title}`}
                 </DialogDescription>
             </DialogHeader>
 
@@ -156,7 +156,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             <TabsContent value="setup">
                                 <CourseSetup course={course} setCourse={setCourse} />
                             </TabsContent>
-                            <TabsContent value="structure">
+                            <TabsContent value="structure" className="h-full">
                                 <CourseBuilder 
                                     course={course}
                                     onSelectLesson={handleSelectLesson} 

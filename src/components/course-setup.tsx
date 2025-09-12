@@ -22,7 +22,6 @@ export function CourseSetup({ course, setCourse }: CourseSetupProps) {
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setCourse(prevCourse => {
-            if (!prevCourse) return prevCourse;
             return { ...prevCourse, [name]: value };
         });
     };

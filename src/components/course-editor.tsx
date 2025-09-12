@@ -1,7 +1,8 @@
+
 'use client';
 
 import React, { useState } from 'react';
-import type { Course, Lesson, Module } from '@/lib/types';
+import type { Course, Lesson, Module, Badge } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -22,14 +23,24 @@ interface CourseEditorProps {
     onClose: () => void;
 }
 
-const badges = [
-    { name: 'First Steps', imageUrl: 'https://picsum.photos/seed/badge1/100/100', description: 'Complete your first lesson' },
-    { name: 'Module Master', imageUrl: 'https://picsum.photos/seed/badge2/100/100', description: 'Complete a full module' },
-    { name: 'Perfect Score', imageUrl: 'https://picsum.photos/seed/badge3/100/100', description: 'Get 100% on a quiz' },
-];
+const defaultGamificationSettings = {
+    pointsEnabled: true,
+    leaderboardEnabled: true,
+    pointsPerLesson: 10,
+    pointsPerQuiz: 50,
+    pointsPerRoleplay: 30,
+    badges: [
+        { id: 'badge-1', name: 'First Steps', imageUrl: 'https://picsum.photos/seed/badge1/100/100', description: 'Complete your first lesson' },
+        { id: 'badge-2', name: 'Module Master', imageUrl: 'https://picsum.photos/seed/badge2/100/100', description: 'Complete a full module' },
+        { id: 'badge-3', name: 'Perfect Score', imageUrl: 'https://picsum.photos/seed/badge3/100/100', description: 'Get 100% on a quiz' },
+    ],
+}
 
 export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseEditorProps) {
-    const [course, setCourse] = useState<Course>(initialCourse);
+    const [course, setCourse] = useState<Course>({
+        ...initialCourse,
+        gamification: initialCourse.gamification || defaultGamificationSettings
+    });
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
 
     const handleSave = () => {
@@ -42,6 +53,30 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
     
     const handleCourseStructureChange = (modules: Module[]) => {
         setCourse(prevCourse => ({ ...prevCourse, modules }));
+    };
+
+    const handleGamificationChange = (key: string, value: any) => {
+        setCourse(prev => ({
+            ...prev,
+            gamification: {
+                ...prev.gamification!,
+                [key]: value,
+            }
+        }));
+    };
+
+    const handleAddBadge = () => {
+        const newBadge: Badge = {
+            id: `badge-${Date.now()}`,
+            name: "New Achievement",
+            description: "A short description",
+            imageUrl: `https://picsum.photos/seed/badge${Date.now()}/100/100`
+        };
+        handleGamificationChange('badges', [...course.gamification!.badges, newBadge]);
+    };
+
+    const handleDeleteBadge = (badgeId: string) => {
+        handleGamificationChange('badges', course.gamification!.badges.filter(b => b.id !== badgeId));
     };
 
     return (
@@ -78,8 +113,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                                 <div>
                                      <CourseBuilder 
-                                        modules={course.modules} 
-                                        onModulesChange={handleCourseStructureChange}
+                                        course={course}
                                         onSelectLesson={handleSelectLesson} 
                                     />
                                 </div>
@@ -89,7 +123,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             </div>
                         </TabsContent>
                         <TabsContent value="gamification">
-                            <div className="space-y-8">
+                            <div className="space-y-8 p-2">
                                  <Card>
                                     <CardHeader>
                                     <CardTitle className="flex items-center gap-2">
@@ -108,20 +142,24 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                                 Turn the points system on or off for this course.
                                                 </p>
                                             </div>
-                                            <Switch id="enable-points" defaultChecked />
+                                            <Switch 
+                                                id="enable-points" 
+                                                checked={course.gamification?.pointsEnabled}
+                                                onCheckedChange={(checked) => handleGamificationChange('pointsEnabled', checked)}
+                                            />
                                         </div>
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                             <div>
                                                 <Label htmlFor="lesson-points">Points per Lesson</Label>
-                                                <Input id="lesson-points" type="number" defaultValue="10" />
+                                                <Input id="lesson-points" type="number" value={course.gamification?.pointsPerLesson} onChange={(e) => handleGamificationChange('pointsPerLesson', parseInt(e.target.value) || 0)} />
                                             </div>
                                             <div>
                                                 <Label htmlFor="quiz-points">Points per Quiz</Label>
-                                                <Input id="quiz-points" type="number" defaultValue="50" />
+                                                <Input id="quiz-points" type="number" value={course.gamification?.pointsPerQuiz} onChange={(e) => handleGamificationChange('pointsPerQuiz', parseInt(e.target.value) || 0)} />
                                             </div>
                                             <div>
                                                 <Label htmlFor="roleplay-points">Points per Roleplay</Label>
-                                                <Input id="roleplay-points" type="number" defaultValue="30" />
+                                                <Input id="roleplay-points" type="number" value={course.gamification?.pointsPerRoleplay} onChange={(e) => handleGamificationChange('pointsPerRoleplay', parseInt(e.target.value) || 0)} />
                                             </div>
                                         </div>
                                     </CardContent>
@@ -139,17 +177,17 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                     </CardHeader>
                                     <CardContent>
                                         <div className="flex justify-end mb-4">
-                                            <Button><PlusCircle className="mr-2 h-4 w-4" />Create New Badge</Button>
+                                            <Button onClick={handleAddBadge}><PlusCircle className="mr-2 h-4 w-4" />Create New Badge</Button>
                                         </div>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                                            {badges.map(badge => (
-                                                <div key={badge.name} className="border rounded-lg p-4 text-center flex flex-col items-center">
+                                            {course.gamification?.badges.map(badge => (
+                                                <div key={badge.id} className="border rounded-lg p-4 text-center flex flex-col items-center">
                                                     <Image src={badge.imageUrl} alt={badge.name} width={80} height={80} className="rounded-full mb-2" data-ai-hint="illustration award" />
                                                     <h4 className="font-semibold">{badge.name}</h4>
                                                     <p className="text-xs text-muted-foreground mb-2">{badge.description}</p>
                                                     <div className="flex gap-2 mt-auto">
                                                         <Button size="sm" variant="outline">Edit</Button>
-                                                        <Button size="sm" variant="destructive" className="px-2 py-1 h-auto"><Trash2 className="h-4 w-4" /></Button>
+                                                        <Button size="sm" variant="destructive" className="px-2 py-1 h-auto" onClick={() => handleDeleteBadge(badge.id)}><Trash2 className="h-4 w-4" /></Button>
                                                     </div>
                                                 </div>
                                             ))}
@@ -175,7 +213,11 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                                 Display a leaderboard to foster friendly competition.
                                                 </p>
                                             </div>
-                                            <Switch id="enable-leaderboard" defaultChecked />
+                                            <Switch 
+                                                id="enable-leaderboard" 
+                                                checked={course.gamification?.leaderboardEnabled}
+                                                onCheckedChange={(checked) => handleGamificationChange('leaderboardEnabled', checked)}
+                                            />
                                         </div>
                                     </CardContent>
                                 </Card>

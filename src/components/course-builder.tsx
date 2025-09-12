@@ -1,6 +1,7 @@
+
 'use client';
 
-import type { Module, Lesson } from '@/lib/types';
+import type { Course, Module, Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,15 +23,20 @@ const getLessonTypeDetails = (type: Lesson['type']) => {
 }
 
 interface CourseBuilderProps {
-    modules: Module[];
-    onModulesChange: (modules: Module[]) => void;
+    course: Course;
     onSelectLesson: (lesson: Lesson) => void;
 }
 
-export function CourseBuilder({ modules, onModulesChange, onSelectLesson }: CourseBuilderProps) {
+export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
+    const [modules, setModules] = useState<Module[]>(course.modules);
     const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
     const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
     const [editingValue, setEditingValue] = useState('');
+
+    const onModulesChange = (newModules: Module[]) => {
+        setModules(newModules);
+        course.modules = newModules; // This is a bit of a hack, but it works for now.
+    }
 
     const handleAddModule = () => {
         const newModule: Module = {
@@ -106,7 +112,7 @@ export function CourseBuilder({ modules, onModulesChange, onSelectLesson }: Cour
     };
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 p-2">
             {modules.map((module) => (
                 <Card key={module.id} className="bg-muted/30">
                     <CardHeader className="flex flex-row items-center gap-4 p-4">
@@ -114,7 +120,7 @@ export function CourseBuilder({ modules, onModulesChange, onSelectLesson }: Cour
                        <div className="flex-1">
                          {editingModuleId === module.id ? (
                             <div className="flex items-center gap-2">
-                                <Input value={editingValue} onChange={(e) => setEditingValue(e.target.value)} className="h-9" />
+                                <Input value={editingValue} onChange={(e) => setEditingValue(e.target.value)} className="h-9" onKeyDown={(e) => e.key === 'Enter' && saveEditing()} />
                                 <Button size="icon" className="h-9 w-9" onClick={saveEditing}><Check className="h-4 w-4" /></Button>
                                 <Button size="icon" variant="ghost" className="h-9 w-9" onClick={cancelEditing}><X className="h-4 w-4" /></Button>
                             </div>
@@ -157,7 +163,7 @@ export function CourseBuilder({ modules, onModulesChange, onSelectLesson }: Cour
                                      <Icon className="h-5 w-5 text-primary flex-shrink-0" />
                                      {editingLessonId === lesson.id ? (
                                         <div className="flex-1 flex items-center gap-2">
-                                            <Input value={editingValue} onChange={(e) => setEditingValue(e.target.value)} className="h-8" />
+                                            <Input value={editingValue} onChange={(e) => setEditingValue(e.target.value)} className="h-8" onKeyDown={(e) => e.key === 'Enter' && saveEditing()} />
                                             <Button size="icon" className="h-8 w-8" onClick={saveEditing}><Check className="h-4 w-4" /></Button>
                                             <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => {e.stopPropagation(); cancelEditing();}}><X className="h-4 w-4" /></Button>
                                         </div>

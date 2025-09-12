@@ -1,3 +1,4 @@
+
 export type Lesson = {
   id: string;
   title: string;
@@ -12,6 +13,13 @@ export type Module = {
   lessons: Lesson[];
 };
 
+export type Badge = {
+    id: string;
+    name: string;
+    description: string;
+    imageUrl: string;
+}
+
 export type Course = {
   id:string;
   title: string;
@@ -21,6 +29,14 @@ export type Course = {
   imageUrl: string;
   imageHint: string;
   modules: Module[];
+  gamification?: {
+    pointsEnabled: boolean;
+    leaderboardEnabled: boolean;
+    pointsPerLesson: number;
+    pointsPerQuiz: number;
+    pointsPerRoleplay: number;
+    badges: Badge[];
+  }
 };
 
 export type UserCourseProgress = {

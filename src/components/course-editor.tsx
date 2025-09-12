@@ -105,37 +105,35 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             </TabsTrigger>
                         </TabsList>
                         
-                        <div className="flex-grow relative">
-                            <TabsContent value="setup" className="absolute inset-0">
-                                <ScrollArea className="h-full w-full">
-                                    <CourseSetup course={course} setCourse={setCourse} />
-                                </ScrollArea>
-                            </TabsContent>
-                            <TabsContent value="structure" className="absolute inset-0">
-                                <ScrollArea className="h-full w-full">
-                                    <CourseBuilder 
-                                        course={course}
-                                        onSelectLesson={handleSelectLesson} 
-                                    />
-                                </ScrollArea>
-                            </TabsContent>
-                             <TabsContent value="assessments" className="absolute inset-0">
-                                 <ScrollArea className="h-full w-full">
-                                    <AssessmentEditor 
-                                        assessments={course.assessments || []}
-                                        onAssessmentsChange={(assessments) => setCourse(prev => ({...prev, assessments}))}
-                                    />
-                                </ScrollArea>
-                            </TabsContent>
-                            <TabsContent value="gamification" className="absolute inset-0">
-                                <ScrollArea className="h-full w-full">
-                                    <GamificationEditor 
-                                        gamificationSettings={course.gamification} 
-                                        onGamificationChange={(settings) => setCourse(prev => ({...prev, gamification: settings}))} 
-                                    />
-                                </ScrollArea>
-                            </TabsContent>
-                        </div>
+                        <TabsContent value="setup" className="flex-grow relative">
+                            <ScrollArea className="absolute inset-0">
+                                <CourseSetup course={course} setCourse={setCourse} />
+                            </ScrollArea>
+                        </TabsContent>
+                        <TabsContent value="structure" className="flex-grow relative">
+                           <ScrollArea className="absolute inset-0">
+                                <CourseBuilder 
+                                    course={course}
+                                    onSelectLesson={handleSelectLesson} 
+                                />
+                            </ScrollArea>
+                        </TabsContent>
+                        <TabsContent value="assessments" className="flex-grow relative">
+                             <ScrollArea className="absolute inset-0">
+                                <AssessmentEditor 
+                                    assessments={course.assessments || []}
+                                    onAssessmentsChange={(assessments) => setCourse(prev => ({...prev, assessments}))}
+                                />
+                            </ScrollArea>
+                        </TabsContent>
+                        <TabsContent value="gamification" className="flex-grow relative">
+                            <ScrollArea className="absolute inset-0">
+                                <GamificationEditor 
+                                    gamificationSettings={course.gamification} 
+                                    onGamificationChange={(settings) => setCourse(prev => ({...prev, gamification: settings}))} 
+                                />
+                            </ScrollArea>
+                        </TabsContent>
                     </Tabs>
                 ) : (
                     <div className="p-2 h-full flex flex-col">

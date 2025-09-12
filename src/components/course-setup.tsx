@@ -69,7 +69,6 @@ export function CourseSetup({ course, setCourse }: CourseSetupProps) {
                                 placeholder="e.g., Programming"
                             />
                         </div>
-                         <Button>Save Changes</Button>
                     </div>
                     <div className="lg:col-span-1 space-y-2">
                         <Label>Course Image</Label>

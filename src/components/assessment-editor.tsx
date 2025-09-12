@@ -10,7 +10,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
-import { PlusCircle, Trash2, GripVertical, FileCheck, CheckSquare, Type, Tally2 } from "lucide-react";
+import { PlusCircle, Trash2, GripVertical, FileCheck, CheckSquare, Type, Tally2, Edit, ArrowLeft } from "lucide-react";
 import { Textarea } from "./ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
@@ -20,6 +20,8 @@ interface AssessmentEditorProps {
     assessments: Assessment[];
     onAssessmentsChange: (assessments: Assessment[]) => void;
 }
+
+type ViewMode = 'list' | 'editor';
 
 const questionTypes = [
     { value: 'multiple-choice', label: 'Multiple Choice', icon: CheckSquare },
@@ -199,25 +201,107 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
 }
 
 export function AssessmentEditor({ assessments, onAssessmentsChange }: AssessmentEditorProps) {
+    const [viewMode, setViewMode] = useState<ViewMode>('list');
+    const [currentAssessment, setCurrentAssessment] = useState<Assessment | null>(null);
 
-    const handleAddAssessment = () => {
-        const newAssessment: Assessment = {
+    const handleAddNew = () => {
+        setCurrentAssessment({
             id: `asmt-${Date.now()}`,
             title: 'New Assessment',
             questions: [],
-        };
-        onAssessmentsChange([...assessments, newAssessment]);
+        });
+        setViewMode('editor');
+    };
+
+    const handleEdit = (assessment: Assessment) => {
+        setCurrentAssessment(assessment);
+        setViewMode('editor');
+    };
+
+    const handleBackToList = () => {
+        setCurrentAssessment(null);
+        setViewMode('list');
+    };
+
+    const handleSaveAndExit = (assessmentToSave: Assessment) => {
+        const exists = assessments.some(a => a.id === assessmentToSave.id);
+        if (exists) {
+            onAssessmentsChange(assessments.map(a => a.id === assessmentToSave.id ? assessmentToSave : a));
+        } else {
+            onAssessmentsChange([...assessments, assessmentToSave]);
+        }
+        handleBackToList();
     };
 
     const handleDeleteAssessment = (id: string) => {
         onAssessmentsChange(assessments.filter(a => a.id !== id));
     };
 
-    const handleAssessmentChange = (updatedAssessment: Assessment) => {
-        onAssessmentsChange(assessments.map(a => a.id === updatedAssessment.id ? updatedAssessment : a));
+    if (viewMode === 'editor' && currentAssessment) {
+        return (
+            <AssessmentSingleEditor 
+                assessment={currentAssessment}
+                onSave={handleSaveAndExit}
+                onBack={handleBackToList}
+            />
+        )
     }
-    
-    const handleAddQuestion = (assessmentId: string, type: AssessmentQuestion['type']) => {
+
+    return (
+        <Card className="border-0 shadow-none">
+            <CardHeader className="flex-row items-center justify-between">
+                <div>
+                    <CardTitle className="flex items-center gap-2">
+                        <FileCheck className="h-6 w-6" />
+                        Assessment Manager
+                    </CardTitle>
+                    <CardDescription>
+                        Create and manage graded assessments like quizzes and exams for your course.
+                    </CardDescription>
+                </div>
+                <Button onClick={handleAddNew}>
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add New
+                </Button>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {assessments.map(assessment => (
+                    <Card key={assessment.id}>
+                        <div className="flex items-center p-4">
+                            <div className="flex-1">
+                                <p className="font-semibold">{assessment.title}</p>
+                                <p className="text-sm text-muted-foreground">{assessment.questions.length} questions</p>
+                            </div>
+                            <Button variant="outline" size="sm" className="mr-2" onClick={() => handleEdit(assessment)}>
+                                <Edit className="mr-2 h-4 w-4"/> Edit
+                            </Button>
+                            <Button variant="ghost" size="icon" onClick={() => handleDeleteAssessment(assessment.id)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    </Card>
+                ))}
+                {assessments.length === 0 && (
+                    <div className="text-center py-10 border-dashed border-2 rounded-lg">
+                        <p className="text-muted-foreground">No assessments created yet.</p>
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
+
+const AssessmentSingleEditor = ({ assessment, onSave, onBack }: {
+    assessment: Assessment;
+    onSave: (assessment: Assessment) => void;
+    onBack: () => void;
+}) => {
+    const [editedAssessment, setEditedAssessment] = useState(assessment);
+
+    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setEditedAssessment(prev => ({ ...prev!, title: e.target.value }));
+    };
+
+    const handleAddQuestion = (type: AssessmentQuestion['type']) => {
         const newQuestion: AssessmentQuestion = {
             id: `q-${Date.now()}`,
             question: 'Untitled Question',
@@ -234,110 +318,76 @@ export function AssessmentEditor({ assessments, onAssessmentsChange }: Assessmen
             newQuestion.answer = true;
         }
 
-        const newAssessments = produce(assessments, draft => {
-            const assessment = draft.find(a => a.id === assessmentId);
-            if (assessment) {
-                assessment.questions.push(newQuestion);
-            }
-        });
-        onAssessmentsChange(newAssessments);
+        setEditedAssessment(produce(draft => {
+            draft.questions.push(newQuestion);
+        }));
     };
 
-    const handleQuestionChange = (assessmentId: string, updatedQuestion: AssessmentQuestion) => {
-        const newAssessments = produce(assessments, draft => {
-            const assessment = draft.find(a => a.id === assessmentId);
-            if(assessment) {
-                const questionIndex = assessment.questions.findIndex(q => q.id === updatedQuestion.id);
-                if(questionIndex !== -1) {
-                    assessment.questions[questionIndex] = updatedQuestion;
-                }
+    const handleQuestionChange = (updatedQuestion: AssessmentQuestion) => {
+        setEditedAssessment(produce(draft => {
+            const questionIndex = draft.questions.findIndex(q => q.id === updatedQuestion.id);
+            if(questionIndex !== -1) {
+                draft.questions[questionIndex] = updatedQuestion;
             }
-        });
-        onAssessmentsChange(newAssessments);
+        }));
     };
 
-    const handleDeleteQuestion = (assessmentId: string, questionId: string) => {
-        const newAssessments = produce(assessments, draft => {
-            const assessment = draft.find(a => a.id === assessmentId);
-            if(assessment) {
-                assessment.questions = assessment.questions.filter(q => q.id !== questionId);
-            }
-        });
-        onAssessmentsChange(newAssessments);
-    }
+    const handleDeleteQuestion = (questionId: string) => {
+        setEditedAssessment(produce(draft => {
+            draft.questions = draft.questions.filter(q => q.id !== questionId);
+        }));
+    };
 
     return (
-        <div className="space-y-6 p-2">
+        <div className="space-y-6">
+            <div className="flex items-center justify-between">
+                <Button variant="outline" onClick={onBack}>
+                    <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
+                </Button>
+                <div className="flex gap-2">
+                    <Button variant="secondary" onClick={onBack}>Cancel</Button>
+                    <Button onClick={() => onSave(editedAssessment)}>Save Assessment</Button>
+                </div>
+            </div>
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <FileCheck className="h-6 w-6" />
-                        Assessment Manager
-                    </CardTitle>
-                    <CardDescription>
-                        Create and manage graded assessments like quizzes and exams for your course.
-                    </CardDescription>
+                    <Label htmlFor="assessment-title" className="text-lg font-semibold">Assessment Title</Label>
+                    <Input 
+                        id="assessment-title"
+                        value={editedAssessment.title}
+                        onChange={handleTitleChange}
+                        className="text-2xl font-bold font-heading h-auto p-2 border-0 shadow-none focus-visible:ring-1"
+                    />
                 </CardHeader>
-                <CardContent>
-                    <Button onClick={handleAddAssessment} className="w-full">
-                        <PlusCircle className="mr-2 h-4 w-4" /> Add New Assessment
-                    </Button>
+                <CardContent className="space-y-4">
+                    {editedAssessment.questions.map(q => (
+                        <QuestionEditor 
+                            key={q.id}
+                            question={q}
+                            onQuestionChange={handleQuestionChange}
+                            onDeleteQuestion={() => handleDeleteQuestion(q.id)}
+                        />
+                    ))}
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="w-full">
+                                <PlusCircle className="mr-2 h-4 w-4" /> Add Question
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-56">
+                            {questionTypes.map(qt => {
+                                const Icon = qt.icon;
+                                return (
+                                    <DropdownMenuItem key={qt.value} onClick={() => handleAddQuestion(qt.value)}>
+                                        <Icon className="mr-2 h-4 w-4" />
+                                        <span>{qt.label}</span>
+                                    </DropdownMenuItem>
+                                )
+                            })}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </CardContent>
             </Card>
-
-            <Accordion type="multiple" className="w-full space-y-4">
-                {assessments.map(assessment => (
-                    <AccordionItem value={assessment.id} key={assessment.id} className="border-none">
-                        <Card>
-                             <div className="flex items-center p-4">
-                                <AccordionTrigger className="flex-1 hover:no-underline p-0">
-                                    <div className="flex-1 text-left">
-                                        <Input
-                                            value={assessment.title}
-                                            onClick={(e) => e.stopPropagation()}
-                                            onChange={(e) => handleAssessmentChange({ ...assessment, title: e.target.value })}
-                                            className="text-lg font-semibold border-0 shadow-none focus-visible:ring-0 p-0 h-auto"
-                                        />
-                                    </div>
-                                </AccordionTrigger>
-                                <Button variant="ghost" size="icon" className="ml-2 h-9 w-9 shrink-0" onClick={() => handleDeleteAssessment(assessment.id)}>
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
-                            </div>
-                            <AccordionContent className="p-4 pt-0">
-                                <div className="space-y-4">
-                                   {assessment.questions.map(q => (
-                                        <QuestionEditor 
-                                            key={q.id}
-                                            question={q}
-                                            onQuestionChange={(updated) => handleQuestionChange(assessment.id, updated)}
-                                            onDeleteQuestion={() => handleDeleteQuestion(assessment.id, q.id)}
-                                        />
-                                   ))}
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="outline" className="w-full">
-                                                <PlusCircle className="mr-2 h-4 w-4" /> Add Question to "{assessment.title}"
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent className="w-56">
-                                            {questionTypes.map(qt => {
-                                                const Icon = qt.icon;
-                                                return (
-                                                    <DropdownMenuItem key={qt.value} onClick={() => handleAddQuestion(assessment.id, qt.value)}>
-                                                        <Icon className="mr-2 h-4 w-4" />
-                                                        <span>{qt.label}</span>
-                                                    </DropdownMenuItem>
-                                                )
-                                            })}
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </div>
-                            </AccordionContent>
-                        </Card>
-                    </AccordionItem>
-                ))}
-            </Accordion>
         </div>
-    )
-}
+    );
+};

@@ -126,7 +126,7 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                         <Label>Correct Answer</Label>
                         <RadioGroup
                             value={String(question.answer)}
-                            onValueChange={(val) => onQuestionChange({ ...question, answer: val === 'true' })}
+                            onValueChange={(val) => onQuestionChange(produce(question, draft => { draft.answer = val === 'true' }))}
                             className="flex gap-4 mt-2"
                         >
                             <div className="flex items-center space-x-2">
@@ -300,7 +300,7 @@ export function AssessmentEditor({ assessments, onAssessmentsChange }: Assessmen
                                         />
                                     </div>
                                 </AccordionTrigger>
-                                <Button variant="ghost" size="icon" className="ml-2 h-9 w-9" onClick={() => handleDeleteAssessment(assessment.id)}>
+                                <Button variant="ghost" size="icon" className="ml-2 h-9 w-9 shrink-0" onClick={() => handleDeleteAssessment(assessment.id)}>
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
                             </div>

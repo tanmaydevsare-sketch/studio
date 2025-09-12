@@ -13,6 +13,7 @@ import { Book, Settings, Gamepad2, ArrowLeft, FileCheck } from 'lucide-react';
 import { GamificationEditor } from './gamification-editor';
 import { LessonContentEditor } from './lesson-content-editor';
 import { AssessmentEditor } from './assessment-editor';
+import { ScrollArea } from './ui/scroll-area';
 
 
 interface CourseEditorProps {
@@ -104,7 +105,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             </TabsTrigger>
                         </TabsList>
                         
-                        <div className="flex-grow p-1 overflow-y-auto">
+                        <ScrollArea className="flex-grow p-1 overflow-y-auto">
                             <TabsContent value="setup">
                                 <CourseSetup course={course} setCourse={setCourse} />
                             </TabsContent>
@@ -126,7 +127,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                     onGamificationChange={(settings) => setCourse(prev => ({...prev, gamification: settings}))} 
                                 />
                             </TabsContent>
-                        </div>
+                        </ScrollArea>
                     </Tabs>
                 ) : (
                     <div className="p-2 h-full flex flex-col">

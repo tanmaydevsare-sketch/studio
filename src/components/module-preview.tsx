@@ -67,29 +67,6 @@ export function ModulePreview({ module, lessonTypes, getLessonTypeDetails, onAdd
                     </div>
                 )}
             </CardContent>
-            {module && (
-                <div className="p-6 pt-0 mt-auto border-t">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                        <Button variant="secondary" size="sm" className="w-full">
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Add Lesson to Module
-                        </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-56">
-                            {lessonTypes.map(lessonType => {
-                                const Icon = lessonType.icon;
-                                return (
-                                    <DropdownMenuItem key={lessonType.type} onClick={() => onAddLesson(module.id, lessonType.type)}>
-                                        <Icon className="mr-2 h-4 w-4" />
-                                        <span>{lessonType.label}</span>
-                                    </DropdownMenuItem>
-                                )
-                            })}
-                        </DropdownMenuContent>
-                </DropdownMenu>
-                </div>
-            )}
         </Card>
     );
 }

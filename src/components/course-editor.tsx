@@ -9,9 +9,10 @@ import { DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/co
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CourseSetup } from '@/components/course-setup';
 import { CourseBuilder } from '@/components/course-builder';
-import { Book, Settings, Gamepad2, ArrowLeft } from 'lucide-react';
+import { Book, Settings, Gamepad2, ArrowLeft, FileCheck } from 'lucide-react';
 import { GamificationEditor } from './gamification-editor';
 import { LessonContentEditor } from './lesson-content-editor';
+import { AssessmentEditor } from './assessment-editor';
 
 
 interface CourseEditorProps {
@@ -42,7 +43,8 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
     useEffect(() => {
         setCourse({
             ...initialCourse,
-            gamification: initialCourse.gamification || defaultGamificationSettings
+            gamification: initialCourse.gamification || defaultGamificationSettings,
+            assessments: initialCourse.assessments || [],
         });
     }, [initialCourse]);
 
@@ -83,7 +85,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
             <div className="flex-grow min-h-0">
                 {activeView === 'tabs' ? (
                     <Tabs defaultValue="structure" className="h-full flex flex-col">
-                        <TabsList className="grid w-full grid-cols-3">
+                        <TabsList className="grid w-full grid-cols-4">
                             <TabsTrigger value="setup">
                                 <Settings className="mr-2 h-4 w-4" />
                                 Course Setup
@@ -91,6 +93,10 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             <TabsTrigger value="structure">
                                 <Book className="mr-2 h-4 w-4" />
                                 Structure & Content
+                            </TabsTrigger>
+                             <TabsTrigger value="assessments">
+                                <FileCheck className="mr-2 h-4 w-4" />
+                                Assessments
                             </TabsTrigger>
                             <TabsTrigger value="gamification">
                                 <Gamepad2 className="mr-2 h-4 w-4" />
@@ -106,6 +112,12 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                 <CourseBuilder 
                                     course={course}
                                     onSelectLesson={handleSelectLesson} 
+                                />
+                            </TabsContent>
+                             <TabsContent value="assessments">
+                                <AssessmentEditor 
+                                    assessments={course.assessments || []}
+                                    onAssessmentsChange={(assessments) => setCourse(prev => ({...prev, assessments}))}
                                 />
                             </TabsContent>
                             <TabsContent value="gamification">

@@ -21,6 +21,27 @@ export type Badge = {
     imageUrl: string;
 }
 
+export type AssessmentQuestionOption = {
+    id: string;
+    text: string;
+    isCorrect: boolean;
+}
+
+export type AssessmentQuestion = {
+    id: string;
+    question: string;
+    type: 'multiple-choice';
+    options: AssessmentQuestionOption[];
+    points: number;
+}
+
+
+export type Assessment = {
+    id: string;
+    title: string;
+    questions: AssessmentQuestion[];
+}
+
 export type Course = {
   id:string;
   title: string;
@@ -30,6 +51,7 @@ export type Course = {
   imageUrl: string;
   imageHint: string;
   modules: Module[];
+  assessments?: Assessment[];
   gamification?: {
     pointsEnabled: boolean;
     leaderboardEnabled: boolean;

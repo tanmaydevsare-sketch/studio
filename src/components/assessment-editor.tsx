@@ -1,7 +1,8 @@
 
+
 'use client';
 
-import type { Assessment, AssessmentQuestion } from "@/lib/types";
+import type { Assessment, AssessmentQuestion, AssessmentQuestionOption } from "@/lib/types";
 import { useState } from 'react';
 import { produce } from 'immer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -9,15 +10,24 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
-import { PlusCircle, Trash2, GripVertical, FileCheck, ChevronDown } from "lucide-react";
+import { PlusCircle, Trash2, GripVertical, FileCheck, ChevronDown, CheckSquare, Type, Tally2 } from "lucide-react";
 import { Textarea } from "./ui/textarea";
 import { Checkbox } from "./ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 
 interface AssessmentEditorProps {
     assessments: Assessment[];
     onAssessmentsChange: (assessments: Assessment[]) => void;
 }
 
+const questionTypes = [
+    { value: 'multiple-choice', label: 'Multiple Choice', icon: CheckSquare },
+    { value: 'true-false', label: 'True/False', icon: Tally2 },
+    { value: 'short-answer', label: 'Short Answer', icon: Type },
+    { value: 'essay', label: 'Essay', icon: Type },
+] as const;
 
 const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
     question: AssessmentQuestion;
@@ -27,54 +37,151 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
 
     const handleOptionChange = (optionId: string, text: string) => {
         onQuestionChange(produce(question, draft => {
-            const option = draft.options.find(o => o.id === optionId);
-            if (option) option.text = text;
+            if (draft.type === 'multiple-choice') {
+                const option = draft.options?.find(o => o.id === optionId);
+                if (option) option.text = text;
+            }
         }));
     };
 
     const handleCorrectToggle = (optionId: string) => {
         onQuestionChange(produce(question, draft => {
-            const option = draft.options.find(o => o.id === optionId);
-            if (option) option.isCorrect = !option.isCorrect;
+            if (draft.type === 'multiple-choice' && draft.options) {
+                const option = draft.options.find(o => o.id === optionId);
+                if (option) option.isCorrect = !option.isCorrect;
+            }
         }));
     };
 
     const addOption = () => {
         onQuestionChange(produce(question, draft => {
-            draft.options.push({
-                id: `opt-${Date.now()}`,
-                text: 'New Option',
-                isCorrect: false
-            });
+            if (draft.type === 'multiple-choice') {
+                if (!draft.options) draft.options = [];
+                draft.options.push({
+                    id: `opt-${Date.now()}`,
+                    text: 'New Option',
+                    isCorrect: false
+                });
+            }
         }));
     };
     
     const deleteOption = (optionId: string) => {
          onQuestionChange(produce(question, draft => {
-            draft.options = draft.options.filter(o => o.id !== optionId);
+            if (draft.type === 'multiple-choice' && draft.options) {
+                draft.options = draft.options.filter(o => o.id !== optionId);
+            }
         }));
     };
+
+    const handleTypeChange = (newType: AssessmentQuestion['type']) => {
+        onQuestionChange(produce(question, draft => {
+            draft.type = newType;
+            if (newType === 'multiple-choice' && !draft.options) {
+                draft.options = [{ id: `opt-${Date.now()}`, text: 'Correct Answer', isCorrect: true }];
+            } else if (newType === 'true-false' && typeof draft.answer !== 'boolean') {
+                draft.answer = true;
+            } else {
+                delete draft.options;
+                delete draft.answer;
+            }
+        }));
+    };
+
+    const renderAnswerEditor = () => {
+        switch (question.type) {
+            case 'multiple-choice':
+                return (
+                    <div className="space-y-4">
+                        <Label>Options</Label>
+                        <div className="space-y-2">
+                            {question.options?.map(option => (
+                                <div key={option.id} className="flex items-center gap-3">
+                                    <Checkbox
+                                        id={`opt-check-${option.id}`}
+                                        checked={option.isCorrect}
+                                        onCheckedChange={() => handleCorrectToggle(option.id)}
+                                    />
+                                    <Input
+                                        value={option.text}
+                                        onChange={(e) => handleOptionChange(option.id, e.target.value)}
+                                    />
+                                    <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => deleteOption(option.id)} disabled={(question.options?.length || 0) <= 1}>
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
+                        <Button variant="outline" size="sm" onClick={addOption}>
+                            <PlusCircle className="mr-2 h-4 w-4" /> Add Option
+                        </Button>
+                    </div>
+                );
+            case 'true-false':
+                return (
+                    <div>
+                        <Label>Correct Answer</Label>
+                        <RadioGroup
+                            value={String(question.answer)}
+                            onValueChange={(val) => onQuestionChange({ ...question, answer: val === 'true' })}
+                            className="flex gap-4 mt-2"
+                        >
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="true" id={`true-${question.id}`} />
+                                <Label htmlFor={`true-${question.id}`}>True</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="false" id={`false-${question.id}`} />
+                                <Label htmlFor={`false-${question.id}`}>False</Label>
+                            </div>
+                        </RadioGroup>
+                    </div>
+                );
+            case 'short-answer':
+            case 'essay':
+                return (
+                    <p className="text-sm text-muted-foreground italic">Manual grading required. No correct answer needs to be set here.</p>
+                )
+            default:
+                return null;
+        }
+    }
 
     return (
         <Card className="bg-muted/30 border-l-4 border-primary">
             <CardHeader className="flex flex-row items-start gap-4">
                 <GripVertical className="h-5 w-5 text-muted-foreground mt-2 cursor-grab" />
-                <div className="flex-1 space-y-2">
-                    <Label htmlFor={`q-text-${question.id}`}>Question Text</Label>
-                    <Textarea 
-                        id={`q-text-${question.id}`}
-                        value={question.question}
-                        onChange={e => onQuestionChange({...question, question: e.target.value})}
-                        placeholder="e.g., What is the capital of France?"
-                    />
-                    <div className="w-24">
-                        <Label htmlFor={`q-points-${question.id}`}>Points</Label>
-                        <Input 
-                            id={`q-points-${question.id}`}
-                            type="number"
-                            value={question.points}
-                            onChange={e => onQuestionChange({...question, points: parseInt(e.target.value) || 0})}
+                <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+                     <div className="space-y-2">
+                        <Label htmlFor={`q-text-${question.id}`}>Question Text</Label>
+                        <Textarea
+                            id={`q-text-${question.id}`}
+                            value={question.question}
+                            onChange={e => onQuestionChange({ ...question, question: e.target.value })}
+                            placeholder="e.g., What is the capital of France?"
                         />
+                    </div>
+                    <div className="flex gap-4">
+                        <div className="space-y-2 w-24">
+                            <Label htmlFor={`q-points-${question.id}`}>Points</Label>
+                            <Input
+                                id={`q-points-${question.id}`}
+                                type="number"
+                                value={question.points}
+                                onChange={e => onQuestionChange({ ...question, points: parseInt(e.target.value) || 0 })}
+                            />
+                        </div>
+                         <div className="space-y-2 flex-1">
+                            <Label htmlFor={`q-type-${question.id}`}>Question Type</Label>
+                             <Select value={question.type} onValueChange={(v) => handleTypeChange(v as AssessmentQuestion['type'])}>
+                                <SelectTrigger id={`q-type-${question.id}`}>
+                                    <SelectValue placeholder="Select type..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {questionTypes.map(qt => <SelectItem key={qt.value} value={qt.value}>{qt.label}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
                 </div>
                 <Button variant="ghost" size="icon" onClick={onDeleteQuestion}>
@@ -82,30 +189,7 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                 </Button>
             </CardHeader>
             <CardContent className="pl-16 space-y-4">
-                <div>
-                    <Label>Options</Label>
-                    <div className="space-y-2">
-                        {question.options.map(option => (
-                            <div key={option.id} className="flex items-center gap-3">
-                                <Checkbox 
-                                    id={`opt-check-${option.id}`}
-                                    checked={option.isCorrect}
-                                    onCheckedChange={() => handleCorrectToggle(option.id)}
-                                />
-                                <Input 
-                                    value={option.text}
-                                    onChange={(e) => handleOptionChange(option.id, e.target.value)}
-                                />
-                                <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => deleteOption(option.id)} disabled={question.options.length <= 1}>
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-                 <Button variant="outline" size="sm" onClick={addOption}>
-                    <PlusCircle className="mr-2 h-4 w-4" /> Add Option
-                </Button>
+                {renderAnswerEditor()}
             </CardContent>
         </Card>
     )
@@ -130,14 +214,20 @@ export function AssessmentEditor({ assessments, onAssessmentsChange }: Assessmen
         onAssessmentsChange(assessments.map(a => a.id === updatedAssessment.id ? updatedAssessment : a));
     }
     
-    const handleAddQuestion = (assessmentId: string) => {
+    const handleAddQuestion = (assessmentId: string, type: AssessmentQuestion['type']) => {
         const newQuestion: AssessmentQuestion = {
             id: `q-${Date.now()}`,
             question: 'Untitled Question',
-            type: 'multiple-choice',
+            type: type,
             points: 10,
-            options: [{id: `opt-${Date.now()}`, text: 'Correct Answer', isCorrect: true}, {id: `opt-${Date.now()+1}`, text: 'Wrong Answer', isCorrect: false}]
         };
+
+        if (type === 'multiple-choice') {
+            newQuestion.options = [{id: `opt-${Date.now()}`, text: 'Correct Answer', isCorrect: true}, {id: `opt-${Date.now()+1}`, text: 'Wrong Answer', isCorrect: false}];
+        }
+        if (type === 'true-false') {
+            newQuestion.answer = true;
+        }
 
         const newAssessments = produce(assessments, draft => {
             const assessment = draft.find(a => a.id === assessmentId);
@@ -204,9 +294,8 @@ export function AssessmentEditor({ assessments, onAssessmentsChange }: Assessmen
                                             className="text-lg font-semibold border-0 shadow-none focus-visible:ring-0 p-0 h-auto"
                                         />
                                     </div>
-                                    <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                                 </AccordionTrigger>
-                                <Button variant="ghost" size="icon" className="ml-2" onClick={() => handleDeleteAssessment(assessment.id)}>
+                                <Button variant="ghost" size="icon" className="ml-2 h-9 w-9" onClick={() => handleDeleteAssessment(assessment.id)}>
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
                             </div>
@@ -220,9 +309,24 @@ export function AssessmentEditor({ assessments, onAssessmentsChange }: Assessmen
                                             onDeleteQuestion={() => handleDeleteQuestion(assessment.id, q.id)}
                                         />
                                    ))}
-                                    <Button variant="outline" className="w-full" onClick={() => handleAddQuestion(assessment.id)}>
-                                        <PlusCircle className="mr-2 h-4 w-4" /> Add Question to "{assessment.title}"
-                                    </Button>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="outline" className="w-full">
+                                                <PlusCircle className="mr-2 h-4 w-4" /> Add Question to "{assessment.title}"
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent className="w-56">
+                                            {questionTypes.map(qt => {
+                                                const Icon = qt.icon;
+                                                return (
+                                                    <DropdownMenuItem key={qt.value} onClick={() => handleAddQuestion(assessment.id, qt.value)}>
+                                                        <Icon className="mr-2 h-4 w-4" />
+                                                        <span>{qt.label}</span>
+                                                    </DropdownMenuItem>
+                                                )
+                                            })}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 </div>
                             </AccordionContent>
                         </Card>

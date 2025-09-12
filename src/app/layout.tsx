@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Metadata } from 'next';
@@ -5,7 +6,6 @@ import './globals.css';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AppHeader } from '@/components/app-header';
-import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import { usePathname } from 'next/navigation';
 import { Inter as FontSans } from 'next/font/google';
@@ -68,7 +68,6 @@ export default function RootLayout({
           ) : (
             <>{children}</>
           )}
-          <Toaster />
         </ThemeProvider>
       </body>
     </html>

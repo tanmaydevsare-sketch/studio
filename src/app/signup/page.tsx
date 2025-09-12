@@ -10,7 +10,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { UserPlus, Shield, Briefcase, Building, User, UserSquare, GraduationCap, Contact, HeartHandshake, Users, Wrench } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
 
 const roles = [
     { name: 'Superadmin', title: 'Platform Owner', icon: Shield },
@@ -27,7 +26,6 @@ const roles = [
 
 export default function SignupPage() {
     const router = useRouter();
-    const { toast } = useToast();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -35,20 +33,12 @@ export default function SignupPage() {
 
     const handleSignup = () => {
         if (password !== confirmPassword) {
-            toast({
-                variant: 'destructive',
-                title: 'Signup Failed',
-                description: 'Passwords do not match.',
-            });
+            alert('Signup Failed: Passwords do not match.');
             return;
         }
 
         if (!selectedRole) {
-            toast({
-                variant: 'destructive',
-                title: 'Signup Failed',
-                description: 'Please select a role.',
-            });
+            alert('Signup Failed: Please select a role.');
             return;
         }
         
@@ -57,21 +47,14 @@ export default function SignupPage() {
         // This is not a secure practice for a real application.
         const mockUserDatabase: {[email: string]: string} = JSON.parse(localStorage.getItem('mockUsers') || '{}');
         if (mockUserDatabase[email]) {
-            toast({
-                variant: 'destructive',
-                title: 'Signup Failed',
-                description: 'An account with this email already exists.',
-            });
+            alert('Signup Failed: An account with this email already exists.');
             return;
         }
 
         mockUserDatabase[email] = selectedRole;
         localStorage.setItem('mockUsers', JSON.stringify(mockUserDatabase));
 
-        toast({
-            title: 'Signup Successful',
-            description: 'Redirecting to login...',
-        });
+        alert('Signup Successful! Redirecting to login...');
         
         // Redirect to the role selection login page
         router.push('/login');
@@ -161,4 +144,3 @@ export default function SignupPage() {
         </div>
     );
 }
-

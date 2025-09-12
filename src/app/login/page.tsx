@@ -10,7 +10,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LogIn, UserPlus, Shield, Briefcase, Building, User, UserSquare, GraduationCap, Contact, HeartHandshake, Users, Wrench } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
 
 const roles = [
     { name: 'Superadmin', title: 'Platform Owner', icon: Shield },
@@ -27,7 +26,6 @@ const roles = [
 
 export default function LoginPage() {
     const router = useRouter();
-    const { toast } = useToast();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [selectedRole, setSelectedRole] = useState('');
@@ -49,11 +47,7 @@ export default function LoginPage() {
 
     const handleLogin = () => {
         if (!selectedRole) {
-            toast({
-                variant: 'destructive',
-                title: 'Login Failed',
-                description: 'Please select a role.',
-            });
+            alert('Login Failed: Please select a role.');
             return;
         }
 
@@ -69,11 +63,7 @@ export default function LoginPage() {
 
         if (registeredRole) {
             if (registeredRole !== selectedRole) {
-                toast({
-                    variant: 'destructive',
-                    title: 'Login Failed',
-                    description: `This account is for a ${registeredRole}. Please select the correct role.`,
-                });
+                alert(`Login Failed: This account is for a ${registeredRole}. Please select the correct role.`);
                 return;
             }
             loginRole = registeredRole;
@@ -81,19 +71,12 @@ export default function LoginPage() {
             loginRole = selectedRole;
             isDemo = true;
         } else {
-             toast({
-                variant: 'destructive',
-                title: 'Login Failed',
-                description: 'User not found. Please sign up or use a demo email for the selected role.',
-            });
+             alert('Login Failed: User not found. Please sign up or use a demo email for the selected role.');
             return;
         }
 
         localStorage.setItem('userRole', loginRole);
-        toast({
-            title: 'Login Successful',
-            description: `Logged in as ${loginRole}${isDemo ? ' (Demo)' : ''}. Redirecting to dashboard...`,
-        });
+        alert(`Login Successful. Logged in as ${loginRole}${isDemo ? ' (Demo)' : ''}. Redirecting to dashboard...`);
         router.push('/dashboard');
     };
 

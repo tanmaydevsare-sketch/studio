@@ -9,7 +9,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { getCourseIdea, type CourseIdeaState } from '@/app/actions';
 import { Loader2, Wand2, PlusCircle } from 'lucide-react';
 import React, { useEffect, useRef } from 'react';
-import { useToast } from '@/hooks/use-toast';
 import type { Course } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
@@ -35,24 +34,19 @@ function SubmitButton() {
 export function GenerateIdeaForm() {
     const initialState: CourseIdeaState = {};
     const [state, dispatch] = useFormState(getCourseIdea, initialState);
-    const { toast } = useToast();
     const router = useRouter();
     const formRef = useRef<HTMLFormElement>(null);
 
     useEffect(() => {
         if (state?.message && !state.courseStructure) {
-            toast({
-                variant: 'destructive',
-                title: 'Error Generating Course',
-                description: state.message,
-            });
+            alert(`Error Generating Course: ${state.message}`);
         }
-    }, [state, toast]);
+    }, [state]);
 
     const handleCreateCourse = () => {
         if (!state.courseStructure) return;
 
-        const newCourseId = state.courseStructure.title.toLowerCase().replace(/\s+/g, '-').slice(0, 50);
+        const newCourseId = state.courseStructure.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50) + `-${Date.now()}`;
         
         const newCourse: Course = {
             id: newCourseId,
@@ -77,10 +71,7 @@ export function GenerateIdeaForm() {
         
         sessionStorage.setItem('newly-created-course', JSON.stringify(newCourse));
 
-        toast({
-            title: "Course Created!",
-            description: `"${newCourse.title}" is ready for editing.`,
-        });
+        alert(`Course Created! "${newCourse.title}" is ready for editing.`);
 
         router.push(`/instructor/courses/${newCourseId}/edit`);
     }

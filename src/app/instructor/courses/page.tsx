@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState } from 'react';
@@ -14,7 +13,6 @@ import { CourseCard } from '@/components/course-card';
 import { CourseListItem } from '@/components/course-list-item';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
   DialogContent,
@@ -34,15 +32,10 @@ export default function MyCoursesPage() {
   const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
   const [newCourseTitle, setNewCourseTitle] = useState('');
   const router = useRouter();
-  const { toast } = useToast();
 
   const handleCreateFromScratch = () => {
     if (!newCourseTitle.trim()) {
-        toast({
-            variant: 'destructive',
-            title: "Title is required",
-            description: "Please enter a title for your new course.",
-        });
+        alert("Title is required. Please enter a title for your new course.");
         return;
     }
 
@@ -60,10 +53,7 @@ export default function MyCoursesPage() {
 
     sessionStorage.setItem('newly-created-course', JSON.stringify(newCourse));
     
-    toast({
-        title: "Blank Course Created!",
-        description: `You can now start editing "${newCourse.title}".`,
-    });
+    alert(`Blank Course Created! You can now start editing "${newCourse.title}".`);
     
     setNewCourseTitle('');
     setCreateDialogOpen(false);

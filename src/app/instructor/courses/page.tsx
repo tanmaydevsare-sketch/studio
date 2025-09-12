@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Edit } from 'lucide-react';
-import { courses } from '@/lib/data';
+import { courses as initialCourses } from '@/lib/data';
 import type { Course } from '@/lib/types';
 import { CourseCard } from '@/components/course-card';
 import { CourseListItem } from '@/components/course-list-item';
@@ -24,13 +24,17 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CourseEditor } from '@/components/course-editor';
 
 type ViewType = 'list' | 'grid' | 'table';
 
 export default function MyCoursesPage() {
   const [view, setView] = useState<ViewType>('list');
   const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
+  const [isEditDialogOpen, setEditDialogOpen] = useState(false);
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [newCourseTitle, setNewCourseTitle] = useState('');
+  const [courses, setCourses] = useState<Course[]>(initialCourses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith'));
   const router = useRouter();
 
   const handleCreateFromScratch = () => {
@@ -50,17 +54,23 @@ export default function MyCoursesPage() {
         imageHint: 'abstract illustration',
         modules: [],
     };
-
-    sessionStorage.setItem('newly-created-course', JSON.stringify(newCourse));
     
-    alert(`Blank Course Created! You can now start editing "${newCourse.title}".`);
-    
+    setCourses(prev => [...prev, newCourse]);
     setNewCourseTitle('');
     setCreateDialogOpen(false);
-    router.push(`/instructor/courses/${newCourseId}/edit`);
+    handleManageCourse(newCourse);
   }
 
-  const instructorCourses = courses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith');
+  const handleManageCourse = (course: Course) => {
+    setSelectedCourse(course);
+    setEditDialogOpen(true);
+  }
+  
+  const handleSaveCourse = (updatedCourse: Course) => {
+      setCourses(currentCourses => currentCourses.map(c => c.id === updatedCourse.id ? updatedCourse : c));
+      setEditDialogOpen(false);
+      setSelectedCourse(null);
+  }
 
   return (
     <div className="space-y-8">
@@ -107,7 +117,7 @@ export default function MyCoursesPage() {
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button onClick={handleCreateFromScratch}>Create and Edit</Button>
+                        <Button onClick={handleCreateFromScratch}>Create Course</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -138,15 +148,15 @@ export default function MyCoursesPage() {
         <CardContent>
           {view === 'list' && (
             <div className="space-y-4">
-              {instructorCourses.map(course => (
-                <CourseListItem key={course.id} course={course} />
+              {courses.map(course => (
+                <CourseListItem key={course.id} course={course} onManage={() => handleManageCourse(course)} />
               ))}
             </div>
           )}
           {view === 'grid' && (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {instructorCourses.map(course => (
-                <CourseCard key={course.id} course={course} />
+              {courses.map(course => (
+                <CourseCard key={course.id} course={course} onManage={() => handleManageCourse(course)} />
               ))}
             </div>
           )}
@@ -162,7 +172,7 @@ export default function MyCoursesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {instructorCourses.map(course => (
+                {courses.map(course => (
                   <TableRow key={course.id}>
                     <TableCell className="font-medium">{course.title}</TableCell>
                     <TableCell>{course.modules.length}</TableCell>
@@ -171,10 +181,8 @@ export default function MyCoursesPage() {
                     <TableCell className="text-right">
                        <div className="flex gap-2 justify-end flex-shrink-0">
                           <Button variant="outline" size="sm">Details</Button>
-                          <Button asChild size="sm">
-                            <Link href={`/instructor/courses/${course.id}/edit`}>
+                          <Button size="sm" onClick={() => handleManageCourse(course)}>
                                <Edit className="mr-2 h-3 w-3" /> Manage
-                            </Link>
                           </Button>
                       </div>
                     </TableCell>
@@ -185,6 +193,14 @@ export default function MyCoursesPage() {
           )}
         </CardContent>
       </Card>
+      
+      {selectedCourse && (
+        <Dialog open={isEditDialogOpen} onOpenChange={setEditDialogOpen}>
+            <DialogContent className="max-w-7xl h-[90vh]">
+                <CourseEditor course={selectedCourse} onSave={handleSaveCourse} />
+            </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

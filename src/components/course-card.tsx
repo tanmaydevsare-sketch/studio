@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,11 +8,12 @@ import { ArrowRight } from 'lucide-react';
 
 interface CourseCardProps {
   course: Course;
+  onManage: () => void;
 }
 
-export function CourseCard({ course }: CourseCardProps) {
+export function CourseCard({ course, onManage }: CourseCardProps) {
   return (
-    <Link href={`/courses/${course.id}`} className="group block h-full">
+    <div onClick={onManage} className="group block h-full cursor-pointer">
       <Card className="flex flex-col h-full overflow-hidden transition-transform transform-gpu hover:-translate-y-1 hover:shadow-xl">
         <CardHeader className="p-0">
           <div className="relative h-48 w-full">
@@ -31,11 +33,11 @@ export function CourseCard({ course }: CourseCardProps) {
         </CardContent>
         <CardFooter className="p-4 pt-0">
             <div className="flex items-center justify-between w-full text-sm font-semibold text-primary">
-                <span>View Course</span>
+                <span>Manage Course</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </div>
         </CardFooter>
       </Card>
-    </Link>
+    </div>
   );
 }

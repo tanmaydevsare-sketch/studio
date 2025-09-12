@@ -8,9 +8,10 @@ import { Edit } from 'lucide-react';
 
 interface CourseListItemProps {
   course: Course;
+  onManage: () => void;
 }
 
-export function CourseListItem({ course }: CourseListItemProps) {
+export function CourseListItem({ course, onManage }: CourseListItemProps) {
   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
 
   return (
@@ -32,10 +33,8 @@ export function CourseListItem({ course }: CourseListItemProps) {
       </div>
       <div className="flex gap-2 flex-shrink-0">
           <Button variant="outline">Details</Button>
-          <Button asChild>
-            <Link href={`/instructor/courses/${course.id}/edit`}>
+          <Button onClick={onManage}>
                 <Edit className="mr-2 h-4 w-4" /> Manage Content
-            </Link>
           </Button>
       </div>
     </div>

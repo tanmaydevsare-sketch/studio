@@ -3,7 +3,7 @@ export type Lesson = {
   id: string;
   title: string;
   duration: number; // in minutes
-  type: 'video' | 'text' | 'quiz' | 'roleplay' | 'scenario';
+  type: 'video' | 'text' | 'quiz' | 'roleplay' | 'scenario' | 'flashcard' | 'drag-and-drop';
   content: string;
 };
 

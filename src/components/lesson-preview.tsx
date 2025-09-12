@@ -3,7 +3,7 @@
 
 import type { Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { PlayCircle, FileText, HelpCircle, Bot, Eye, BrainCircuit, FileQuestion } from 'lucide-react';
+import { PlayCircle, FileText, Bot, Eye, BrainCircuit, FileQuestion, BookCopy, Layers } from 'lucide-react';
 
 interface LessonPreviewProps {
     lesson: Lesson | null;
@@ -15,6 +15,8 @@ const lessonTypeDetails: Record<Lesson['type'], { icon: React.ElementType, label
     quiz: { icon: FileQuestion, label: 'Quiz', description: 'Interactive Quiz Preview' },
     scenario: { icon: BrainCircuit, label: 'Scenario', description: 'Interactive Scenario Preview' },
     roleplay: { icon: Bot, label: 'AI Roleplay', description: 'AI Roleplay Scenario Preview' },
+    flashcard: { icon: BookCopy, label: 'Flashcards', description: 'Flashcard Deck Preview' },
+    'drag-and-drop': { icon: Layers, label: 'Drag & Drop', description: 'Drag & Drop Activity Preview' },
 };
 
 
@@ -57,6 +59,8 @@ export function LessonPreview({ lesson }: LessonPreviewProps) {
             case 'quiz':
             case 'roleplay':
             case 'scenario':
+            case 'flashcard':
+            case 'drag-and-drop':
                  return (
                      <div className="p-4 border rounded-lg bg-background/50 flex flex-col items-center justify-center text-muted-foreground h-60">
                         <Icon className="h-16 w-16 mb-2" />

@@ -44,7 +44,7 @@ export default function CourseEditPage() {
         }
         
 
-    }, [courseId]);
+    }, [courseId, pathname]);
 
     const handleSelectLesson = (lesson: Lesson) => {
         setSelectedLesson(lesson);
@@ -52,8 +52,8 @@ export default function CourseEditPage() {
     
     const getCurrentTab = () => {
         if (pathname?.includes('/gamification')) return 'gamification';
-        if (pathname?.includes('/structure')) return 'structure';
-        return 'setup';
+        if (pathname?.endsWith('/edit')) return 'setup';
+        return 'structure';
     }
 
 
@@ -78,7 +78,7 @@ export default function CourseEditPage() {
             </div>
 
             <Tabs value={getCurrentTab()} className="w-full">
-                <TabsList className="grid w-full grid-cols-4">
+                <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="setup" asChild>
                         <Link href={`/instructor/courses/${courseId}/edit`}>
                             <Settings className="mr-2 h-4 w-4" />
@@ -96,10 +96,6 @@ export default function CourseEditPage() {
                             <Gamepad2 className="mr-2 h-4 w-4" />
                             Gamification
                        </Link>
-                    </TabsTrigger>
-                     <TabsTrigger value="settings" disabled>
-                        <Settings className="mr-2 h-4 w-4" />
-                        Danger Zone
                     </TabsTrigger>
                 </TabsList>
 

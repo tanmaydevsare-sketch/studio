@@ -10,7 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { Award, Star, Trophy, PlusCircle, Trash2, Gamepad2, ArrowLeft, Book, Settings } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useParams, usePathname } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
@@ -27,6 +27,7 @@ export default function GamificationPage() {
 
     const getCurrentTab = () => {
         if (pathname && pathname.includes('/gamification')) return 'gamification';
+        if (pathname && pathname.endsWith('/edit')) return 'setup';
         return 'structure';
     }
 
@@ -49,8 +50,14 @@ export default function GamificationPage() {
 
         <Tabs value={getCurrentTab()} className="w-full">
             <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="structure" asChild>
+                 <TabsTrigger value="setup" asChild>
                     <Link href={`/instructor/courses/${courseId}/edit`}>
+                        <Settings className="mr-2 h-4 w-4" />
+                        Course Setup
+                    </Link>
+                </TabsTrigger>
+                <TabsTrigger value="structure" asChild>
+                    <Link href={`/instructor/courses/${courseId}/edit/structure`}>
                         <Book className="mr-2 h-4 w-4" />
                         Structure & Content
                     </Link>
@@ -60,10 +67,6 @@ export default function GamificationPage() {
                         <Gamepad2 className="mr-2 h-4 w-4" />
                         Gamification
                    </Link>
-                </TabsTrigger>
-                 <TabsTrigger value="settings" disabled>
-                    <Settings className="mr-2 h-4 w-4" />
-                    Settings & Danger Zone
                 </TabsTrigger>
             </TabsList>
             <TabsContent value="gamification" className="py-6">

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { Course } from '@/lib/types';
@@ -9,17 +10,21 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { Upload } from 'lucide-react';
+import { Dispatch, SetStateAction } from 'react';
 
 interface CourseSetupProps {
     course: Course;
-    setCourse: (course: Course) => void;
+    setCourse: Dispatch<SetStateAction<Course | null>>;
 }
 
 export function CourseSetup({ course, setCourse }: CourseSetupProps) {
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
-        setCourse({ ...course, [name]: value });
+        setCourse(prevCourse => {
+            if (!prevCourse) return null;
+            return { ...prevCourse, [name]: value };
+        });
     };
 
     return (

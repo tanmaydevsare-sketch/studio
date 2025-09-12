@@ -6,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -19,187 +18,204 @@ import {
   Code,
   ToggleRight,
   Settings2,
-  Zap
+  Zap,
+  LayoutTemplate,
+  Layers,
+  RectangleHorizontal,
+  Type,
+  Video,
+  Image as ImageIcon
 } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { cn } from '@/lib/utils';
+import { Textarea } from './ui/textarea';
 
-const tools = [
-  { name: 'Button', icon: MousePointerClick },
-  { name: 'Slider', icon: SlidersHorizontal },
-  { name: 'Hotspot', icon: CircleDot },
-  { name: 'Input Field', icon: Code },
-  { name: 'Dial', icon: ToggleRight },
-];
+const initialSceneObjects = {
+    'title': { id: 'title', type: 'Text', name: 'Title', content: 'Scenario: Customer Complaint' },
+    'description': { id: 'description', type: 'Text', name: 'Description', content: 'A customer is upset that their package is late. What is the first thing you should do?' },
+    'option-a': { id: 'option-a', type: 'Button', name: "Button: 'option-a'", content: 'Apologize and empathize' },
+    'option-b': { id: 'option-b', type: 'Button', name: "Button: 'option-b'", content: "Explain why it's late" },
+};
+
+
+const objectIcons: { [key: string]: React.ElementType } = {
+    'Text': Type,
+    'Button': RectangleHorizontal,
+    'Image': ImageIcon,
+    'Video': Video,
+}
 
 export function ScenarioEditor() {
-  const [selectedObject, setSelectedObject] = useState({ id: 'option-a', name: "Button: 'option-a'", text: 'Apologize and empathize' });
+  const [sceneObjects, setSceneObjects] = useState(initialSceneObjects);
+  const [selectedObjectId, setSelectedObjectId] = useState('option-a');
+  
+  const selectedObject = sceneObjects[selectedObjectId as keyof typeof sceneObjects] || null;
 
-  const sceneObjects = {
-    'title': { id: 'title', name: 'Title Text', text: 'Scenario: Customer Complaint' },
-    'description': { id: 'description', name: 'Description Text', text: 'A customer is upset that their package is late. What is the first thing you should do?' },
-    'option-a': { id: 'option-a', name: "Button: 'option-a'", text: 'Apologize and empathize' },
-    'option-b': { id: 'option-b', name: "Button: 'option-b'", text: "Explain why it's late" },
-  };
-
-  const handleSelectObject = (objectId: string) => {
-    // @ts-ignore
-    setSelectedObject(sceneObjects[objectId]);
+  const handleObjectChange = (id: string, newContent: string) => {
+    setSceneObjects(prev => ({
+        ...prev,
+        [id]: {
+            ...prev[id as keyof typeof prev],
+            content: newContent
+        }
+    }));
   };
 
   return (
-    <div className="flex flex-col h-[75vh] w-full border rounded-lg bg-muted/20 text-sm">
-      <div className="flex-1 grid grid-cols-12 gap-2 p-2 min-h-0">
-        {/* Slides/Pages Panel */}
-        <div className="col-span-2 bg-background rounded-md p-2 flex flex-col shadow-sm">
-          <h4 className="font-semibold text-sm mb-2 px-1">Slides</h4>
-          <ScrollArea className="flex-1 -mx-2">
-            <div className="space-y-2 px-2">
-                <div className="border-2 border-primary rounded-md p-2 cursor-pointer bg-primary/10">
-                    <p className="text-xs font-medium truncate">1.1 Welcome Screen</p>
-                </div>
-                <div className="border rounded-md p-2 cursor-pointer hover:bg-accent hover:border-primary/50">
-                    <p className="text-xs font-medium truncate">1.2 First Choice</p>
-                </div>
-                 <div className="border rounded-md p-2 cursor-pointer hover:bg-accent hover:border-primary/50">
-                    <p className="text-xs font-medium truncate">1.3 Correct Path</p>
-                </div>
-                 <div className="border rounded-md p-2 cursor-pointer hover:bg-accent hover:border-primary/50">
-                    <p className="text-xs font-medium truncate">1.4 Incorrect Path</p>
-                </div>
-            </div>
-          </ScrollArea>
-           <Button variant="outline" size="sm" className="mt-2"><PlusCircle className="mr-2 h-4 w-4"/> Add Slide</Button>
+    <div className="grid grid-cols-12 gap-4 h-[75vh] w-full text-sm">
+        {/* Left Panel */}
+        <div className="col-span-2 flex flex-col gap-4">
+            <Card className="flex-1 flex flex-col">
+                <CardHeader className="p-2 border-b">
+                    <CardTitle className="text-sm font-semibold flex items-center gap-2"><LayoutTemplate className="h-4 w-4" /> Timeline / Slides</CardTitle>
+                </CardHeader>
+                <CardContent className="p-2 flex-1">
+                    <ScrollArea className="h-full">
+                        <div className="space-y-2">
+                             <div className="border-2 border-primary rounded-md p-2 cursor-pointer bg-primary/10">
+                                <p className="text-xs font-medium truncate">1.1 Welcome Screen</p>
+                            </div>
+                            <div className="border rounded-md p-2 cursor-pointer hover:bg-accent hover:border-primary/50">
+                                <p className="text-xs font-medium truncate">1.2 Correct Path</p>
+                            </div>
+                            <div className="border rounded-md p-2 cursor-pointer hover:bg-accent hover:border-primary/50">
+                                <p className="text-xs font-medium truncate">1.3 Incorrect Path</p>
+                            </div>
+                        </div>
+                    </ScrollArea>
+                </CardContent>
+            </Card>
+            <Card className="flex-1 flex flex-col">
+                 <CardHeader className="p-2 border-b">
+                    <CardTitle className="text-sm font-semibold flex items-center gap-2"><Layers className="h-4 w-4" /> Layers / Objects</CardTitle>
+                </CardHeader>
+                <CardContent className="p-2 flex-1">
+                   <ScrollArea className="h-full">
+                       <div className="space-y-1">
+                           {Object.values(sceneObjects).map(obj => {
+                               const Icon = objectIcons[obj.type] || CircleDot;
+                               return (
+                                   <div 
+                                        key={obj.id} 
+                                        onClick={() => setSelectedObjectId(obj.id)}
+                                        className={cn("flex items-center gap-2 p-1.5 rounded-md cursor-pointer text-xs", selectedObjectId === obj.id ? 'bg-accent font-semibold' : 'hover:bg-accent/50')}
+                                    >
+                                        <Icon className="h-3 w-3 flex-shrink-0" />
+                                        <span className="truncate flex-1">{obj.name}</span>
+                                        <Button variant="ghost" size="icon" className="h-5 w-5 opacity-0 group-hover:opacity-100"><Trash2 className="h-3 w-3" /></Button>
+                                   </div>
+                               );
+                           })}
+                       </div>
+                   </ScrollArea>
+                </CardContent>
+            </Card>
         </div>
 
-        {/* Main Canvas */}
-        <div className="col-span-7 bg-white dark:bg-zinc-900 rounded-md flex items-center justify-center relative shadow-inner overflow-hidden">
-           <div className="w-full h-full p-8 bg-[radial-gradient(hsl(var(--muted-foreground)/0.1)_1px,transparent_1px)] [background-size:16px_16px]">
-                <div className="w-full h-full bg-background/90 rounded-lg flex flex-col items-center justify-center text-center p-4">
-                     <div className="w-[320px] p-6 border bg-background rounded-lg shadow-lg text-left text-foreground scale-110">
-                        <h3 
-                            className={cn("font-bold text-lg mb-2 text-foreground cursor-pointer p-1 -m-1 rounded-md", selectedObject.id === 'title' && 'ring-2 ring-primary')} 
-                            onClick={() => handleSelectObject('title')}
-                        >
-                            {sceneObjects.title.text}
-                        </h3>
-                        <p 
-                            className={cn("text-sm mb-4 text-muted-foreground cursor-pointer p-1 -m-1 rounded-md", selectedObject.id === 'description' && 'ring-2 ring-primary')}
-                             onClick={() => handleSelectObject('description')}
-                        >
-                           {sceneObjects.description.text}
-                        </p>
-                        <Button 
-                            id="option-a" 
-                            size="sm" 
-                            className={cn("w-full mb-2", selectedObject.id === 'option-a' && 'ring-2 ring-primary')}
-                            onClick={() => handleSelectObject('option-a')}
-                        >
-                            {sceneObjects['option-a'].text}
-                        </Button>
-                        <Button 
-                            id="option-b" 
-                            size="sm" 
-                            variant="outline" 
-                            className={cn("w-full", selectedObject.id === 'option-b' && 'ring-2 ring-primary')}
-                            onClick={() => handleSelectObject('option-b')}
-                        >
-                            {sceneObjects['option-b'].text}
-                        </Button>
-                     </div>
+        {/* Center Canvas */}
+        <div className="col-span-7 bg-muted/30 rounded-lg flex items-center justify-center p-4">
+           <div className="bg-background w-full max-w-lg aspect-video rounded-md shadow-lg flex flex-col items-center justify-center text-center p-8 border">
+                <div 
+                    className={cn("w-full cursor-pointer p-1 rounded-md", selectedObjectId === 'title' && 'ring-1 ring-primary')}
+                    onClick={() => setSelectedObjectId('title')}
+                >
+                    <h3 className="font-bold text-xl mb-2 text-foreground">{sceneObjects.title.content}</h3>
+                </div>
+                <div 
+                    className={cn("w-full cursor-pointer p-1 rounded-md", selectedObjectId === 'description' && 'ring-1 ring-primary')}
+                    onClick={() => setSelectedObjectId('description')}
+                >
+                    <p className="text-base mb-6 text-muted-foreground">{sceneObjects.description.content}</p>
+                </div>
+                <div className="w-full space-y-2">
+                    <Button 
+                        size="lg" 
+                        className={cn("w-full", selectedObjectId === 'option-a' && 'ring-2 ring-primary ring-offset-2')}
+                        onClick={() => setSelectedObjectId('option-a')}
+                    >
+                        {sceneObjects['option-a'].content}
+                    </Button>
+                    <Button 
+                        size="lg" 
+                        variant="outline" 
+                        className={cn("w-full", selectedObjectId === 'option-b' && 'ring-2 ring-primary ring-offset-2')}
+                        onClick={() => setSelectedObjectId('option-b')}
+                    >
+                        {sceneObjects['option-b'].content}
+                    </Button>
                 </div>
            </div>
         </div>
 
-        {/* Properties & Triggers Panel */}
-        <div className="col-span-3 bg-background rounded-md p-1 flex flex-col shadow-sm">
-          <Tabs defaultValue="properties" className="flex flex-col flex-1 min-h-0">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="tools">Tools</TabsTrigger>
-              <TabsTrigger value="properties">Properties</TabsTrigger>
-            </TabsList>
-            <ScrollArea className="flex-1">
-                <TabsContent value="tools" className="mt-2 p-1">
-                    <div className="space-y-4">
-                        <div>
-                            <p className="text-xs font-semibold text-muted-foreground px-1 mb-2">INTERACTIVE</p>
-                            <div className="grid grid-cols-2 gap-2">
-                                {tools.map(tool => {
-                                    const Icon = tool.icon;
-                                    return (
-                                        <div key={tool.name} className="flex flex-col items-center justify-center p-2 border rounded-md cursor-grab hover:bg-accent hover:shadow-md active:cursor-grabbing active:bg-primary/10">
-                                            <Icon className="h-6 w-6 mb-1 text-primary"/>
-                                            <p className="text-xs text-center font-medium">{tool.name}</p>
-                                        </div>
-                                    )
-                                })}
+        {/* Right Panel - Inspector */}
+        <div className="col-span-3">
+             <Card className="h-full">
+                <CardHeader className="p-2 border-b">
+                    <CardTitle className="text-sm font-semibold flex items-center gap-2"><Settings2 className="h-4 w-4" /> Inspector</CardTitle>
+                </CardHeader>
+                <CardContent className="p-2">
+                    <ScrollArea className="h-full">
+                    {selectedObject ? (
+                        <div className="space-y-4">
+                            <div>
+                                <Label className="text-xs text-muted-foreground">Selected Object</Label>
+                                <p className="font-semibold">{selectedObject.name}</p>
                             </div>
-                        </div>
-                        <div>
-                            <p className="text-xs font-semibold text-muted-foreground px-1 mb-2">LOGIC</p>
+                            <Separator />
+
+                            { (selectedObject.type === 'Text' || selectedObject.type === 'Button') &&
+                                <div className="space-y-2">
+                                    <Label htmlFor="content-input" className="text-xs font-semibold">Content</Label>
+                                    <Textarea id="content-input" value={selectedObject.content} onChange={(e) => handleObjectChange(selectedObject.id, e.target.value)} />
+                                </div>
+                            }
+                            
                             <div className="space-y-2">
-                                <Button variant="outline" className="w-full justify-start text-left h-auto py-2">
-                                    <Variable className="mr-3 h-5 w-5 text-green-500"/>
+                                <h4 className="text-xs font-semibold">Transform</h4>
+                                <div className="grid grid-cols-2 gap-2">
                                     <div>
-                                        <p className="font-semibold text-sm">Variables</p>
-                                        <p className="text-xs text-muted-foreground">Manage scenario variables</p>
+                                        <Label htmlFor="pos-x" className="text-xs">X</Label>
+                                        <Input id="pos-x" defaultValue={120} />
                                     </div>
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
-                </TabsContent>
-                <TabsContent value="properties" className="mt-2 p-1">
-                    <div className="space-y-4">
-                        <div>
-                            <Label className="text-xs font-semibold text-muted-foreground">Selected Object</Label>
-                            <Input readOnly value={selectedObject.name} className="h-8 text-xs" />
-                        </div>
-                        <Separator />
-                        <div>
-                            <h5 className="font-semibold mb-2 flex items-center gap-2"><Settings2 className="h-4 w-4"/> Properties</h5>
-                             <div className="space-y-2">
-                                <div>
-                                    <Label htmlFor="prop-text" className="text-xs">Text</Label>
-                                    <Input id="prop-text" value={selectedObject.text} onChange={(e) => setSelectedObject({...selectedObject, text: e.target.value})} className="h-8 text-xs" />
-                                </div>
-                                 <div>
-                                    <Label htmlFor="prop-state" className="text-xs">Initial State</Label>
-                                    <Input id="prop-state" readOnly value="Normal" className="h-8 text-xs bg-muted" />
+                                    <div>
+                                        <Label htmlFor="pos-y" className="text-xs">Y</Label>
+                                        <Input id="pos-y" defaultValue={80} />
+                                    </div>
+                                     <div>
+                                        <Label htmlFor="size-w" className="text-xs">W</Label>
+                                        <Input id="size-w" defaultValue={200} />
+                                    </div>
+                                     <div>
+                                        <Label htmlFor="size-h" className="text-xs">H</Label>
+                                        <Input id="size-h" defaultValue={40} />
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <Separator />
-                        <div>
-                            <h5 className="font-semibold mb-2 flex items-center gap-2"><Zap className="h-4 w-4"/> Triggers</h5>
-                            <Card className="bg-muted/50 text-xs">
-                                <CardContent className="p-2">
-                                    <div className="space-y-2">
-                                        <div className="bg-background p-2 rounded-md border">
-                                            <p className="font-semibold">Jump to slide</p>
-                                            <p className="text-muted-foreground">When user clicks</p>
-                                            <div className="text-muted-foreground">Target: <Badge variant="secondary" className="font-mono">1.3 Correct Path</Badge></div>
+                            <Separator />
+                            <div>
+                                <h4 className="font-semibold mb-2 flex items-center gap-2 text-xs"><Zap className="h-4 w-4"/> Triggers</h4>
+                                <Card className="bg-muted/50 text-xs">
+                                    <CardContent className="p-2">
+                                        <div className="space-y-2">
+                                            <div className="bg-background p-2 rounded-md border">
+                                                <p className="font-semibold">Jump to slide</p>
+                                                <div className="text-muted-foreground">Target: <Badge variant="secondary" className="font-mono">1.2 Correct Path</Badge></div>
+                                            </div>
                                         </div>
-                                        <div className="bg-background p-2 rounded-md border">
-                                            <p className="font-semibold">Add value to variable</p>
-                                            <p className="text-muted-foreground">When user clicks</p>
-                                            <div className="text-muted-foreground">Variable: <Badge variant="secondary" className="font-mono">Score</Badge> | Value: <Badge variant="secondary">10</Badge></div>
-                                        </div>
-                                    </div>
-                                    <Button variant="outline" size="sm" className="w-full mt-2"><PlusCircle className="mr-2 h-3 w-3"/> Add Trigger</Button>
-                                </CardContent>
-                            </Card>
+                                        <Button variant="outline" size="sm" className="w-full mt-2"><PlusCircle className="mr-2 h-3 w-3"/> Add Trigger</Button>
+                                    </CardContent>
+                                </Card>
+                            </div>
                         </div>
-                    </div>
-                </TabsContent>
-            </ScrollArea>
-          </Tabs>
+                    ) : (
+                        <div className="text-center text-muted-foreground py-10">
+                            <p>Select an object on the canvas to edit its properties.</p>
+                        </div>
+                    )}
+                    </ScrollArea>
+                </CardContent>
+            </Card>
         </div>
-      </div>
     </div>
   );
 }
-
-    
-
-    

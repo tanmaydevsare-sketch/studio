@@ -14,6 +14,7 @@ import { Textarea } from "./ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
+import { ScrollArea } from "./ui/scroll-area";
 
 interface AssessmentEditorProps {
     assessments: Assessment[];
@@ -347,8 +348,8 @@ const AssessmentSingleEditor = ({ assessment, onSave, onBack }: {
     };
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-6 h-full flex flex-col">
+            <div className="flex-shrink-0 flex items-center justify-between">
                 <Button variant="outline" onClick={onBack}>
                     <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
                 </Button>
@@ -357,8 +358,8 @@ const AssessmentSingleEditor = ({ assessment, onSave, onBack }: {
                     <Button onClick={() => onSave(editedAssessment)}>Save Assessment</Button>
                 </div>
             </div>
-            <Card>
-                <CardHeader>
+            <Card className="flex-grow flex flex-col">
+                <CardHeader className="flex-shrink-0">
                     <Label htmlFor="assessment-title" className="text-lg font-semibold">Assessment Title</Label>
                     <Input 
                         id="assessment-title"
@@ -367,33 +368,39 @@ const AssessmentSingleEditor = ({ assessment, onSave, onBack }: {
                         className="text-2xl font-bold font-heading h-auto p-2 border-0 shadow-none focus-visible:ring-1"
                     />
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    {editedAssessment.questions.map(q => (
-                        <QuestionEditor 
-                            key={q.id}
-                            question={q}
-                            onQuestionChange={handleQuestionChange}
-                            onDeleteQuestion={() => handleDeleteQuestion(q.id)}
-                        />
-                    ))}
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" className="w-full">
-                                <PlusCircle className="mr-2 h-4 w-4" /> Add Question
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-56">
-                            {questionTypes.map(qt => {
-                                const Icon = qt.icon;
-                                return (
-                                    <DropdownMenuItem key={qt.value} onClick={() => handleAddQuestion(qt.value)}>
-                                        <Icon className="mr-2 h-4 w-4" />
-                                        <span>{qt.label}</span>
-                                    </DropdownMenuItem>
-                                )
-                            })}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                <CardContent className="flex-grow flex flex-col gap-4 overflow-hidden">
+                    <ScrollArea className="flex-grow">
+                         <div className="space-y-4 pr-4">
+                            {editedAssessment.questions.map(q => (
+                                <QuestionEditor 
+                                    key={q.id}
+                                    question={q}
+                                    onQuestionChange={handleQuestionChange}
+                                    onDeleteQuestion={() => handleDeleteQuestion(q.id)}
+                                />
+                            ))}
+                        </div>
+                    </ScrollArea>
+                    <div className="flex-shrink-0">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" className="w-full">
+                                    <PlusCircle className="mr-2 h-4 w-4" /> Add Question
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="w-56">
+                                {questionTypes.map(qt => {
+                                    const Icon = qt.icon;
+                                    return (
+                                        <DropdownMenuItem key={qt.value} onClick={() => handleAddQuestion(qt.value)}>
+                                            <Icon className="mr-2 h-4 w-4" />
+                                            <span>{qt.label}</span>
+                                        </DropdownMenuItem>
+                                    )
+                                })}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
                 </CardContent>
             </Card>
         </div>

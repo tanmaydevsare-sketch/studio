@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { Course, Module, Lesson } from '@/lib/types';

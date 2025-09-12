@@ -14,7 +14,7 @@ import { Dispatch, SetStateAction } from 'react';
 
 interface CourseSetupProps {
     course: Course;
-    setCourse: Dispatch<SetStateAction<Course | null>>;
+    setCourse: Dispatch<SetStateAction<Course>>;
 }
 
 export function CourseSetup({ course, setCourse }: CourseSetupProps) {
@@ -22,7 +22,7 @@ export function CourseSetup({ course, setCourse }: CourseSetupProps) {
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setCourse(prevCourse => {
-            if (!prevCourse) return null;
+            if (!prevCourse) return prevCourse;
             return { ...prevCourse, [name]: value };
         });
     };

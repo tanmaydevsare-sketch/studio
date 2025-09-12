@@ -83,7 +83,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                 </DialogDescription>
             </DialogHeader>
 
-            <div className="flex-grow min-h-0">
+            <div className="flex-grow min-h-0 py-4">
                 {activeView === 'tabs' ? (
                     <Tabs defaultValue="structure" className="h-full flex flex-col">
                         <TabsList className="grid w-full grid-cols-4">
@@ -105,34 +105,26 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             </TabsTrigger>
                         </TabsList>
                         
-                        <TabsContent value="setup" className="flex-grow relative">
-                            <ScrollArea className="absolute inset-0">
-                                <CourseSetup course={course} setCourse={setCourse} />
-                            </ScrollArea>
+                        <TabsContent value="setup" className="flex-grow overflow-y-auto">
+                            <CourseSetup course={course} setCourse={setCourse} />
                         </TabsContent>
-                        <TabsContent value="structure" className="flex-grow relative">
-                           <ScrollArea className="absolute inset-0">
-                                <CourseBuilder 
-                                    course={course}
-                                    onSelectLesson={handleSelectLesson} 
-                                />
-                            </ScrollArea>
+                        <TabsContent value="structure" className="flex-grow overflow-hidden">
+                           <CourseBuilder 
+                                course={course}
+                                onSelectLesson={handleSelectLesson} 
+                            />
                         </TabsContent>
-                        <TabsContent value="assessments" className="flex-grow relative">
-                             <ScrollArea className="absolute inset-0">
-                                <AssessmentEditor 
-                                    assessments={course.assessments || []}
-                                    onAssessmentsChange={(assessments) => setCourse(prev => ({...prev, assessments}))}
-                                />
-                            </ScrollArea>
+                        <TabsContent value="assessments" className="flex-grow overflow-y-auto">
+                            <AssessmentEditor 
+                                assessments={course.assessments || []}
+                                onAssessmentsChange={(assessments) => setCourse(prev => ({...prev, assessments}))}
+                            />
                         </TabsContent>
-                        <TabsContent value="gamification" className="flex-grow relative">
-                            <ScrollArea className="absolute inset-0">
-                                <GamificationEditor 
-                                    gamificationSettings={course.gamification} 
-                                    onGamificationChange={(settings) => setCourse(prev => ({...prev, gamification: settings}))} 
-                                />
-                            </ScrollArea>
+                        <TabsContent value="gamification" className="flex-grow overflow-y-auto">
+                            <GamificationEditor 
+                                gamificationSettings={course.gamification} 
+                                onGamificationChange={(settings) => setCourse(prev => ({...prev, gamification: settings}))} 
+                            />
                         </TabsContent>
                     </Tabs>
                 ) : (

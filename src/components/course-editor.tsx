@@ -105,29 +105,37 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             </TabsTrigger>
                         </TabsList>
                         
-                        <ScrollArea className="flex-grow p-1 overflow-y-auto">
-                            <TabsContent value="setup">
-                                <CourseSetup course={course} setCourse={setCourse} />
+                        <div className="flex-grow relative">
+                            <TabsContent value="setup" className="absolute inset-0">
+                                <ScrollArea className="h-full w-full">
+                                    <CourseSetup course={course} setCourse={setCourse} />
+                                </ScrollArea>
                             </TabsContent>
-                            <TabsContent value="structure" className="h-full">
-                                <CourseBuilder 
-                                    course={course}
-                                    onSelectLesson={handleSelectLesson} 
-                                />
+                            <TabsContent value="structure" className="absolute inset-0">
+                                <ScrollArea className="h-full w-full">
+                                    <CourseBuilder 
+                                        course={course}
+                                        onSelectLesson={handleSelectLesson} 
+                                    />
+                                </ScrollArea>
                             </TabsContent>
-                             <TabsContent value="assessments">
-                                <AssessmentEditor 
-                                    assessments={course.assessments || []}
-                                    onAssessmentsChange={(assessments) => setCourse(prev => ({...prev, assessments}))}
-                                />
+                             <TabsContent value="assessments" className="absolute inset-0">
+                                 <ScrollArea className="h-full w-full">
+                                    <AssessmentEditor 
+                                        assessments={course.assessments || []}
+                                        onAssessmentsChange={(assessments) => setCourse(prev => ({...prev, assessments}))}
+                                    />
+                                </ScrollArea>
                             </TabsContent>
-                            <TabsContent value="gamification">
-                                <GamificationEditor 
-                                    gamificationSettings={course.gamification} 
-                                    onGamificationChange={(settings) => setCourse(prev => ({...prev, gamification: settings}))} 
-                                />
+                            <TabsContent value="gamification" className="absolute inset-0">
+                                <ScrollArea className="h-full w-full">
+                                    <GamificationEditor 
+                                        gamificationSettings={course.gamification} 
+                                        onGamificationChange={(settings) => setCourse(prev => ({...prev, gamification: settings}))} 
+                                    />
+                                </ScrollArea>
                             </TabsContent>
-                        </ScrollArea>
+                        </div>
                     </Tabs>
                 ) : (
                     <div className="p-2 h-full flex flex-col">

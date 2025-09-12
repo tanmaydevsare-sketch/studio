@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -38,7 +38,7 @@ interface GenerateIdeaDialogProps {
 
 export function GenerateIdeaDialog({ open, onOpenChange, onCourseGenerated }: GenerateIdeaDialogProps) {
     const initialState: CourseIdeaState = {};
-    const [state, dispatch] = useFormState(getCourseIdea, initialState);
+    const [state, dispatch] = useActionState(getCourseIdea, initialState);
     const formRef = useRef<HTMLFormElement>(null);
 
     useEffect(() => {
@@ -134,4 +134,3 @@ export function GenerateIdeaDialog({ open, onOpenChange, onCourseGenerated }: Ge
         </Dialog>
     );
 }
-

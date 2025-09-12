@@ -3,7 +3,7 @@
 'use client';
 
 import type { Module, Lesson } from "@/lib/types";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { PlusCircle, Edit, Trash2, GripVertical, Eye } from "lucide-react";
@@ -64,28 +64,30 @@ export function ModulePreview({ module, lessonTypes, getLessonTypeDetails, onAdd
                 }) : (
                     <div className="text-center py-10">
                         <p className="text-muted-foreground text-sm">This module has no lessons yet.</p>
-                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline" className="mt-4">
-                                    <PlusCircle className="mr-2 h-4 w-4" />
-                                    Add Lesson
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                                {lessonTypes.map(lessonType => {
-                                    const Icon = lessonType.icon;
-                                    return (
-                                        <DropdownMenuItem key={lessonType.type} onClick={() => onAddLesson(module.id, lessonType.type)}>
-                                            <Icon className="mr-2 h-4 w-4" />
-                                            <span>{lessonType.label}</span>
-                                        </DropdownMenuItem>
-                                    )
-                                })}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
                     </div>
                 )}
             </CardContent>
+            <CardFooter className="border-t pt-4">
+                 <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" className="w-full">
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Lesson
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-56">
+                        {lessonTypes.map(lessonType => {
+                            const Icon = lessonType.icon;
+                            return (
+                                <DropdownMenuItem key={lessonType.type} onClick={() => onAddLesson(module!.id, lessonType.type)}>
+                                    <Icon className="mr-2 h-4 w-4" />
+                                    <span>{lessonType.label}</span>
+                                </DropdownMenuItem>
+                            )
+                        })}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </CardFooter>
         </Card>
     );
 }

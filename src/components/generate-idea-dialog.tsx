@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useActionState, useFormStatus, useEffect } from 'react';
+import { useActionState, useFormStatus, useEffect, useRef } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -41,6 +41,8 @@ export function GenerateIdeaDialog({ open, onOpenChange, onCourseGenerated }: Ge
 
     useEffect(() => {
         if (state?.message && !state.courseStructure && !state.errors) {
+            // This will show an alert if the server action returns a generic error message.
+            // Form validation errors are handled inline.
             alert(`Error Generating Course: ${state.message}`);
         }
     }, [state]);

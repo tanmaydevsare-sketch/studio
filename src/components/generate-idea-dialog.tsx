@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useActionState, useFormStatus, useEffect, useRef } from 'react';
+import { useActionState, useFormStatus, useEffect } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -40,7 +40,7 @@ export function GenerateIdeaDialog({ open, onOpenChange, onCourseGenerated }: Ge
     const [state, action] = useActionState(getCourseIdea, initialState);
 
     useEffect(() => {
-        if (state?.message && !state.courseStructure) {
+        if (state?.message && !state.courseStructure && !state.errors) {
             alert(`Error Generating Course: ${state.message}`);
         }
     }, [state]);

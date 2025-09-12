@@ -44,13 +44,31 @@ interface ScenarioLessonEditorProps {
     onContentChange: (newContent: any) => void;
 }
 
-const InspectorPanel = ({ selectedObject, scenes, onObjectChange, onDeleteObject, onObjectActionChange }: {
-    selectedObject: SceneObject,
+const InspectorPanel = ({ selectedObject, scenes, onObjectChange, onDeleteObject, onObjectActionChange, onAddObject }: {
+    selectedObject: SceneObject | null,
     scenes: Record<string, Scene>,
     onObjectChange: (id: string, newProps: Partial<SceneObject>) => void,
     onDeleteObject: (id: string) => void,
     onObjectActionChange: (objectId: string, action: SceneObject['action']) => void,
+    onAddObject: (type: 'text' | 'button') => void,
 }) => {
+    if (!selectedObject) {
+        return (
+            <div className="text-center text-sm text-muted-foreground pt-10">
+                <p className="font-semibold">Add to Scene</p>
+                <p className="text-xs mt-1 mb-4">Select an object on the canvas to edit its properties, or add a new one.</p>
+                <div className="space-y-2">
+                    <Button variant="outline" className="w-full justify-start" onClick={() => onAddObject('text')}>
+                        <Type className="mr-2 h-4 w-4"/> Add Text
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start" onClick={() => onAddObject('button')}>
+                        <Square className="mr-2 h-4 w-4"/> Add Button
+                    </Button>
+                </div>
+            </div>
+        )
+    }
+
     return (
         <div className="space-y-4">
              <div>
@@ -266,28 +284,14 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                          <Card className="h-full">
                             <CardHeader className="p-2 border-b"><CardTitle className="text-base">Inspector</CardTitle></CardHeader>
                             <CardContent className="p-2">
-                                {selectedObject ? (
-                                    <InspectorPanel 
-                                        selectedObject={selectedObject}
-                                        scenes={scenario.scenes}
-                                        onObjectChange={handleObjectChange}
-                                        onDeleteObject={handleDeleteObject}
-                                        onObjectActionChange={handleObjectActionChange}
-                                    />
-                                ) : (
-                                    <div className="text-center text-sm text-muted-foreground pt-10">
-                                        <p className="font-semibold">Add to Scene</p>
-                                        <p className="text-xs mt-1 mb-4">Select an object on the canvas to edit its properties, or add a new one.</p>
-                                        <div className="space-y-2">
-                                            <Button variant="outline" className="w-full justify-start" onClick={() => handleAddObject('text')}>
-                                                <Type className="mr-2 h-4 w-4"/> Add Text
-                                            </Button>
-                                            <Button variant="outline" className="w-full justify-start" onClick={() => handleAddObject('button')}>
-                                                <Square className="mr-2 h-4 w-4"/> Add Button
-                                            </Button>
-                                        </div>
-                                    </div>
-                                )}
+                                <InspectorPanel 
+                                    selectedObject={selectedObject}
+                                    scenes={scenario.scenes}
+                                    onObjectChange={handleObjectChange}
+                                    onDeleteObject={handleDeleteObject}
+                                    onObjectActionChange={handleObjectActionChange}
+                                    onAddObject={handleAddObject}
+                                />
                             </CardContent>
                         </Card>
                     </div>

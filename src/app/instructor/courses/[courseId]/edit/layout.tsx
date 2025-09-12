@@ -1,13 +1,13 @@
 
 'use client';
 
+import React, { useEffect, useState } from 'react';
 import { useParams, usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft, Book, Settings, Gamepad2 } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { Course } from '@/lib/types';
-import { useEffect, useState } from 'react';
 import { courses as initialCourses } from '@/lib/data';
 
 export default function CourseEditLayout({
@@ -42,7 +42,7 @@ export default function CourseEditLayout({
             setCourse(courseData);
         }
         
-    }, [courseId]);
+    }, [courseId, pathname]);
 
     const getCurrentTab = () => {
         if (pathname?.includes('/structure')) return 'structure';

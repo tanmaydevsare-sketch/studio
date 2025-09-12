@@ -157,7 +157,25 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
                                         <h3 className="text-lg font-semibold" onDoubleClick={() => startEditing('module', module.id, module.title)}>{module.title}</h3>
                                      )}
                                    </div>
-                                   <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="h-9 w-9">
+                                                    <PlusCircle className="h-4 w-4" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent>
+                                                {lessonTypes.map(lessonType => {
+                                                    const Icon = lessonType.icon;
+                                                    return (
+                                                        <DropdownMenuItem key={lessonType.type} onClick={() => handleAddLesson(module.id, lessonType.type)}>
+                                                            <Icon className="mr-2 h-4 w-4" />
+                                                            <span>Add {lessonType.label}</span>
+                                                        </DropdownMenuItem>
+                                                    )
+                                                })}
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
                                        <Button variant="ghost" size="icon" onClick={() => startEditing('module', module.id, module.title)}><Edit className="h-4 w-4" /></Button>
                                        <Button variant="ghost" size="icon" onClick={() => handleDeleteModule(module.id)}><Trash2 className="h-4 w-4" /></Button>
                                    </div>

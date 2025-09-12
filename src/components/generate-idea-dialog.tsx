@@ -37,8 +37,7 @@ interface GenerateIdeaDialogProps {
 
 export function GenerateIdeaDialog({ open, onOpenChange, onCourseGenerated }: GenerateIdeaDialogProps) {
     const initialState: CourseIdeaState = {};
-    const [state, dispatch] = useActionState(getCourseIdea, initialState);
-    const formRef = useRef<HTMLFormElement>(null);
+    const [state, action] = useActionState(getCourseIdea, initialState);
 
     useEffect(() => {
         if (state?.message && !state.courseStructure) {
@@ -85,7 +84,7 @@ export function GenerateIdeaDialog({ open, onOpenChange, onCourseGenerated }: Ge
                     </DialogDescription>
                 </DialogHeader>
                 
-                <form ref={formRef} action={dispatch} className="space-y-4">
+                <form action={action} className="space-y-4">
                     <div className="space-y-2">
                         <Textarea
                             id="topic"

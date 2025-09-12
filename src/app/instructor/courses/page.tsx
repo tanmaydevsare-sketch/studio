@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Edit } from 'lucide-react';
 import { courses as initialCourses } from '@/lib/data';
 import type { Course } from '@/lib/types';
@@ -24,6 +23,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CourseEditor } from '@/components/course-editor';
+import { GenerateIdeaDialog } from '@/components/generate-idea-dialog';
 
 type ViewType = 'list' | 'grid' | 'table';
 
@@ -31,21 +31,22 @@ export default function MyCoursesPage() {
   const [view, setView] = useState<ViewType>('list');
   const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setEditDialogOpen] = useState(false);
+  const [isGenerateDialogOpen, setGenerateDialogOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [newCourseTitle, setNewCourseTitle] = useState('');
   const [courses, setCourses] = useState<Course[]>(initialCourses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith'));
-  const router = useRouter();
 
-  const handleCreateCourse = () => {
-    if (!newCourseTitle.trim()) {
+  const handleCreateCourse = (title?: string) => {
+    const courseTitle = title || newCourseTitle;
+    if (!courseTitle.trim()) {
         alert("Title is required. Please enter a title for your new course.");
         return;
     }
 
-    const newCourseId = `new-${newCourseTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30)}-${Date.now()}`;
+    const newCourseId = `new-${courseTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30)}-${Date.now()}`;
     const newCourse: Course = {
         id: newCourseId,
-        title: newCourseTitle,
+        title: courseTitle,
         description: 'Start building your new course by adding a description and creating modules and lessons.',
         category: 'Uncategorized',
         instructor: 'Jane Doe', // Assuming the logged in user
@@ -76,6 +77,12 @@ export default function MyCoursesPage() {
     setSelectedCourse(null);
   }
 
+  const handleCourseGenerated = (generatedCourse: Course) => {
+    setCourses(prev => [...prev, generatedCourse]);
+    setGenerateDialogOpen(false);
+    handleManageCourse(generatedCourse);
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
@@ -86,11 +93,9 @@ export default function MyCoursesPage() {
             </p>
         </div>
         <div className="flex gap-2 flex-shrink-0">
-             <Button asChild>
-                 <Link href="/create">
-                    <Wand2 className="mr-2 h-4 w-4" />
-                    Generate with AI
-                </Link>
+             <Button onClick={() => setGenerateDialogOpen(true)}>
+                <Wand2 className="mr-2 h-4 w-4" />
+                Generate with AI
             </Button>
             <Dialog open={isCreateDialogOpen} onOpenChange={setCreateDialogOpen}>
                 <DialogTrigger asChild>
@@ -122,7 +127,7 @@ export default function MyCoursesPage() {
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button onClick={handleCreateCourse}>Create and Edit Course</Button>
+                        <Button onClick={() => handleCreateCourse()}>Create and Edit Course</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -206,6 +211,12 @@ export default function MyCoursesPage() {
             </DialogContent>
         </Dialog>
       )}
+
+      <GenerateIdeaDialog 
+        open={isGenerateDialogOpen}
+        onOpenChange={setGenerateDialogOpen}
+        onCourseGenerated={handleCourseGenerated}
+      />
     </div>
   );
 }

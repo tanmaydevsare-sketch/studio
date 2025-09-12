@@ -6,7 +6,7 @@ import {
     Home, BookOpen, PlusSquare, Users, LogOut, Shield, Briefcase, Building, User, UserSquare, 
     GraduationCap, Contact, HeartHandshake, Wrench, BarChart, Globe, Ticket, Server, 
     DollarSign, UserCheck, MessageSquare, LineChart, Edit, Video, Book, Star,
-    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot
+    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, Wand2
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
@@ -26,7 +26,7 @@ import { Separator } from './ui/separator';
 const defaultNavItems = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
   { href: '/courses', label: 'Browse Courses', icon: BookOpen },
-  { href: '/create', label: 'Create Course', icon: PlusSquare },
+  { href: '/instructor/courses', label: 'Create Course', icon: PlusSquare },
   { href: '/roles', label: 'User Roles', icon: Users },
 ];
 
@@ -73,7 +73,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
     ],
     'Independent Instructor': [
         { href: '/dashboard', label: 'Dashboard', icon: Home },
-        { href: '/create', label: 'My Courses', icon: BookOpen },
+        { href: '/instructor/courses', label: 'My Courses', icon: BookOpen },
         { href: '/independent-instructor/website', label: 'My Website', icon: Globe },
         { href: '/independent-instructor/marketing', label: 'Marketing Tools', icon: Star },
         { href: '/independent-instructor/live-classes', label: 'Live Classes', icon: Video },

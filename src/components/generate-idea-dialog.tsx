@@ -2,10 +2,9 @@
 'use client';
 
 import { useFormState, useFormStatus } from 'react-dom';
-import { useRouter } from 'next/navigation';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { getCourseIdea, type CourseIdeaState } from '@/app/actions';
 import { Loader2, Wand2, PlusCircle } from 'lucide-react';
 import React, { useEffect, useRef } from 'react';
@@ -31,10 +30,15 @@ function SubmitButton() {
     )
 }
 
-export function GenerateIdeaForm() {
+interface GenerateIdeaDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onCourseGenerated: (course: Course) => void;
+}
+
+export function GenerateIdeaDialog({ open, onOpenChange, onCourseGenerated }: GenerateIdeaDialogProps) {
     const initialState: CourseIdeaState = {};
     const [state, dispatch] = useFormState(getCourseIdea, initialState);
-    const router = useRouter();
     const formRef = useRef<HTMLFormElement>(null);
 
     useEffect(() => {
@@ -69,22 +73,19 @@ export function GenerateIdeaForm() {
             })),
         };
         
-        sessionStorage.setItem('newly-created-course', JSON.stringify(newCourse));
-
-        alert(`Course Created! "${newCourse.title}" is ready for editing.`);
-
-        router.push(`/instructor/courses/${newCourseId}/edit`);
+        onCourseGenerated(newCourse);
     }
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>AI Course Generator</CardTitle>
-                <CardDescription>
-                    Stuck for ideas? Enter a topic and let our AI create a structured course outline for you.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="max-w-2xl">
+                 <DialogHeader>
+                    <DialogTitle>AI Course Generator</DialogTitle>
+                    <DialogDescription>
+                        Stuck for ideas? Enter a topic and let our AI create a structured course outline for you.
+                    </DialogDescription>
+                </DialogHeader>
+                
                 <form ref={formRef} action={dispatch} className="space-y-4">
                     <div className="space-y-2">
                         <Textarea
@@ -125,11 +126,12 @@ export function GenerateIdeaForm() {
                         
                         <Button onClick={handleCreateCourse} className="w-full mt-6" size="lg">
                             <PlusCircle className="mr-2 h-5 w-5" />
-                            Create This Course & Start Editing
+                            Create & Edit This Course
                         </Button>
                     </div>
                 )}
-            </CardContent>
-        </Card>
+            </DialogContent>
+        </Dialog>
     );
 }
+

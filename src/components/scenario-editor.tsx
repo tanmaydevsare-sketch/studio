@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +22,7 @@ import {
   Zap
 } from 'lucide-react';
 import { Badge } from './ui/badge';
+import { cn } from '@/lib/utils';
 
 const tools = [
   { name: 'Button', icon: MousePointerClick },
@@ -31,6 +33,20 @@ const tools = [
 ];
 
 export function ScenarioEditor() {
+  const [selectedObject, setSelectedObject] = useState({ id: 'option-a', name: "Button: 'option-a'", text: 'Apologize and empathize' });
+
+  const sceneObjects = {
+    'title': { id: 'title', name: 'Title Text', text: 'Scenario: Customer Complaint' },
+    'description': { id: 'description', name: 'Description Text', text: 'A customer is upset that their package is late. What is the first thing you should do?' },
+    'option-a': { id: 'option-a', name: "Button: 'option-a'", text: 'Apologize and empathize' },
+    'option-b': { id: 'option-b', name: "Button: 'option-b'", text: "Explain why it's late" },
+  };
+
+  const handleSelectObject = (objectId: string) => {
+    // @ts-ignore
+    setSelectedObject(sceneObjects[objectId]);
+  };
+
   return (
     <div className="flex flex-col h-[75vh] w-full border rounded-lg bg-muted/20 text-sm">
       <div className="flex-1 grid grid-cols-12 gap-2 p-2 min-h-0">
@@ -61,10 +77,35 @@ export function ScenarioEditor() {
            <div className="w-full h-full p-8 bg-[radial-gradient(hsl(var(--muted-foreground)/0.1)_1px,transparent_1px)] [background-size:16px_16px]">
                 <div className="w-full h-full bg-background/90 rounded-lg flex flex-col items-center justify-center text-center p-4">
                      <div className="w-[320px] p-6 border bg-background rounded-lg shadow-lg text-left text-foreground scale-110">
-                        <h3 className="font-bold text-lg mb-2 text-foreground">Scenario: Customer Complaint</h3>
-                        <p className="text-sm mb-4 text-muted-foreground">A customer is upset that their package is late. What is the first thing you should do?</p>
-                        <Button id="option-a" size="sm" className="w-full mb-2">Apologize and empathize</Button>
-                        <Button id="option-b" size="sm" variant="outline" className="w-full">Explain why it's late</Button>
+                        <h3 
+                            className={cn("font-bold text-lg mb-2 text-foreground cursor-pointer p-1 -m-1 rounded-md", selectedObject.id === 'title' && 'ring-2 ring-primary')} 
+                            onClick={() => handleSelectObject('title')}
+                        >
+                            {sceneObjects.title.text}
+                        </h3>
+                        <p 
+                            className={cn("text-sm mb-4 text-muted-foreground cursor-pointer p-1 -m-1 rounded-md", selectedObject.id === 'description' && 'ring-2 ring-primary')}
+                             onClick={() => handleSelectObject('description')}
+                        >
+                           {sceneObjects.description.text}
+                        </p>
+                        <Button 
+                            id="option-a" 
+                            size="sm" 
+                            className={cn("w-full mb-2", selectedObject.id === 'option-a' && 'ring-2 ring-primary')}
+                            onClick={() => handleSelectObject('option-a')}
+                        >
+                            {sceneObjects['option-a'].text}
+                        </Button>
+                        <Button 
+                            id="option-b" 
+                            size="sm" 
+                            variant="outline" 
+                            className={cn("w-full", selectedObject.id === 'option-b' && 'ring-2 ring-primary')}
+                            onClick={() => handleSelectObject('option-b')}
+                        >
+                            {sceneObjects['option-b'].text}
+                        </Button>
                      </div>
                 </div>
            </div>
@@ -112,7 +153,7 @@ export function ScenarioEditor() {
                     <div className="space-y-4">
                         <div>
                             <Label className="text-xs font-semibold text-muted-foreground">Selected Object</Label>
-                            <Input readOnly value="Button: 'option-a'" className="h-8 text-xs" />
+                            <Input readOnly value={selectedObject.name} className="h-8 text-xs" />
                         </div>
                         <Separator />
                         <div>
@@ -120,7 +161,7 @@ export function ScenarioEditor() {
                              <div className="space-y-2">
                                 <div>
                                     <Label htmlFor="prop-text" className="text-xs">Text</Label>
-                                    <Input id="prop-text" defaultValue="Apologize and empathize" className="h-8 text-xs" />
+                                    <Input id="prop-text" value={selectedObject.text} className="h-8 text-xs" />
                                 </div>
                                  <div>
                                     <Label htmlFor="prop-state" className="text-xs">Initial State</Label>
@@ -158,3 +199,5 @@ export function ScenarioEditor() {
     </div>
   );
 }
+
+    

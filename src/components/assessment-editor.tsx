@@ -10,9 +10,8 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
-import { PlusCircle, Trash2, GripVertical, FileCheck, ChevronDown, CheckSquare, Type, Tally2 } from "lucide-react";
+import { PlusCircle, Trash2, GripVertical, FileCheck, CheckSquare, Type, Tally2 } from "lucide-react";
 import { Textarea } from "./ui/textarea";
-import { Checkbox } from "./ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
@@ -43,15 +42,14 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
             }
         }));
     };
-
-    const handleCorrectToggle = (optionId: string) => {
+    
+    const setCorrectOption = (optionId: string) => {
         onQuestionChange(produce(question, draft => {
-            if (draft.type === 'multiple-choice' && draft.options) {
-                const option = draft.options.find(o => o.id === optionId);
-                if (option) option.isCorrect = !option.isCorrect;
+            if (draft.type === 'multiple-choice') {
+                draft.correctOptionId = optionId;
             }
         }));
-    };
+    }
 
     const addOption = () => {
         onQuestionChange(produce(question, draft => {
@@ -60,7 +58,6 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                 draft.options.push({
                     id: `opt-${Date.now()}`,
                     text: 'New Option',
-                    isCorrect: false
                 });
             }
         }));
@@ -70,6 +67,9 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
          onQuestionChange(produce(question, draft => {
             if (draft.type === 'multiple-choice' && draft.options) {
                 draft.options = draft.options.filter(o => o.id !== optionId);
+                 if (draft.correctOptionId === optionId) {
+                    draft.correctOptionId = draft.options[0]?.id || undefined;
+                }
             }
         }));
     };
@@ -77,12 +77,19 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
     const handleTypeChange = (newType: AssessmentQuestion['type']) => {
         onQuestionChange(produce(question, draft => {
             draft.type = newType;
+            // Set defaults for the new type
             if (newType === 'multiple-choice' && !draft.options) {
-                draft.options = [{ id: `opt-${Date.now()}`, text: 'Correct Answer', isCorrect: true }];
+                const defaultOptionId = `opt-${Date.now()}`;
+                draft.options = [{ id: defaultOptionId, text: 'Correct Answer' }];
+                draft.correctOptionId = defaultOptionId;
+                delete draft.answer;
             } else if (newType === 'true-false' && typeof draft.answer !== 'boolean') {
                 draft.answer = true;
-            } else {
                 delete draft.options;
+                delete draft.correctOptionId;
+            } else if (newType === 'short-answer' || newType === 'essay') {
+                delete draft.options;
+                delete draft.correctOptionId;
                 delete draft.answer;
             }
         }));
@@ -93,15 +100,11 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
             case 'multiple-choice':
                 return (
                     <div className="space-y-4">
-                        <Label>Options</Label>
-                        <div className="space-y-2">
+                        <Label>Options (select the correct answer)</Label>
+                        <RadioGroup value={question.correctOptionId} onValueChange={setCorrectOption}>
                             {question.options?.map(option => (
                                 <div key={option.id} className="flex items-center gap-3">
-                                    <Checkbox
-                                        id={`opt-check-${option.id}`}
-                                        checked={option.isCorrect}
-                                        onCheckedChange={() => handleCorrectToggle(option.id)}
-                                    />
+                                    <RadioGroupItem value={option.id} id={`opt-radio-${option.id}`} />
                                     <Input
                                         value={option.text}
                                         onChange={(e) => handleOptionChange(option.id, e.target.value)}
@@ -111,7 +114,7 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                                     </Button>
                                 </div>
                             ))}
-                        </div>
+                        </RadioGroup>
                         <Button variant="outline" size="sm" onClick={addOption}>
                             <PlusCircle className="mr-2 h-4 w-4" /> Add Option
                         </Button>
@@ -223,7 +226,9 @@ export function AssessmentEditor({ assessments, onAssessmentsChange }: Assessmen
         };
 
         if (type === 'multiple-choice') {
-            newQuestion.options = [{id: `opt-${Date.now()}`, text: 'Correct Answer', isCorrect: true}, {id: `opt-${Date.now()+1}`, text: 'Wrong Answer', isCorrect: false}];
+            const defaultOptionId = `opt-${Date.now()}`;
+            newQuestion.options = [{id: defaultOptionId, text: 'Correct Answer'}, {id: `opt-${Date.now()+1}`, text: 'Wrong Answer'}];
+            newQuestion.correctOptionId = defaultOptionId;
         }
         if (type === 'true-false') {
             newQuestion.answer = true;

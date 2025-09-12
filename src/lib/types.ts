@@ -1,6 +1,7 @@
 
 
 
+
 export type Lesson = {
   id: string;
   title: string;
@@ -25,7 +26,6 @@ export type Badge = {
 export type AssessmentQuestionOption = {
     id: string;
     text: string;
-    isCorrect: boolean;
 }
 
 export type AssessmentQuestion = {
@@ -33,8 +33,9 @@ export type AssessmentQuestion = {
     question: string;
     type: 'multiple-choice' | 'true-false' | 'short-answer' | 'essay';
     points: number;
-    options?: AssessmentQuestionOption[]; // Only for multiple-choice
-    answer?: boolean; // Only for true-false
+    options?: AssessmentQuestionOption[]; // for multiple-choice
+    correctOptionId?: string; // for multiple-choice
+    answer?: boolean; // for true-false
 }
 
 

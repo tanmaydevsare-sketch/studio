@@ -161,7 +161,7 @@ export function ScenarioEditor() {
                              <div className="space-y-2">
                                 <div>
                                     <Label htmlFor="prop-text" className="text-xs">Text</Label>
-                                    <Input id="prop-text" value={selectedObject.text} className="h-8 text-xs" />
+                                    <Input id="prop-text" value={selectedObject.text} onChange={(e) => setSelectedObject({...selectedObject, text: e.target.value})} className="h-8 text-xs" />
                                 </div>
                                  <div>
                                     <Label htmlFor="prop-state" className="text-xs">Initial State</Label>
@@ -178,12 +178,12 @@ export function ScenarioEditor() {
                                         <div className="bg-background p-2 rounded-md border">
                                             <p className="font-semibold">Jump to slide</p>
                                             <p className="text-muted-foreground">When user clicks</p>
-                                            <p className="text-muted-foreground">Target: <Badge variant="secondary" className="font-mono">1.3 Correct Path</Badge></p>
+                                            <div className="text-muted-foreground">Target: <Badge variant="secondary" className="font-mono">1.3 Correct Path</Badge></div>
                                         </div>
                                         <div className="bg-background p-2 rounded-md border">
                                             <p className="font-semibold">Add value to variable</p>
                                             <p className="text-muted-foreground">When user clicks</p>
-                                            <p className="text-muted-foreground">Variable: <Badge variant="secondary" className="font-mono">Score</Badge> | Value: <Badge variant="secondary">10</Badge></p>
+                                            <div className="text-muted-foreground">Variable: <Badge variant="secondary" className="font-mono">Score</Badge> | Value: <Badge variant="secondary">10</Badge></div>
                                         </div>
                                     </div>
                                     <Button variant="outline" size="sm" className="w-full mt-2"><PlusCircle className="mr-2 h-3 w-3"/> Add Trigger</Button>
@@ -199,5 +199,7 @@ export function ScenarioEditor() {
     </div>
   );
 }
+
+    
 
     

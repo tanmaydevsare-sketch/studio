@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -35,8 +35,12 @@ export default function MyCoursesPage() {
   const [isGenerateDialogOpen, setGenerateDialogOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [newCourseTitle, setNewCourseTitle] = useState('');
-  const [courses, setCourses] = useState<Course[]>(initialCourses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith'));
+  const [courses, setCourses] = useState<Course[]>([]);
   const router = useRouter();
+
+  useEffect(() => {
+    setCourses(initialCourses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith'));
+  }, []);
 
   const handleCreateCourse = (title?: string) => {
     const courseTitle = title || newCourseTitle;

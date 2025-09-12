@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -145,6 +146,14 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
             if (activeSceneId === sceneId) {
                 setActiveSceneId(Object.keys(draft.scenes)[0]);
             }
+            // Also need to remove actions pointing to the deleted scene
+            for (const scene of Object.values(draft.scenes)) {
+                for (const object of Object.values(scene.objects)) {
+                    if (object.action?.targetSceneId === sceneId) {
+                        object.action = undefined;
+                    }
+                }
+            }
         }));
     };
     
@@ -156,27 +165,35 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         };
 
         setScenario(produce(draft => {
-            draft.scenes[activeSceneId].objects[newId] = newObject;
+            if (draft.scenes[activeSceneId]) {
+              draft.scenes[activeSceneId].objects[newId] = newObject;
+            }
         }));
         setSelectedObjectId(newId);
     };
     
     const handleObjectChange = (id: string, newProps: Partial<SceneObject>) => {
         setScenario(produce(draft => {
-            Object.assign(draft.scenes[activeSceneId].objects[id], newProps);
+             if (draft.scenes[activeSceneId]?.objects[id]) {
+                Object.assign(draft.scenes[activeSceneId].objects[id], newProps);
+            }
         }));
     };
 
     const handleDeleteObject = (id: string) => {
         setScenario(produce(draft => {
-            delete draft.scenes[activeSceneId].objects[id];
+            if (draft.scenes[activeSceneId]?.objects[id]) {
+                delete draft.scenes[activeSceneId].objects[id];
+            }
         }));
         setSelectedObjectId(null);
     };
 
     const handleObjectActionChange = (objectId: string, action: SceneObject['action']) => {
         setScenario(produce(draft => {
-            draft.scenes[activeSceneId].objects[objectId].action = action;
+             if (draft.scenes[activeSceneId]?.objects[objectId]) {
+                draft.scenes[activeSceneId].objects[objectId].action = action;
+            }
         }));
     }
 
@@ -259,7 +276,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                                     />
                                 ) : (
                                     <div className="text-center text-sm text-muted-foreground pt-10">
-                                        <p>Select an object to edit its properties.</p>
+                                        <p>Select an object to edit its properties, or add a new one.</p>
                                         <div className="mt-4 space-y-2">
                                             {tools.map(tool => (
                                                 <Button key={tool.type} variant="outline" className="w-full justify-start" onClick={() => handleAddObject(tool.type as 'text' | 'button')}>

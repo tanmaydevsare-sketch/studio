@@ -12,17 +12,11 @@ import {
   MousePointerClick,
   SlidersHorizontal,
   Variable,
-  Puzzle,
   PlusCircle,
-  BookCopy,
   CircleDot,
-  Rows,
   Trash2,
   Code,
   ToggleRight,
-  Square,
-  ChevronsRight,
-  Hand,
   Settings2,
   Zap
 } from 'lucide-react';

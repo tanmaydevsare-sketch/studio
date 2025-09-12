@@ -123,7 +123,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
     }, [scenario, onContentChange]);
 
     const activeScene = scenario.scenes[activeSceneId];
-    const selectedObject = selectedObjectId ? activeScene.objects[selectedObjectId] : null;
+    const selectedObject = selectedObjectId ? activeScene?.objects[selectedObjectId] : null;
 
     const handleAddScene = () => {
         const newId = `scene-${Date.now()}`;
@@ -219,7 +219,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                         <Card className="h-1/2 flex flex-col">
                             <CardHeader className="p-2 border-b"><CardTitle className="text-base">Layers</CardTitle></CardHeader>
                              <CardContent className="p-2 flex-1 overflow-y-auto">
-                                 {Object.values(activeScene.objects).map(obj => (
+                                 {activeScene && Object.values(activeScene.objects).map(obj => (
                                       <div key={obj.id} className={cn("flex items-center gap-2 p-2 rounded-md cursor-pointer", selectedObjectId === obj.id ? 'bg-primary/10' : 'hover:bg-accent/50')} onClick={() => setSelectedObjectId(obj.id)}>
                                           {obj.type === 'text' && <Type className="h-4 w-4"/>}
                                           {obj.type === 'button' && <Square className="h-4 w-4"/>}
@@ -232,7 +232,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
 
                     {/* Center Panel: Canvas */}
                     <div className="col-span-6 relative bg-background border rounded-md" onClick={() => setSelectedObjectId(null)}>
-                        {Object.values(activeScene.objects).map(obj => (
+                        {activeScene && Object.values(activeScene.objects).map(obj => (
                             <div 
                                 key={obj.id}
                                 className={cn("absolute cursor-move p-2", selectedObjectId === obj.id && "outline-dashed outline-1 outline-primary ring-2 ring-primary/20")}

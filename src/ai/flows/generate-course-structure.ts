@@ -23,7 +23,7 @@ const GenerateCourseStructureOutputSchema = z.object({
     title: z.string().describe("The title of the module."),
     lessons: z.array(z.object({
       title: z.string().describe("The title of the lesson."),
-      type: z.enum(['video', 'text', 'quiz', 'roleplay', 'scenario', 'flashcard', 'drag-and-drop']).describe("The type of lesson. Default to 'text' or 'video' unless a quiz or interactive exercise is explicitly appropriate for the topic.")
+      type: z.enum(['video', 'text', 'quiz', 'roleplay', 'interactive-video', 'flashcard', 'drag-and-drop']).describe("The type of lesson. Default to 'text' or 'video' unless a quiz or interactive exercise is explicitly appropriate for the topic.")
     })).describe("An array of lesson ideas for the module.")
   })).describe("An array of modules for the course structure.")
 });
@@ -43,7 +43,7 @@ const prompt = ai.definePrompt({
 
 You must create a concise and engaging title for the course, a one-paragraph description, and a series of modules. Each module must contain a set of specific lesson ideas.
 
-For each lesson, you must decide the most appropriate type: 'video', 'text', 'quiz', 'roleplay', 'scenario', 'flashcard', or 'drag-and-drop'. Use 'video' for lectures or demonstrations, 'text' for reading materials, 'quiz' for knowledge checks, and 'roleplay', 'scenario', 'flashcard', or 'drag-and-drop' for interactive exercises.
+For each lesson, you must decide the most appropriate type: 'video', 'text', 'quiz', 'roleplay', 'interactive-video', 'flashcard', or 'drag-and-drop'. Use 'video' for lectures or demonstrations, 'text' for reading materials, 'quiz' for knowledge checks, and 'roleplay', 'interactive-video', 'flashcard', or 'drag-and-drop' for interactive exercises.
 
 Topic: {{{topic}}}
 `,

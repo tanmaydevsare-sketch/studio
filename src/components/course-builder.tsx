@@ -6,7 +6,7 @@ import type { Course, Module, Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, FileQuestion, BrainCircuit, Layers, BookCopy } from 'lucide-react';
+import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, FileQuestion, BrainCircuit, Layers, BookCopy, Clapperboard } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
@@ -15,7 +15,7 @@ const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementTyp
     { type: 'video', label: 'Video', icon: Video },
     { type: 'text', label: 'Text', icon: FileText },
     { type: 'quiz', label: 'Quiz', icon: FileQuestion },
-    { type: 'scenario', label: 'Interactive Scenario', icon: BrainCircuit },
+    { type: 'interactive-video', label: 'Interactive Video', icon: Clapperboard },
     { type: 'roleplay', label: 'AI Chat Roleplay', icon: Bot },
     { type: 'flashcard', label: 'Flashcards', icon: BookCopy },
     { type: 'drag-and-drop', label: 'Drag & Drop Activity', icon: Layers },
@@ -61,7 +61,7 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
             title: `New ${lessonDetails.label} Lesson`,
             duration: 10,
             type: type,
-            content: `This is a new ${lessonDetails.label} lesson. Add your content here.`,
+            content: {}, // Initialize with empty content object
         };
         const newModules = modules.map(module => 
             module.id === moduleId 
@@ -176,8 +176,8 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
                                             <Badge variant="outline" className="hidden sm:inline-flex capitalize">{lessonDetails.label}</Badge>
                                             <span className="text-sm text-muted-foreground hidden md:inline-block">{lesson.duration} min</span>
                                             <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                                                <Button variant="ghost" size="icon" onClick={() => startEditing('lesson', lesson.id, lesson.title)}><Edit className="h-4 w-4" /></Button>
-                                                <Button variant="ghost" size="icon" onClick={() => handleDeleteLesson(module.id, lesson.id)}><Trash2 className="h-4 w-4" /></Button>
+                                                <Button variant="ghost" size="icon" onClick={() => onSelectLesson(lesson)}><Edit className="h-4 w-4" /></Button>
+                                                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleDeleteLesson(module.id, lesson.id)}}><Trash2 className="h-4 w-4" /></Button>
                                             </div>
                                          </>
                                      )}

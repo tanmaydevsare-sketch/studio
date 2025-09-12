@@ -1,10 +1,11 @@
 
+
 export type Lesson = {
   id: string;
   title: string;
   duration: number; // in minutes
-  type: 'video' | 'text' | 'quiz' | 'roleplay' | 'scenario' | 'flashcard' | 'drag-and-drop';
-  content: string;
+  type: 'video' | 'text' | 'quiz' | 'roleplay' | 'interactive-video' | 'flashcard' | 'drag-and-drop';
+  content: any; // Can be a string for text, or a structured object for other types
 };
 
 export type Module = {

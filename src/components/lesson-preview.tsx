@@ -1,9 +1,10 @@
 
+
 'use client';
 
 import type { Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { PlayCircle, FileText, Bot, Eye, BrainCircuit, FileQuestion, BookCopy, Layers } from 'lucide-react';
+import { PlayCircle, FileText, Bot, Eye, BrainCircuit, FileQuestion, BookCopy, Layers, Clapperboard } from 'lucide-react';
 import { ScenarioEditor } from './scenario-editor';
 
 interface LessonPreviewProps {
@@ -14,6 +15,7 @@ const lessonTypeDetails: Record<Lesson['type'], { icon: React.ElementType, label
     video: { icon: PlayCircle, label: 'Video', description: 'Video Player Preview' },
     text: { icon: FileText, label: 'Text', description: 'This is the text content for the lesson.' },
     quiz: { icon: FileQuestion, label: 'Quiz', description: 'Interactive Quiz Preview' },
+    'interactive-video': { icon: Clapperboard, label: 'Interactive Video', description: 'Interactive Video Preview' },
     scenario: { icon: BrainCircuit, label: 'Scenario', description: 'Interactive Scenario Editor' },
     roleplay: { icon: Bot, label: 'AI Roleplay', description: 'AI Roleplay Scenario Preview' },
     flashcard: { icon: BookCopy, label: 'Flashcards', description: 'Flashcard Deck Preview' },
@@ -56,13 +58,14 @@ export function LessonPreview({ lesson }: LessonPreviewProps) {
             case 'text':
                 return (
                     <div className="prose dark:prose-invert max-w-none p-4 border rounded-lg bg-background/50">
-                        <p>{lesson.content || details.description}</p>
+                        <p>{lesson.content?.text || details.description}</p>
                     </div>
                 );
             case 'quiz':
             case 'roleplay':
             case 'flashcard':
             case 'drag-and-drop':
+            case 'interactive-video':
                  return (
                      <div className="p-4 border rounded-lg bg-background/50 flex flex-col items-center justify-center text-muted-foreground h-60">
                         <Icon className="h-16 w-16 mb-2" />

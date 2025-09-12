@@ -54,7 +54,7 @@ const InspectorPanel = ({ selectedObject, scenes, onObjectChange, onDeleteObject
         <div className="space-y-4">
              <div>
                 <Label className="text-xs">Object ID</Label>
-                <p className="text-xs text-muted-foreground font-mono">{selectedObject.id}</p>
+                <div className="text-xs text-muted-foreground font-mono">{selectedObject.id}</div>
             </div>
 
             {selectedObject.type === 'text' && (
@@ -239,7 +239,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                                 style={{ left: obj.x, top: obj.y, width: obj.width, height: obj.height }}
                                 onClick={(e) => { e.stopPropagation(); setSelectedObjectId(obj.id); }}
                             >
-                                {obj.type === 'text' && <p className="text-sm w-full h-full overflow-hidden">{obj.content}</p>}
+                                {obj.type === 'text' && <div className="text-sm w-full h-full overflow-hidden">{obj.content}</div>}
                                 {obj.type === 'button' && <Button className="w-full h-full" variant="outline">{obj.content}</Button>}
                             </div>
                         ))}
@@ -278,4 +278,3 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         </Card>
     )
 }
-

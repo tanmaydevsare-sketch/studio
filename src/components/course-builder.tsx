@@ -165,19 +165,19 @@ export function CourseBuilder({ course, onSelectLesson }: CourseBuilderProps) {
                                      <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
                                      <Icon className="h-5 w-5 text-primary flex-shrink-0" />
                                      {editingLessonId === lesson.id ? (
-                                        <div className="flex-1 flex items-center gap-2">
+                                        <div className="flex-1 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                                             <Input value={editingValue} onChange={(e) => setEditingValue(e.target.value)} className="h-8" onKeyDown={(e) => e.key === 'Enter' && saveEditing()} />
                                             <Button size="icon" className="h-8 w-8" onClick={saveEditing}><Check className="h-4 w-4" /></Button>
-                                            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => {e.stopPropagation(); cancelEditing();}}><X className="h-4 w-4" /></Button>
+                                            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={cancelEditing}><X className="h-4 w-4" /></Button>
                                         </div>
                                      ) : (
                                          <>
                                             <span className="flex-1 font-medium" onClick={(e) => { e.stopPropagation(); startEditing('lesson', lesson.id, lesson.title)}}>{lesson.title}</span>
                                             <Badge variant="outline" className="hidden sm:inline-flex capitalize">{lessonDetails.label}</Badge>
                                             <span className="text-sm text-muted-foreground hidden md:inline-block">{lesson.duration} min</span>
-                                            <div className="flex items-center gap-1">
-                                                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); startEditing('lesson', lesson.id, lesson.title)}}><Edit className="h-4 w-4" /></Button>
-                                                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleDeleteLesson(module.id, lesson.id)}}><Trash2 className="h-4 w-4" /></Button>
+                                            <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                                <Button variant="ghost" size="icon" onClick={() => startEditing('lesson', lesson.id, lesson.title)}><Edit className="h-4 w-4" /></Button>
+                                                <Button variant="ghost" size="icon" onClick={() => handleDeleteLesson(module.id, lesson.id)}><Trash2 className="h-4 w-4" /></Button>
                                             </div>
                                          </>
                                      )}

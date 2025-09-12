@@ -67,7 +67,7 @@ function LessonEditor({ lesson, onBack }: { lesson: Lesson, onBack: () => void }
                     Back to Course Structure
                 </Button>
             </div>
-            <div className="flex-grow">
+            <div className="flex-grow overflow-auto">
                 {renderLessonContent()}
             </div>
         </div>

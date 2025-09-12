@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -25,7 +26,20 @@ import { Badge } from './ui/badge';
 import { cn } from '@/lib/utils';
 import { Textarea } from './ui/textarea';
 
-const initialSceneObjects = {
+type SceneObjectType = 'Text' | 'Button' | 'Image' | 'Video';
+
+interface SceneObject {
+    id: string;
+    type: SceneObjectType;
+    name: string;
+    content: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+
+const initialSceneObjects: { [key: string]: SceneObject } = {
     'title': { id: 'title', type: 'Text', name: 'Title Text', content: 'Scenario: Customer Complaint', x: 130, y: 80, w: 220, h: 30 },
     'description': { id: 'description', type: 'Text', name: 'Description Text', content: 'A customer is upset that their package is late. What is the first thing you should do?', x: 50, y: 120, w: 380, h: 50 },
     'option-a': { id: 'option-a', type: 'Button', name: "Choice Button A", content: 'Apologize and empathize', x: 120, y: 190, w: 240, h: 40 },
@@ -39,36 +53,60 @@ const objectIcons: { [key: string]: React.ElementType } = {
     'Video': Video,
 }
 
-const toolIcons: { [key: string]: React.ElementType } = {
-    'Select': MousePointer,
-    'Text': Type,
-    'Button': RectangleHorizontal,
-    'Image': ImageIcon,
-    'Video': Video,
-}
+const toolIcons: { name: SceneObjectType, icon: React.ElementType }[] = [
+    { name: 'Text', icon: Type },
+    { name: 'Button', icon: RectangleHorizontal },
+    { name: 'Image', icon: ImageIcon },
+    { name: 'Video', icon: Video },
+]
 
 export function ScenarioEditor() {
-  const [sceneObjects, setSceneObjects] = useState(initialSceneObjects);
+  const [sceneObjects, setSceneObjects] = useState<{ [key: string]: SceneObject }>(initialSceneObjects);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>('option-a');
   
-  const selectedObject = selectedObjectId ? sceneObjects[selectedObjectId as keyof typeof sceneObjects] : null;
+  const selectedObject = selectedObjectId ? sceneObjects[selectedObjectId] : null;
 
   const handleObjectChange = (id: string, property: string, value: string | number) => {
     setSceneObjects(prev => ({
         ...prev,
         [id]: {
-            ...prev[id as keyof typeof prev],
+            ...prev[id],
             [property]: value
         }
     }));
   };
+
+  const handleAddNewObject = (type: SceneObjectType) => {
+    const newId = `${type.toLowerCase()}-${Date.now()}`;
+    const newObject: SceneObject = {
+        id: newId,
+        type: type,
+        name: `New ${type}`,
+        content: `New ${type}`,
+        x: 50,
+        y: 50,
+        w: type === 'Button' ? 120 : 150,
+        h: 40,
+    }
+    setSceneObjects(prev => ({...prev, [newId]: newObject}));
+    setSelectedObjectId(newId);
+  }
+
+  const handleDeleteObject = () => {
+      if (!selectedObjectId) return;
+      
+      const newObjects = {...sceneObjects};
+      delete newObjects[selectedObjectId];
+      setSceneObjects(newObjects);
+      setSelectedObjectId(null);
+  }
   
   const handleSelectObject = (e: React.MouseEvent, id: string | null) => {
       e.stopPropagation();
       setSelectedObjectId(id);
   }
 
-  const renderObjectOnCanvas = (obj: any) => {
+  const renderObjectOnCanvas = (obj: SceneObject) => {
     const isSelected = selectedObjectId === obj.id;
     const style = {
         position: 'absolute' as const,
@@ -91,7 +129,7 @@ export function ScenarioEditor() {
             </div>
         case 'Button':
             return <div style={wrapperStyle} onClick={(e) => handleSelectObject(e, obj.id)} className="p-1 cursor-pointer">
-                <Button className="w-full h-full" variant={obj.id === 'option-a' ? 'default' : 'outline'}>{obj.content}</Button>
+                <Button className="w-full h-full" variant={isSelected ? 'default' : 'outline'}>{obj.content}</Button>
             </div>
         default:
             return null;
@@ -103,9 +141,13 @@ export function ScenarioEditor() {
     <div className="grid grid-cols-12 gap-4 h-[75vh] w-full text-sm bg-background p-2 rounded-md border">
         {/* Tools Panel */}
         <div className="col-span-1 flex flex-col items-center gap-2 py-2 bg-muted/50 rounded-lg border">
-            {Object.entries(toolIcons).map(([key, Icon]) => (
-                <Button key={key} variant="ghost" size="icon" className="h-9 w-9" aria-label={key}>
-                    <Icon className="h-5 w-5" />
+            <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Select">
+                <MousePointer className="h-5 w-5" />
+            </Button>
+            <Separator />
+            {toolIcons.map((tool) => (
+                <Button key={tool.name} variant="ghost" size="icon" className="h-9 w-9" aria-label={tool.name} onClick={() => handleAddNewObject(tool.name)}>
+                    <tool.icon className="h-5 w-5" />
                 </Button>
             ))}
         </div>
@@ -169,11 +211,22 @@ export function ScenarioEditor() {
                     <ScrollArea className="h-[calc(75vh-50px)]">
                     {selectedObject ? (
                         <div className="space-y-4 p-1">
-                            <div>
-                                <Label className="text-xs text-muted-foreground">Selected Layer</Label>
-                                <p className="font-semibold">{selectedObject.name}</p>
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <Label className="text-xs text-muted-foreground">Selected Layer</Label>
+                                    <p className="font-semibold">{selectedObject.name}</p>
+                                </div>
+                                <Button variant="destructive" size="sm" onClick={handleDeleteObject}>
+                                    <Trash2 className="h-4 w-4 mr-2" />
+                                    Delete
+                                </Button>
                             </div>
                             <Separator />
+                            
+                            <div className="space-y-2">
+                                <Label htmlFor="name-input" className="text-xs font-semibold">Layer Name</Label>
+                                <Input id="name-input" value={selectedObject.name} onChange={(e) => handleObjectChange(selectedObject.id, 'name', e.target.value)} />
+                            </div>
 
                             { (selectedObject.type === 'Text' || selectedObject.type === 'Button') &&
                                 <div className="space-y-2">

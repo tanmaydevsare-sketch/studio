@@ -77,7 +77,12 @@ export default function LoginPage() {
 
         localStorage.setItem('userRole', loginRole);
         alert(`Login Successful. Logged in as ${loginRole}${isDemo ? ' (Demo)' : ''}. Redirecting to dashboard...`);
-        router.push('/dashboard');
+        
+        if (loginRole === 'Instructor' || loginRole === 'Independent Instructor') {
+            router.push('/instructor/dashboard');
+        } else {
+            router.push('/dashboard');
+        }
     };
 
     return (
@@ -104,7 +109,7 @@ export default function LoginPage() {
                                     {roles.map(role => {
                                         const Icon = role.icon;
                                         return (
-                                            <SelectItem key={role.name} value={role.name}>
+                                            <SelectItem key={role.name} value={role.name} onSelect={(e: Event) => e.stopPropagation()}>
                                                 <div className="flex items-center gap-3">
                                                     <Icon className="h-5 w-5 text-muted-foreground" />
                                                     <span>{role.name} ({role.title})</span>

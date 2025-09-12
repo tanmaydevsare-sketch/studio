@@ -18,19 +18,19 @@ export default function DashboardPage() {
   useEffect(() => {
     const userRole = localStorage.getItem('userRole');
     setRole(userRole);
-    if (userRole === 'Instructor') {
+    if (userRole === 'Instructor' || userRole === 'Independent Instructor') {
       router.replace('/instructor/dashboard');
     } else {
       setLoading(false);
     }
-  }, [router]);
+  }, []);
 
   const userCourses = userProgress.map(progress => {
     const course = courses.find(c => c.id === progress.courseId);
     return { ...course, ...progress };
   }).filter(item => item.title);
 
-  if (loading || role === 'Instructor') {
+  if (loading || role === 'Instructor' || role === 'Independent Instructor') {
     return (
       <div className="flex justify-center items-center h-full">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

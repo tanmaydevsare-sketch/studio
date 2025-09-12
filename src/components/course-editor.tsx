@@ -13,7 +13,6 @@ import { Book, Settings, ArrowLeft, FileCheck, Award } from 'lucide-react';
 import { GamificationEditor } from './gamification-editor';
 import { LessonContentEditor } from './lesson-content-editor';
 import { AssessmentEditor } from './assessment-editor';
-import { ScrollArea } from './ui/scroll-area';
 import { produce } from 'immer';
 
 
@@ -48,6 +47,9 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
             gamification: initialCourse.gamification || defaultGamificationSettings,
             assessments: initialCourse.assessments || [],
         });
+        // Reset view when the course changes to avoid showing a stale lesson editor
+        setActiveView('tabs');
+        setSelectedLesson(null);
     }, [initialCourse]);
 
     const handleSave = () => {
@@ -113,8 +115,8 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             </TabsTrigger>
                         </TabsList>
                         
-                         <TabsContent value="setup" className="flex-grow overflow-y-auto">
-                            <div className="h-full overflow-y-auto">
+                         <TabsContent value="setup" className="flex-grow overflow-hidden">
+                            <div className="h-full overflow-y-auto pr-2">
                                 <CourseSetup course={course} setCourse={setCourse} />
                             </div>
                         </TabsContent>
@@ -125,16 +127,16 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                 onModulesChange={handleModulesChange}
                             />
                         </TabsContent>
-                        <TabsContent value="assessments" className="flex-grow">
-                             <div className="h-full overflow-y-auto">
+                        <TabsContent value="assessments" className="flex-grow overflow-hidden">
+                             <div className="h-full overflow-y-auto pr-2">
                                 <AssessmentEditor 
                                     assessments={course.assessments || []}
                                     onAssessmentsChange={(assessments) => setCourse(prev => ({...prev, assessments}))}
                                 />
                             </div>
                         </TabsContent>
-                        <TabsContent value="rewards" className="flex-grow">
-                             <div className="h-full overflow-y-auto">
+                        <TabsContent value="rewards" className="flex-grow overflow-hidden">
+                             <div className="h-full overflow-y-auto pr-2">
                                 <GamificationEditor 
                                     gamificationSettings={course.gamification} 
                                     onGamificationChange={(settings) => setCourse(prev => ({...prev, gamification: settings}))} 
@@ -150,7 +152,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                 Back to Course Structure
                             </Button>
                         </div>
-                        <div className="flex-grow overflow-auto">
+                        <div className="flex-grow overflow-auto pr-2">
                             <LessonContentEditor 
                                 lesson={selectedLesson!}
                                 onLessonUpdate={handleLessonUpdate}

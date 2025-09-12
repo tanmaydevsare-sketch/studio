@@ -55,8 +55,8 @@ export function ModulePreview({ module, lessonTypes, getLessonTypeDetails, onAdd
                          <span className="flex-1 font-medium truncate">{lesson.title}</span>
                          <Badge variant="outline" className="hidden sm:inline-flex capitalize">{lessonDetails.label}</Badge>
                          <span className="text-sm text-muted-foreground hidden md:inline-block">{lesson.duration} min</span>
-                         <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                             <Button variant="ghost" size="icon" onClick={() => onSelectLesson(lesson)}><Edit className="h-4 w-4" /></Button>
+                         <div className="flex items-center gap-1">
+                             <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); onSelectLesson(lesson)}}><Edit className="h-4 w-4" /></Button>
                              <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); onDeleteLesson(module.id, lesson.id)}}><Trash2 className="h-4 w-4" /></Button>
                          </div>
                      </div>
@@ -64,6 +64,25 @@ export function ModulePreview({ module, lessonTypes, getLessonTypeDetails, onAdd
                 }) : (
                     <div className="text-center py-10">
                         <p className="text-muted-foreground text-sm">This module has no lessons yet.</p>
+                         <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" className="mt-4">
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    Add Lesson
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                {lessonTypes.map(lessonType => {
+                                    const Icon = lessonType.icon;
+                                    return (
+                                        <DropdownMenuItem key={lessonType.type} onClick={() => onAddLesson(module.id, lessonType.type)}>
+                                            <Icon className="mr-2 h-4 w-4" />
+                                            <span>Add {lessonType.label}</span>
+                                        </DropdownMenuItem>
+                                    )
+                                })}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                 )}
             </CardContent>

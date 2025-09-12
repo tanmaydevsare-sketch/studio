@@ -87,7 +87,7 @@ export function ScenarioEditor() {
         y: 50,
         w: type === 'Button' ? 120 : 150,
         h: 40,
-    }
+    };
     setSceneObjects(prev => ({...prev, [newId]: newObject}));
     setSelectedObjectId(newId);
   }
@@ -214,7 +214,7 @@ export function ScenarioEditor() {
                             <div className="flex items-center justify-between">
                                 <div>
                                     <Label className="text-xs text-muted-foreground">Selected Layer</Label>
-                                    <p className="font-semibold">{selectedObject.name}</p>
+                                    <div className="font-semibold">{selectedObject.name}</div>
                                 </div>
                                 <Button variant="destructive" size="sm" onClick={handleDeleteObject}>
                                     <Trash2 className="h-4 w-4 mr-2" />

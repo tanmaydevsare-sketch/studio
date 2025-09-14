@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, createContext, useContext } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -9,12 +10,18 @@ import { Textarea } from '../ui/textarea';
 import { PlusCircle, Trash2, Square, Type, Image as ImageIcon, User as UserIcon, MousePointer, CaseSensitive, AlignHorizontalJustifyStart, AlignHorizontalJustifyEnd, AlignHorizontalJustifyCenter, AlignVerticalJustifyStart, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, SendToBack, BringToFront, Undo, Redo, Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { cn } from '@/lib/utils';
-import { useScenarioStore } from '@/stores/scenario-store';
+import { useScenarioStore, createScenarioStore } from '@/stores/scenario-store';
 import type { Scene, ScenarioObject, ScenarioContent } from '@/lib/types';
 import { DndContext, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { produce } from 'immer';
+import type { StoreApi } from 'zustand';
+import { useStore } from 'zustand';
+
+
+type ScenarioStore = ReturnType<typeof createScenarioStore>;
+const ScenarioStoreContext = createContext<ScenarioStore | null>(null);
 
 // --- Sortable Layer Item ---
 const SortableLayerItem = ({ id, children }: { id: string, children: React.ReactNode }) => {
@@ -29,7 +36,9 @@ const SortableLayerItem = ({ id, children }: { id: string, children: React.React
 
 
 const InspectorPanel = () => {
-    const { scenes, activeSceneId, selectedObjectIds, updateObject, deleteObject, addObject } = useScenarioStore(state => ({
+    const store = useContext(ScenarioStoreContext);
+    if (!store) throw new Error('Missing ScenarioStoreContext.Provider');
+    const { scenes, activeSceneId, selectedObjectIds, updateObject, deleteObject, addObject } = useStore(store, state => ({
         scenes: state.present.scenes,
         activeSceneId: state.present.activeSceneId,
         selectedObjectIds: state.present.selectedObjectIds,
@@ -123,7 +132,9 @@ const InspectorPanel = () => {
 }
 
 const AuthoringToolbar = () => {
-    const { alignObjects, moveLayers, undo, redo, past, future } = useScenarioStore(state => ({
+    const store = useContext(ScenarioStoreContext);
+    if (!store) throw new Error('Missing ScenarioStoreContext.Provider');
+    const { alignObjects, moveLayers, undo, redo, past, future } = useStore(store, state => ({
         alignObjects: state.alignObjects,
         moveLayers: state.moveLayers,
         undo: state.undo,
@@ -158,8 +169,10 @@ const AuthoringToolbar = () => {
 
 // The main UI for the editor, rendered only when the store is initialized.
 const ScenarioEditor = () => {
-    const store = useScenarioStore();
-    const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = store;
+    const store = useContext(ScenarioStoreContext);
+    if (!store) throw new Error('Missing ScenarioStoreContext.Provider');
+
+    const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = useStore(store, state => state);
     
     const activeScene = scenes[activeSceneId];
     
@@ -214,6 +227,14 @@ const ScenarioEditor = () => {
             default:
                 return null;
         }
+    }
+
+    if (!activeScene) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        );
     }
 
     return (
@@ -307,8 +328,26 @@ interface ScenarioLessonEditorProps {
 }
 
 export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
-    // This custom hook now handles initialization internally and safely.
-    useScenarioStore(content, onContentChange);
+    const storeRef = useRef<StoreApi<any>>();
+    if (!storeRef.current) {
+        storeRef.current = createScenarioStore(content);
+    }
+
+    useEffect(() => {
+        const store = storeRef.current!;
+        const unsubscribe = store.subscribe((state) => {
+             onContentChange({
+                scenes: state.present.scenes,
+                startSceneId: state.present.startSceneId,
+                variables: state.present.variables,
+            });
+        });
+        return unsubscribe;
+    }, [onContentChange]);
     
-    return <ScenarioEditor />;
+    return (
+         <ScenarioStoreContext.Provider value={storeRef.current}>
+            <ScenarioEditor />
+        </ScenarioStoreContext.Provider>
+    );
 }

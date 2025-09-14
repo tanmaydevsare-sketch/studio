@@ -186,6 +186,9 @@ const AuthoringToolbar = () => {
 export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
     const store = useScenarioStore();
     const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = store;
+    
+    // This is the guard clause. It checks if the store is initialized.
+    // `scenes[activeSceneId]` will be undefined on the first render before StoreInitializer runs.
     const activeScene = scenes[activeSceneId];
     
     const sensors = useSensors(

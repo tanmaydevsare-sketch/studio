@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
-import { PlusCircle, Trash2, GripVertical, ArrowRight } from "lucide-react";
+import { PlusCircle, Trash2, GripVertical } from "lucide-react";
 import { ScrollArea } from '../ui/scroll-area';
 
 interface MatchPair {
@@ -69,7 +69,7 @@ export function DragDropLessonEditor({ content, onContentChange }: DragDropLesso
                     <CardContent>
                         <ScrollArea className="h-[40vh] pr-4">
                             <div className="space-y-4">
-                                {pairs.map((pair, index) => (
+                                {pairs.map((pair) => (
                                     <div key={pair.id} className="flex items-center gap-2 p-2 border rounded-lg bg-muted/50">
                                         <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
                                         <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2 items-center">

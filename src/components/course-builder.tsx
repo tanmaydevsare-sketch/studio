@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, FileQuestion, BrainCircuit, Layers, BookCopy, Clapperboard, Package } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ScrollArea } from './ui/scroll-area';
 import { ModulePreview } from './module-preview';
 import { cn } from '@/lib/utils';
@@ -42,7 +42,19 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
     const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
     const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
     const [editingValue, setEditingValue] = useState('');
-    const [selectedModule, setSelectedModule] = useState<Module | null>(course.modules[0] || null);
+    const [selectedModule, setSelectedModule] = useState<Module | null>(null);
+
+    useEffect(() => {
+        // This ensures the selected module is updated if the parent course data changes
+        // For example, after an AI generation.
+        if (course.modules.length > 0 && !selectedModule) {
+            setSelectedModule(course.modules[0]);
+        } else if (selectedModule) {
+            const stillExists = course.modules.find(m => m.id === selectedModule.id);
+            setSelectedModule(stillExists || course.modules[0] || null);
+        }
+    }, [course.modules, selectedModule]);
+
 
     const handleAddModule = () => {
         const newModule: Module = {
@@ -81,15 +93,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
         });
         
         onModulesChange(newModules);
-        
-        // Find the updated module and set it as selected to refresh the preview
-        const updatedModule = newModules.find(m => m.id === moduleId);
-        if (updatedModule) {
-            setSelectedModule(updatedModule);
-        }
-
-        // Immediately open the editor for the new lesson
-        onSelectLesson(newLesson);
+        onSelectLesson(newLesson); // Go straight to the editor
     };
 
     const handleDeleteLesson = (moduleId: string, lessonId: string) => {

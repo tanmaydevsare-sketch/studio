@@ -2,19 +2,19 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { Course, Lesson, Module } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CourseSetup } from '@/components/course-setup';
 import { CourseBuilder } from '@/components/course-builder';
-import { Book, Settings, ArrowLeft, FileCheck, Award } from 'lucide-react';
+import { Book, Settings, ArrowLeft, FileCheck, Award, Save } from 'lucide-react';
 import { GamificationEditor } from './gamification-editor';
 import { LessonContentEditor } from './lesson-content-editor';
 import { AssessmentEditor } from './assessment-editor';
 import { produce } from 'immer';
-
+import { useDebouncedCallback } from 'use-debounce';
 
 interface CourseEditorProps {
     course: Course;
@@ -40,19 +40,36 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
     const [course, setCourse] = useState<Course>(initialCourse);
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
     const [activeView, setActiveView] = useState<'tabs' | 'lessonEditor'>('tabs');
-
+    const [isSaving, setIsSaving] = useState(false);
+    const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    
+    // This effect ensures that if a new course is passed in, the editor's state updates.
     useEffect(() => {
         setCourse({
             ...initialCourse,
             gamification: initialCourse.gamification || defaultGamificationSettings,
             assessments: initialCourse.assessments || [],
         });
-        // Reset view when the course changes to avoid showing a stale lesson editor
+        // Reset view when the course changes
         setActiveView('tabs');
         setSelectedLesson(null);
     }, [initialCourse]);
 
-    const handleSave = () => {
+
+    const triggerSaveIndicator = useDebouncedCallback(() => {
+        setIsSaving(true);
+        if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+        saveTimeoutRef.current = setTimeout(() => {
+            setIsSaving(false);
+        }, 1000);
+    }, 300);
+
+    const handleCourseChange = (newCourseData: Partial<Course>) => {
+        setCourse(prev => ({...prev, ...newCourseData}));
+        triggerSaveIndicator();
+    }
+    
+    const handleSaveAndClose = () => {
         onSave(course);
     };
     
@@ -66,8 +83,8 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
         setActiveView('tabs');
     }
     
-    const handleLessonUpdate = (updatedLesson: Lesson) => {
-        const newCourse = produce(course, draft => {
+    const handleLessonUpdate = useCallback((updatedLesson: Lesson) => {
+        setCourse(produce(draft => {
             for (const module of draft.modules) {
                 const lessonIndex = module.lessons.findIndex(l => l.id === updatedLesson.id);
                 if (lessonIndex !== -1) {
@@ -75,22 +92,31 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                     break;
                 }
             }
-        });
-        setCourse(newCourse);
-    };
+        }));
+        triggerSaveIndicator();
+    }, [triggerSaveIndicator]);
 
-    const handleModulesChange = (modules: Module[]) => {
+    const handleModulesChange = useCallback((modules: Module[]) => {
         setCourse(prev => ({...prev, modules}));
-    }
+        triggerSaveIndicator();
+    }, [triggerSaveIndicator]);
 
 
     return (
         <div className="flex flex-col h-full">
-            <DialogHeader>
-                <DialogTitle className="text-2xl font-bold font-heading tracking-tight">{course.title}</DialogTitle>
-                <DialogDescription>
-                    {activeView === 'tabs' ? 'Use the tabs below to build and configure your course.' : `Editing Lesson: ${selectedLesson?.title}`}
-                </DialogDescription>
+            <DialogHeader className="flex-row justify-between items-center">
+                <div>
+                    <DialogTitle className="text-2xl font-bold font-heading tracking-tight">{course.title}</DialogTitle>
+                    <DialogDescription>
+                        {activeView === 'tabs' ? 'Use the tabs below to build and configure your course.' : `Editing Lesson: ${selectedLesson?.title}`}
+                    </DialogDescription>
+                </div>
+                 {isSaving && (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground mr-4">
+                        <Save className="h-4 w-4 animate-pulse" />
+                        <span>Saving...</span>
+                    </div>
+                )}
             </DialogHeader>
 
             <div className="flex-grow min-h-0 py-4">
@@ -117,7 +143,10 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                         
                          <TabsContent value="setup" className="flex-grow overflow-hidden">
                             <div className="h-full overflow-y-auto pr-2">
-                                <CourseSetup course={course} setCourse={setCourse} />
+                                <CourseSetup 
+                                    course={course} 
+                                    onCourseChange={(data) => handleCourseChange(data)} 
+                                />
                             </div>
                         </TabsContent>
                         <TabsContent value="structure" className="flex-grow overflow-hidden">
@@ -131,7 +160,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                              <div className="h-full overflow-y-auto pr-2">
                                 <AssessmentEditor 
                                     assessments={course.assessments || []}
-                                    onAssessmentsChange={(assessments) => setCourse(prev => ({...prev, assessments}))}
+                                    onAssessmentsChange={(assessments) => handleCourseChange({assessments})}
                                 />
                             </div>
                         </TabsContent>
@@ -139,7 +168,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                              <div className="h-full overflow-y-auto pr-2">
                                 <GamificationEditor 
                                     gamificationSettings={course.gamification} 
-                                    onGamificationChange={(settings) => setCourse(prev => ({...prev, gamification: settings}))} 
+                                    onGamificationChange={(settings) => handleCourseChange({gamification: settings})} 
                                 />
                             </div>
                         </TabsContent>
@@ -164,7 +193,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
 
             <DialogFooter className="border-t pt-4">
                 <Button variant="secondary" onClick={onClose}>Cancel</Button>
-                <Button onClick={handleSave}>Save and Close</Button>
+                <Button onClick={handleSaveAndClose}>Save and Close</Button>
             </DialogFooter>
         </div>
     );

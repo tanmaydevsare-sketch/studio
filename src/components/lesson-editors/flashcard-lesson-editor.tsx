@@ -61,7 +61,7 @@ export function FlashcardLessonEditor({ content, onContentChange }: FlashcardLes
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {cards.map(card => (
-                    <Card key={card.id} className="relative group flex flex-col">
+                    <Card key={card.id} className="relative group flex flex-col aspect-[3/4]">
                         <Button 
                             variant="destructive" 
                             size="icon" 
@@ -77,7 +77,7 @@ export function FlashcardLessonEditor({ content, onContentChange }: FlashcardLes
                                     id={`front-${card.id}`}
                                     value={card.front}
                                     onChange={e => updateCard(card.id, 'front', e.target.value)}
-                                    className="min-h-24 flex-grow"
+                                    className="h-full flex-grow resize-none"
                                 />
                             </div>
                              <div className="space-y-1 flex-grow flex flex-col">
@@ -86,7 +86,7 @@ export function FlashcardLessonEditor({ content, onContentChange }: FlashcardLes
                                     id={`back-${card.id}`}
                                     value={card.back}
                                     onChange={e => updateCard(card.id, 'back', e.target.value)}
-                                    className="min-h-24 flex-grow"
+                                    className="h-full flex-grow resize-none"
                                 />
                             </div>
                         </CardContent>

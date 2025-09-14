@@ -1,13 +1,13 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from '../ui/textarea';
-import { PlusCircle, Trash2, ArrowRight, Square, Type } from "lucide-react";
+import { PlusCircle, Trash2, Square, Type } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { cn } from '@/lib/utils';
 import { produce } from 'immer';
@@ -136,8 +136,14 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
     const [activeSceneId, setActiveSceneId] = useState<string>(scenario.startSceneId);
     const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
 
-    const selectedObject = selectedObjectId ? scenario.scenes[activeSceneId]?.objects[selectedObjectId] : null;
+    const activeScene = scenario.scenes[activeSceneId];
+    const selectedObject = selectedObjectId ? activeScene?.objects[selectedObjectId] : null;
 
+    const handleUpdate = (newScenario: ScenarioContent) => {
+        setScenario(newScenario);
+        onContentChange(newScenario);
+    }
+    
     const handleAddScene = () => {
         const newId = `scene-${Date.now()}`;
         const newScene: Scene = { id: newId, name: `New Scene ${Object.keys(scenario.scenes).length + 1}`, objects: {} };
@@ -145,9 +151,8 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         const newScenario = produce(scenario, draft => {
             draft.scenes[newId] = newScene;
         });
-        setScenario(newScenario);
+        handleUpdate(newScenario);
         setActiveSceneId(newId);
-        onContentChange(newScenario);
     };
     
     const handleDeleteScene = (sceneId: string) => {
@@ -159,9 +164,6 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                 if (draft.startSceneId === sceneId) {
                     draft.startSceneId = Object.keys(draft.scenes)[0];
                 }
-                if (activeSceneId === sceneId) {
-                    setActiveSceneId(Object.keys(draft.scenes)[0]);
-                }
                 // Also need to remove actions pointing to the deleted scene
                 for (const scene of Object.values(draft.scenes)) {
                     for (const object of Object.values(scene.objects)) {
@@ -172,8 +174,12 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                 }
             }
         });
-        setScenario(newScenario);
-        onContentChange(newScenario);
+
+        handleUpdate(newScenario);
+        // If the active scene was deleted, switch to the new start scene
+        if (activeSceneId === sceneId) {
+            setActiveSceneId(newScenario.startSceneId);
+        }
     };
     
     const handleAddObject = (type: 'text' | 'button') => {
@@ -188,9 +194,8 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
               draft.scenes[activeSceneId].objects[newId] = newObject;
             }
         });
-        setScenario(newScenario);
+        handleUpdate(newScenario);
         setSelectedObjectId(newId);
-        onContentChange(newScenario);
     };
     
     const handleObjectChange = (id: string, newProps: Partial<SceneObject>) => {
@@ -199,8 +204,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                 Object.assign(draft.scenes[activeSceneId].objects[id], newProps);
             }
         });
-        setScenario(newScenario);
-        onContentChange(newScenario);
+        handleUpdate(newScenario);
     };
 
     const handleDeleteObject = (id: string) => {
@@ -209,9 +213,8 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                 delete draft.scenes[activeSceneId].objects[id];
             }
         });
-        setScenario(newScenario);
+        handleUpdate(newScenario);
         setSelectedObjectId(null);
-        onContentChange(newScenario);
     };
 
     const handleObjectActionChange = (objectId: string, action: SceneObject['action']) => {
@@ -220,8 +223,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                 draft.scenes[activeSceneId].objects[objectId].action = action;
             }
         });
-        setScenario(newScenario);
-        onContentChange(newScenario);
+        handleUpdate(newScenario);
     }
 
     return (
@@ -234,8 +236,8 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                 <div className="grid grid-cols-12 gap-4 h-[65vh] border rounded-lg p-2 bg-muted/20">
                     {/* Left Panel: Scenes & Layers */}
                     <div className="col-span-3 space-y-4 flex flex-col">
-                        <Card className="flex-1 flex flex-col">
-                            <CardHeader className="p-2 border-b">
+                        <Card className="flex-1 flex flex-col min-h-0">
+                            <CardHeader className="p-2 border-b flex-shrink-0">
                                 <CardTitle className="text-base flex items-center justify-between">
                                     Scenes
                                     <Button size="icon" variant="ghost" className="h-7 w-7" onClick={handleAddScene}><PlusCircle className="h-4 w-4"/></Button>
@@ -257,10 +259,10 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                                 ))}
                             </CardContent>
                         </Card>
-                        <Card className="flex-1 flex flex-col">
-                            <CardHeader className="p-2 border-b"><CardTitle className="text-base">Layers</CardTitle></CardHeader>
+                        <Card className="flex-1 flex flex-col min-h-0">
+                            <CardHeader className="p-2 border-b flex-shrink-0"><CardTitle className="text-base">Layers</CardTitle></CardHeader>
                              <CardContent className="p-2 flex-1 overflow-y-auto">
-                                 {scenario.scenes[activeSceneId] && Object.values(scenario.scenes[activeSceneId].objects).map(obj => (
+                                 {activeScene && Object.values(activeScene.objects).map(obj => (
                                       <div key={obj.id} className={cn("flex items-center gap-2 p-2 rounded-md cursor-pointer", selectedObjectId === obj.id ? 'bg-primary/10' : 'hover:bg-accent/50')} onClick={() => setSelectedObjectId(obj.id)}>
                                           {obj.type === 'text' && <Type className="h-4 w-4"/>}
                                           {obj.type === 'button' && <Square className="h-4 w-4"/>}
@@ -273,7 +275,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
 
                     {/* Center Panel: Canvas */}
                     <div className="col-span-6 relative bg-background border rounded-md" onClick={() => setSelectedObjectId(null)}>
-                        {scenario.scenes[activeSceneId] && Object.values(scenario.scenes[activeSceneId].objects).map(obj => (
+                        {activeScene && Object.values(activeScene.objects).map(obj => (
                             <div 
                                 key={obj.id}
                                 className={cn("absolute cursor-move p-2", selectedObjectId === obj.id && "outline-dashed outline-1 outline-primary ring-2 ring-primary/20")}

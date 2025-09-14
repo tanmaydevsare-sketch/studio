@@ -14,16 +14,14 @@ import { Dispatch, SetStateAction } from 'react';
 
 interface CourseSetupProps {
     course: Course;
-    setCourse: Dispatch<SetStateAction<Course>>;
+    onCourseChange: (data: Partial<Course>) => void;
 }
 
-export function CourseSetup({ course, setCourse }: CourseSetupProps) {
+export function CourseSetup({ course, onCourseChange }: CourseSetupProps) {
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
-        setCourse(prevCourse => {
-            return { ...prevCourse, [name]: value };
-        });
+        onCourseChange({ [name]: value });
     };
 
     return (

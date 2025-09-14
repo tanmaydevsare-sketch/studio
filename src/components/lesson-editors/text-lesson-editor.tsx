@@ -12,7 +12,7 @@ interface TextLessonEditorProps {
 }
 
 export function TextLessonEditor({ content, onContentChange }: TextLessonEditorProps) {
-    const textContent = content || '';
+    const textContent = typeof content === 'string' ? content : '';
     
     const handleTextChange = (value: string) => {
         onContentChange(value);

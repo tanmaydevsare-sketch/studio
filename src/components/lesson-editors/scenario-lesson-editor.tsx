@@ -188,7 +188,17 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
     const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = store;
     
     // This is the guard clause. It checks if the store is initialized.
-    // `scenes[activeSceneId]` will be undefined on the first render before StoreInitializer runs.
+    if (!store.present.scenes[store.present.activeSceneId]) {
+        return (
+            <>
+                <StoreInitializer content={content} onContentChange={onContentChange} />
+                <div className="flex items-center justify-center h-full">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+            </>
+        );
+    }
+    
     const activeScene = scenes[activeSceneId];
     
     const sensors = useSensors(
@@ -244,17 +254,6 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
             default:
                 return null;
         }
-    }
-
-    if (!activeScene) {
-        return (
-            <>
-                <StoreInitializer content={content} onContentChange={onContentChange} />
-                <div className="flex items-center justify-center h-full">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-            </>
-        );
     }
 
     return (
@@ -342,5 +341,3 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         </>
     )
 }
-
-    

@@ -1,10 +1,10 @@
 
+
 'use client';
 
 import { createStore, useStore, type StoreApi } from 'zustand';
 import { produce } from 'immer';
 import type { ScenarioContent, Scene, ScenarioObject } from '@/lib/types';
-import { arrayMove } from '@dnd-kit/sortable';
 import { createContext, useContext } from 'react';
 
 export type ScenarioState = {
@@ -57,26 +57,35 @@ export const createScenarioStore = (initialContent?: ScenarioContent) => {
                     future: []
                 }));
             } else {
-                set(state => ({ present: newPresent }));
+                 // Even if the state is the same, we might need to update for transient state changes
+                set({ present: newPresent });
             }
         };
 
         const initialState: ScenarioState = {
-            ...(initialContent && initialContent.scenes ? initialContent : defaultContent),
+            ...(initialContent && initialContent.scenes && Object.keys(initialContent.scenes).length > 0 ? initialContent : defaultContent),
             activeSceneId: initialContent?.startSceneId || defaultContent.startSceneId,
             selectedObjectIds: [],
         };
+        
+        // Ensure activeSceneId is valid
+        if (!initialState.scenes[initialState.activeSceneId]) {
+            initialState.activeSceneId = initialState.startSceneId;
+        }
 
         return {
             past: [],
             present: initialState,
             future: [],
             load: (content: ScenarioContent) => {
-                const newPresent = {
-                    ...(content && content.scenes ? content : defaultContent),
+                const newPresent: ScenarioState = {
+                    ...(content && content.scenes && Object.keys(content.scenes).length > 0 ? content : defaultContent),
                     activeSceneId: content?.startSceneId || defaultContent.startSceneId,
                     selectedObjectIds: [],
                 };
+                 if (!newPresent.scenes[newPresent.activeSceneId]) {
+                    newPresent.activeSceneId = newPresent.startSceneId;
+                }
                 set({
                     past: [],
                     present: newPresent,
@@ -270,6 +279,3 @@ export const useScenarioStore = () => {
     }
     return useStore(store);
 }
-    
-
-    

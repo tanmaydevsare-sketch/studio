@@ -7,7 +7,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from '../ui/textarea';
-import { PlusCircle, Trash2, Square, Type, Image as ImageIcon, User as UserIcon, MousePointer, CaseSensitive, AlignHorizontalJustifyStart, AlignHorizontalJustifyEnd, AlignHorizontalJustifyCenter, AlignVerticalJustifyStart, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, SendToBack, BringToFront, Undo, Redo } from "lucide-react";
+import { PlusCircle, Trash2, Square, Type, Image as ImageIcon, User as UserIcon, MousePointer, CaseSensitive, AlignHorizontalJustifyStart, AlignHorizontalJustifyEnd, AlignHorizontalJustifyCenter, AlignVerticalJustifyStart, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, SendToBack, BringToFront, Undo, Redo, Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { cn } from '@/lib/utils';
 import { useScenarioStore } from '@/stores/scenario-store';
@@ -243,6 +243,16 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         }
     }
 
+    if (!activeScene) {
+        return (
+            <>
+                <StoreInitializer content={content} onContentChange={onContentChange} />
+                <div className="flex items-center justify-center h-full">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+            </>
+        );
+    }
 
     return (
         <>
@@ -329,3 +339,5 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         </>
     )
 }
+
+    

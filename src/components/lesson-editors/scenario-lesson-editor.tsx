@@ -55,7 +55,7 @@ const InspectorPanel = ({ selectedObject, scenes, onObjectChange, onDeleteObject
         return (
             <div className="text-center text-sm text-muted-foreground pt-10">
                 <p className="font-semibold">Add to Scene</p>
-                <p className="text-xs mt-1 mb-4">Select an object on the canvas to edit its properties, or add a new one.</p>
+                <p className="text-xs mt-1 mb-4">Add new objects to the currently selected scene.</p>
                 <div className="space-y-2">
                     <Button variant="outline" className="w-full justify-start" onClick={() => onAddObject('text')}>
                         <Type className="mr-2 h-4 w-4"/> Add Text
@@ -121,7 +121,7 @@ const InspectorPanel = ({ selectedObject, scenes, onObjectChange, onDeleteObject
                 </div>
             )}
 
-            <Button variant="destructive" onClick={() => onDeleteObject(selectedObject.id)} className="w-full">
+            <Button variant="destructive" onClick={() => onDeleteObject(selectedObject.id)} className="w-full mt-4">
                 <Trash2 className="mr-2 h-4 w-4"/> Delete Object
             </Button>
         </div>
@@ -217,7 +217,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
     }
 
     return (
-        <Card className="h-full">
+        <Card className="h-full border-0 shadow-none">
             <CardHeader>
                 <CardTitle>Interactive Scenario Builder</CardTitle>
                 <CardDescription>Create branching scenarios with multiple scenes, text, and buttons.</CardDescription>
@@ -225,8 +225,8 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
             <CardContent>
                 <div className="grid grid-cols-12 gap-4 h-[65vh] border rounded-lg p-2 bg-muted/20">
                     {/* Left Panel: Scenes & Layers */}
-                    <div className="col-span-3 space-y-4">
-                        <Card className="h-1/2 flex flex-col">
+                    <div className="col-span-3 space-y-4 flex flex-col">
+                        <Card className="flex-1 flex flex-col">
                             <CardHeader className="p-2 border-b">
                                 <CardTitle className="text-base flex items-center justify-between">
                                     Scenes
@@ -249,7 +249,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                                 ))}
                             </CardContent>
                         </Card>
-                        <Card className="h-1/2 flex flex-col">
+                        <Card className="flex-1 flex flex-col">
                             <CardHeader className="p-2 border-b"><CardTitle className="text-base">Layers</CardTitle></CardHeader>
                              <CardContent className="p-2 flex-1 overflow-y-auto">
                                  {scenario.scenes[activeSceneId] && Object.values(scenario.scenes[activeSceneId].objects).map(obj => (

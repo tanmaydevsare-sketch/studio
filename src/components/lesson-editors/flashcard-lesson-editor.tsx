@@ -62,32 +62,32 @@ export function FlashcardLessonEditor({ content, onContentChange }: FlashcardLes
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {cards.map(card => (
-                    <Card key={card.id} className="relative group">
+                    <Card key={card.id} className="relative group flex flex-col">
                         <Button 
                             variant="destructive" 
                             size="icon" 
-                            className="absolute -top-3 -right-3 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="absolute -top-3 -right-3 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity z-10"
                             onClick={() => deleteCard(card.id)}
                         >
                             <Trash2 className="h-4 w-4" />
                         </Button>
-                        <CardContent className="p-4 space-y-3">
-                            <div className="space-y-1">
+                        <CardContent className="p-4 space-y-3 flex-grow flex flex-col">
+                            <div className="space-y-1 flex-grow flex flex-col">
                                 <Label htmlFor={`front-${card.id}`}>Front</Label>
                                 <Textarea 
                                     id={`front-${card.id}`}
                                     value={card.front}
                                     onChange={e => updateCard(card.id, 'front', e.target.value)}
-                                    className="min-h-24"
+                                    className="min-h-24 flex-grow"
                                 />
                             </div>
-                             <div className="space-y-1">
+                             <div className="space-y-1 flex-grow flex flex-col">
                                 <Label htmlFor={`back-${card.id}`}>Back</Label>
                                 <Textarea 
                                     id={`back-${card.id}`}
                                     value={card.back}
                                     onChange={e => updateCard(card.id, 'back', e.target.value)}
-                                    className="min-h-24"
+                                    className="min-h-24 flex-grow"
                                 />
                             </div>
                         </CardContent>

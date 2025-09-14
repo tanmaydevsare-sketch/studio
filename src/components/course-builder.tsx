@@ -72,6 +72,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
             type: type,
             content: {}, // Initialize with empty content object
         };
+        
         const newModules = produce(modules, draft => {
             const module = draft.find(m => m.id === moduleId);
             if(module) {
@@ -80,11 +81,15 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
         });
         
         onModulesChange(newModules);
+        
         // Find the updated module and set it as selected to refresh the preview
         const updatedModule = newModules.find(m => m.id === moduleId);
         if (updatedModule) {
             setSelectedModule(updatedModule);
         }
+
+        // Immediately open the editor for the new lesson
+        onSelectLesson(newLesson);
     };
 
     const handleDeleteLesson = (moduleId: string, lessonId: string) => {

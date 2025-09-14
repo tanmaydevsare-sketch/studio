@@ -6,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Button } from '../ui/button';
-import { PlusCircle, Trash2, HelpCircle, Info, MoveRight } from 'lucide-react';
+import { PlusCircle, Trash2, HelpCircle, Info, MoveRight, UploadCloud } from 'lucide-react';
 import { Slider } from '../ui/slider';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 
 type InteractionType = 'quiz' | 'info' | 'jump';
 interface Interaction {
@@ -31,13 +32,24 @@ const formatTime = (seconds: number) => {
 };
 
 export function InteractiveVideoEditor({ content, onContentChange }: InteractiveVideoEditorProps) {
-    const [videoUrl, setVideoUrl] = useState(content?.videoUrl || '');
+    const [videoSource, setVideoSource] = useState(content?.videoSource || '');
+    const [sourceType, setSourceType] = useState(content?.sourceType || 'url');
     const [duration, setDuration] = useState(content?.duration || 300); // Default 5 mins
     const [interactions, setInteractions] = useState<Interaction[]>(content?.interactions || []);
     const [selectedInteraction, setSelectedInteraction] = useState<Interaction | null>(null);
 
     const updateContent = (updates: any) => {
-        onContentChange({ videoUrl, duration, interactions, ...updates });
+        onContentChange({ videoSource, sourceType, duration, interactions, ...updates });
+    };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            // In a real app, you would upload the file here and get a URL
+            const localUrl = URL.createObjectURL(file);
+            setVideoSource(localUrl);
+            updateContent({ videoSource: localUrl, sourceType: 'upload' });
+        }
     };
 
     const addInteraction = (type: InteractionType) => {
@@ -80,22 +92,42 @@ export function InteractiveVideoEditor({ content, onContentChange }: Interactive
             <Card>
                 <CardHeader>
                     <CardTitle>Interactive Video Setup</CardTitle>
-                    <CardDescription>Provide the video URL and set its total duration.</CardDescription>
+                    <CardDescription>Upload a video or provide a URL, then add interactive elements.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="video-url">Video URL</Label>
-                        <Input
-                            id="video-url"
-                            placeholder="https://www.youtube.com/watch?v=..."
-                            value={videoUrl}
-                            onChange={e => {
-                                setVideoUrl(e.target.value);
-                                updateContent({ videoUrl: e.target.value });
-                            }}
-                        />
-                    </div>
-                     {videoUrl && (
+                    <Tabs defaultValue={sourceType} onValueChange={setSourceType} className="w-full">
+                        <TabsList className="grid w-full grid-cols-2">
+                            <TabsTrigger value="url">URL</TabsTrigger>
+                            <TabsTrigger value="upload">Upload</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="url" className="mt-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="video-url">Video URL (e.g., YouTube, Vimeo)</Label>
+                                <Input
+                                    id="video-url"
+                                    placeholder="https://www.youtube.com/watch?v=..."
+                                    value={sourceType === 'url' ? videoSource : ''}
+                                    onChange={e => {
+                                        setVideoSource(e.target.value);
+                                        updateContent({ videoSource: e.target.value, sourceType: 'url' });
+                                    }}
+                                />
+                            </div>
+                        </TabsContent>
+                         <TabsContent value="upload" className="mt-4">
+                             <div className="flex items-center justify-center w-full">
+                                <label htmlFor="video-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted/80">
+                                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <UploadCloud className="w-8 h-8 mb-2 text-muted-foreground" />
+                                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                        <p className="text-xs text-muted-foreground">MP4, MOV, etc.</p>
+                                    </div>
+                                    <Input id="video-upload" type="file" className="hidden" onChange={handleFileChange} accept="video/*" />
+                                </label>
+                            </div> 
+                        </TabsContent>
+                    </Tabs>
+                     {videoSource && (
                         <div className="aspect-video bg-muted rounded-lg border flex items-center justify-center">
                             <p className="text-muted-foreground text-sm">Video preview would be shown here.</p>
                         </div>

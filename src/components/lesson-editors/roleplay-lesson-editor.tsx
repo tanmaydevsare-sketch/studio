@@ -8,6 +8,7 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
 import { PlusCircle, Trash2, Bot, User } from "lucide-react";
+import { ScrollArea } from '../ui/scroll-area';
 
 interface Character {
     id: string;
@@ -29,14 +30,14 @@ export function RoleplayLessonEditor({ content, onContentChange }: RoleplayLesso
     const [initialPrompt, setInitialPrompt] = useState(content?.initialPrompt || "I'm not happy with my purchase. I want a refund.");
 
     const updateContent = (updates: any) => {
-        onContentChange({ ...content, ...updates });
+        onContentChange({ scenario, characters, initialPrompt, ...updates });
     };
 
     const addCharacter = () => {
         const newChar: Character = {
             id: `char-${Date.now()}`,
             name: 'New Character',
-            isAI: false
+            isAI: true
         };
         const newCharacters = [...characters, newChar];
         setCharacters(newCharacters);
@@ -76,7 +77,7 @@ export function RoleplayLessonEditor({ content, onContentChange }: RoleplayLesso
                         />
                     </div>
                      <div>
-                        <Label htmlFor="initial-prompt">AI's Opening Line</Label>
+                        <Label htmlFor="initial-prompt">Bot's Opening Line</Label>
                         <Textarea 
                             id="initial-prompt"
                              value={initialPrompt}
@@ -84,7 +85,7 @@ export function RoleplayLessonEditor({ content, onContentChange }: RoleplayLesso
                                 setInitialPrompt(e.target.value);
                                 updateContent({ initialPrompt: e.target.value });
                             }}
-                            placeholder="What does the AI say to start the conversation?"
+                            placeholder="What does the bot say to start the conversation?"
                         />
                     </div>
                 </CardContent>
@@ -92,28 +93,32 @@ export function RoleplayLessonEditor({ content, onContentChange }: RoleplayLesso
             <Card>
                 <CardHeader>
                     <CardTitle>Characters</CardTitle>
-                    <CardDescription>Define the characters in this roleplay. One must be controlled by the user, the others by AI.</CardDescription>
+                    <CardDescription>Define the characters in this roleplay. The user will play one role, and bots will play the others.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    {characters.map(char => (
-                         <div key={char.id} className="flex items-center gap-2 p-2 border rounded-lg">
-                             <div className="p-2 bg-muted rounded-md">
-                                 {char.isAI ? <Bot className="h-5 w-5" /> : <User className="h-5 w-5" />}
-                             </div>
-                             <Input
-                                value={char.name}
-                                onChange={e => updateCharacter(char.id, e.target.value)}
-                                className="flex-1"
-                             />
-                             <Button variant="ghost" size="icon" onClick={() => deleteCharacter(char.id)} disabled={characters.length <= 2}>
-                                 <Trash2 className="h-4 w-4" />
-                             </Button>
-                         </div>
-                    ))}
+                    <ScrollArea className="h-48 pr-4">
+                        <div className="space-y-3">
+                            {characters.map(char => (
+                                <div key={char.id} className="flex items-center gap-2 p-2 border rounded-lg">
+                                    <div className="p-2 bg-muted rounded-md">
+                                        {char.isAI ? <Bot className="h-5 w-5" /> : <User className="h-5 w-5" />}
+                                    </div>
+                                    <Input
+                                        value={char.name}
+                                        onChange={e => updateCharacter(char.id, e.target.value)}
+                                        className="flex-1"
+                                    />
+                                    <Button variant="ghost" size="icon" onClick={() => deleteCharacter(char.id)} disabled={characters.length <= 2}>
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
+                    </ScrollArea>
                     <Button variant="outline" onClick={addCharacter}>
                         <PlusCircle className="mr-2 h-4 w-4" /> Add Character
                     </Button>
-                     <p className="text-xs text-muted-foreground pt-2">Note: For now, the roleplay simulator is a placeholder. This editor defines the structure for future AI implementation.</p>
+                     <p className="text-xs text-muted-foreground pt-2">Note: The roleplay simulator is a placeholder. This editor defines the structure for the conversation.</p>
                 </CardContent>
             </Card>
         </div>

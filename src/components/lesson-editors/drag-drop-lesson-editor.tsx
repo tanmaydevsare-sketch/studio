@@ -7,6 +7,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { PlusCircle, Trash2, GripVertical, ArrowRight } from "lucide-react";
+import { ScrollArea } from '../ui/scroll-area';
 
 interface MatchPair {
     id: string;
@@ -65,33 +66,37 @@ export function DragDropLessonEditor({ content, onContentChange }: DragDropLesso
                     <CardHeader>
                         <CardTitle className="text-lg">Matching Pairs</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        {pairs.map((pair, index) => (
-                             <div key={pair.id} className="flex items-center gap-2 p-2 border rounded-lg bg-muted/50">
-                                <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
-                                <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2 items-center">
-                                    <div className="space-y-1">
-                                        <Label htmlFor={`prompt-${pair.id}`} className="text-xs">Prompt (Draggable)</Label>
-                                        <Input 
-                                            id={`prompt-${pair.id}`}
-                                            value={pair.prompt}
-                                            onChange={e => updatePair(pair.id, 'prompt', e.target.value)}
-                                        />
+                    <CardContent>
+                        <ScrollArea className="h-[40vh] pr-4">
+                            <div className="space-y-4">
+                                {pairs.map((pair, index) => (
+                                    <div key={pair.id} className="flex items-center gap-2 p-2 border rounded-lg bg-muted/50">
+                                        <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
+                                        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2 items-center">
+                                            <div className="space-y-1">
+                                                <Label htmlFor={`prompt-${pair.id}`} className="text-xs">Prompt (Draggable)</Label>
+                                                <Input 
+                                                    id={`prompt-${pair.id}`}
+                                                    value={pair.prompt}
+                                                    onChange={e => updatePair(pair.id, 'prompt', e.target.value)}
+                                                />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <Label htmlFor={`answer-${pair.id}`} className="text-xs">Answer (Target)</Label>
+                                                <Input 
+                                                    id={`answer-${pair.id}`}
+                                                    value={pair.answer}
+                                                    onChange={e => updatePair(pair.id, 'answer', e.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+                                        <Button variant="ghost" size="icon" onClick={() => deletePair(pair.id)}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
                                     </div>
-                                    <div className="space-y-1">
-                                         <Label htmlFor={`answer-${pair.id}`} className="text-xs">Answer (Target)</Label>
-                                        <Input 
-                                            id={`answer-${pair.id}`}
-                                            value={pair.answer}
-                                            onChange={e => updatePair(pair.id, 'answer', e.target.value)}
-                                        />
-                                    </div>
-                                </div>
-                                <Button variant="ghost" size="icon" onClick={() => deletePair(pair.id)}>
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
-                             </div>
-                        ))}
+                                ))}
+                            </div>
+                        </ScrollArea>
                     </CardContent>
                 </Card>
             )}

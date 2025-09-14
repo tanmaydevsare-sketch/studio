@@ -1,13 +1,13 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from '../ui/textarea';
-import { PlusCircle, Trash2, GripVertical, ArrowRight, Layers, Square, Type, Image as ImageIcon, MousePointerClick, Eye, Settings } from "lucide-react";
+import { PlusCircle, Trash2, ArrowRight, Square, Type } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { cn } from '@/lib/utils';
 import { produce } from 'immer';
@@ -103,7 +103,7 @@ const InspectorPanel = ({ selectedObject, scenes, onObjectChange, onDeleteObject
             
             {selectedObject.type === 'button' && (
                 <div className="space-y-2 border-t pt-4">
-                    <Label className="flex items-center gap-2"><MousePointerClick className="h-4 w-4"/> Action</Label>
+                    <Label className="flex items-center gap-2"> Action</Label>
                     <Select
                         value={selectedObject.action?.targetSceneId || ''}
                         onValueChange={(targetSceneId) => onObjectActionChange(selectedObject.id, targetSceneId ? { type: 'goToScene', targetSceneId } : undefined)}
@@ -136,26 +136,24 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
     const [activeSceneId, setActiveSceneId] = useState<string>(scenario.startSceneId);
     const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
 
-    useEffect(() => {
-        onContentChange(scenario);
-    }, [scenario, onContentChange]);
-
     const selectedObject = selectedObjectId ? scenario.scenes[activeSceneId]?.objects[selectedObjectId] : null;
 
     const handleAddScene = () => {
         const newId = `scene-${Date.now()}`;
         const newScene: Scene = { id: newId, name: `New Scene ${Object.keys(scenario.scenes).length + 1}`, objects: {} };
 
-        setScenario(produce(draft => {
+        const newScenario = produce(scenario, draft => {
             draft.scenes[newId] = newScene;
-        }));
+        });
+        setScenario(newScenario);
         setActiveSceneId(newId);
+        onContentChange(newScenario);
     };
     
     const handleDeleteScene = (sceneId: string) => {
         if(Object.keys(scenario.scenes).length <= 1) return alert("You must have at least one scene.");
 
-        setScenario(produce(draft => {
+        const newScenario = produce(scenario, draft => {
             if (draft.scenes[sceneId]) {
                 delete draft.scenes[sceneId];
                 if (draft.startSceneId === sceneId) {
@@ -173,7 +171,9 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                     }
                 }
             }
-        }));
+        });
+        setScenario(newScenario);
+        onContentChange(newScenario);
     };
     
     const handleAddObject = (type: 'text' | 'button') => {
@@ -183,37 +183,45 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
             x: 50, y: 50, width: type === 'text' ? 200 : 150, height: 50
         };
 
-        setScenario(produce(draft => {
+        const newScenario = produce(scenario, draft => {
             if (draft.scenes[activeSceneId]) {
               draft.scenes[activeSceneId].objects[newId] = newObject;
             }
-        }));
+        });
+        setScenario(newScenario);
         setSelectedObjectId(newId);
+        onContentChange(newScenario);
     };
     
     const handleObjectChange = (id: string, newProps: Partial<SceneObject>) => {
-        setScenario(produce(draft => {
+        const newScenario = produce(scenario, draft => {
              if (draft.scenes[activeSceneId]?.objects[id]) {
                 Object.assign(draft.scenes[activeSceneId].objects[id], newProps);
             }
-        }));
+        });
+        setScenario(newScenario);
+        onContentChange(newScenario);
     };
 
     const handleDeleteObject = (id: string) => {
-        setScenario(produce(draft => {
+        const newScenario = produce(scenario, draft => {
             if (draft.scenes[activeSceneId]?.objects[id]) {
                 delete draft.scenes[activeSceneId].objects[id];
             }
-        }));
+        });
+        setScenario(newScenario);
         setSelectedObjectId(null);
+        onContentChange(newScenario);
     };
 
     const handleObjectActionChange = (objectId: string, action: SceneObject['action']) => {
-        setScenario(produce(draft => {
+        const newScenario = produce(scenario, draft => {
              if (draft.scenes[activeSceneId]?.objects[objectId]) {
                 draft.scenes[activeSceneId].objects[objectId].action = action;
             }
-        }));
+        });
+        setScenario(newScenario);
+        onContentChange(newScenario);
     }
 
     return (

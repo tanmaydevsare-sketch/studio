@@ -1,8 +1,11 @@
 
-import { createStore, useStore } from 'zustand';
+'use client';
+
+import { createStore, useStore, type StoreApi } from 'zustand';
 import { produce } from 'immer';
 import type { ScenarioContent, Scene, ScenarioObject } from '@/lib/types';
 import { arrayMove } from '@dnd-kit/sortable';
+import { createContext, useContext } from 'react';
 
 export type ScenarioState = {
     scenes: Record<string, Scene>;
@@ -41,7 +44,7 @@ const defaultContent: ScenarioContent = {
     variables: {}
 };
 
-export const createScenarioStore = (initialContent: ScenarioContent) => {
+export const createScenarioStore = (initialContent?: ScenarioContent) => {
     return createStore<StateWithHistory & ScenarioActions>((set, get) => {
         const setStateWithHistory = (fn: (state: ScenarioState) => void | ScenarioState) => {
             const currentPresent = get().present;
@@ -256,6 +259,17 @@ export const createScenarioStore = (initialContent: ScenarioContent) => {
             }),
         };
     });
+};
+
+export const ScenarioContext = createContext<StoreApi<StateWithHistory & ScenarioActions> | undefined>(undefined);
+
+export const useScenarioStore = () => {
+    const store = useContext(ScenarioContext);
+    if (!store) {
+        throw new Error('useScenarioStore must be used within a ScenarioContext.Provider');
+    }
+    return useStore(store);
 }
+    
 
     

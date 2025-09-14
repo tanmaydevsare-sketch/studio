@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useCallback, useRef, createContext, useContext } from 'react';
@@ -10,7 +11,7 @@ import { Textarea } from '../ui/textarea';
 import { PlusCircle, Trash2, Square, Type, Image as ImageIcon, User as UserIcon, MousePointer, CaseSensitive, AlignHorizontalJustifyStart, AlignHorizontalJustifyEnd, AlignHorizontalJustifyCenter, AlignVerticalJustifyStart, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, SendToBack, BringToFront, Undo, Redo, Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { cn } from '@/lib/utils';
-import { createScenarioStore, useScenarioStore, type ScenarioState, type ScenarioActions } from '@/stores/scenario-store';
+import { createScenarioStore, useScenarioStore, ScenarioContext, type ScenarioState, type ScenarioActions } from '@/stores/scenario-store';
 import type { Scene, ScenarioObject, ScenarioContent } from '@/lib/types';
 import { DndContext, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -32,15 +33,7 @@ const SortableLayerItem = ({ id, children }: { id: string, children: React.React
 
 const InspectorPanel = () => {
     const store = useScenarioStore();
-    if (!store) throw new Error("Missing ScenarioContext.Provider");
-    const { scenes, activeSceneId, selectedObjectIds, updateObject, deleteObject, addObject } = useStore(store, state => ({
-        scenes: state.scenes,
-        activeSceneId: state.activeSceneId,
-        selectedObjectIds: state.selectedObjectIds,
-        updateObject: state.updateObject,
-        deleteObject: state.deleteObject,
-        addObject: state.addObject,
-    }));
+    const { scenes, activeSceneId, selectedObjectIds, updateObject, deleteObject, addObject } = store;
     
     const activeScene = scenes[activeSceneId];
     const selectedObject = activeScene && selectedObjectIds.length === 1 ? activeScene.objects[selectedObjectIds[0]] : null;
@@ -130,15 +123,7 @@ const InspectorPanel = () => {
 
 const AuthoringToolbar = () => {
     const store = useScenarioStore();
-    if (!store) throw new Error("Missing ScenarioContext.Provider");
-    const { alignObjects, moveLayers, undo, redo, past, future } = useStore(store, state => ({
-        alignObjects: state.alignObjects,
-        moveLayers: state.moveLayers,
-        undo: state.undo,
-        redo: state.redo,
-        past: state.past,
-        future: state.future,
-    }));
+    const { alignObjects, moveLayers, undo, redo, past, future } = store;
 
     return (
          <div className="flex items-center justify-between p-1 border-b">
@@ -167,9 +152,7 @@ const AuthoringToolbar = () => {
 // The main UI for the editor, rendered only when the store is initialized.
 const ScenarioEditor = () => {
     const store = useScenarioStore();
-    if (!store) throw new Error("Missing ScenarioContext.Provider");
-    
-    const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = useStore(store, s => s);
+    const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = store;
     
     const activeScene = scenes[activeSceneId];
     
@@ -318,7 +301,7 @@ interface ScenarioLessonEditorProps {
 
 export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
     const storeRef = useRef<ReturnType<typeof createScenarioStore>>();
-
+    
     if (!storeRef.current) {
         storeRef.current = createScenarioStore(content);
     }
@@ -328,14 +311,12 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         
         const unsubscribe = storeRef.current.subscribe(state => {
              onContentChange({
-                scenes: state.scenes,
-                startSceneId: state.startSceneId,
-                variables: state.variables,
+                scenes: state.present.scenes,
+                startSceneId: state.present.startSceneId,
+                variables: state.present.variables,
             });
         });
 
-        // Also, if the initial content prop changes, we might need to reload the store.
-        // This handles cases where the user navigates between different scenarios without unmounting the editor.
         storeRef.current.getState().load(content);
 
         return () => unsubscribe();
@@ -348,15 +329,5 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         </ScenarioContext.Provider>
     );
 }
-
-const ScenarioContext = createContext<ReturnType<typeof createScenarioStore> | undefined>(undefined);
-export const useScenarioStore = () => {
-    const store = useContext(ScenarioContext);
-    if (!store) {
-        throw new Error('useScenarioStore must be used within a ScenarioContext.Provider');
-    }
-    return store;
-}
-    
 
     

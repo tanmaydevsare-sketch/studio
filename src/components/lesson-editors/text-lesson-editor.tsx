@@ -14,7 +14,7 @@ export function TextLessonEditor({ content, onContentChange }: TextLessonEditorP
     const textContent = typeof content === 'string' ? content : (content?.text || '');
     
     const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        onContentChange(e.target.value);
+        onContentChange({ text: e.target.value });
     };
 
     return (

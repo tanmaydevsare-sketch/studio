@@ -4,9 +4,8 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import { Label } from "../ui/label";
-import { PlusCircle, Trash2, FlipHorizontal } from "lucide-react";
+import { PlusCircle, Trash2 } from "lucide-react";
 import { Textarea } from '../ui/textarea';
 
 interface Flashcard {

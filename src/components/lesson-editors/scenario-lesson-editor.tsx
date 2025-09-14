@@ -299,16 +299,13 @@ interface ScenarioLessonEditorProps {
 
 export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
     const storeRef = useRef<ReturnType<typeof createScenarioStore>>();
-    const [isInitialized, setIsInitialized] = useState(false);
-
+    if (!storeRef.current) {
+        storeRef.current = createScenarioStore(content);
+    }
+    
+    // Subscribe to store changes to call onContentChange
     useEffect(() => {
-        // Create store instance and load content
-        const store = createScenarioStore();
-        store.getState().load(content);
-        storeRef.current = store;
-
-        // Subscribe to store changes to call onContentChange
-        const unsubscribe = store.subscribe(state => {
+        const unsubscribe = storeRef.current!.subscribe(state => {
             const persistentState: ScenarioContent = {
                 scenes: state.present.scenes,
                 startSceneId: state.present.startSceneId,
@@ -316,19 +313,10 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
             };
             onContentChange(persistentState);
         });
-        
-        setIsInitialized(true);
 
         return () => unsubscribe();
-    }, [content, onContentChange]);
+    }, [onContentChange]);
 
-    if (!isInitialized || !storeRef.current) {
-        return (
-            <div className="flex items-center justify-center h-full">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-        );
-    }
 
     return (
         <ScenarioContext.Provider value={storeRef.current}>

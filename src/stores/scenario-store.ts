@@ -22,7 +22,6 @@ type StateWithHistory = {
 };
 
 export type ScenarioActions = {
-    load: (content: ScenarioContent) => void;
     undo: () => void;
     redo: () => void;
     addScene: () => void;
@@ -44,7 +43,20 @@ const defaultContent: ScenarioContent = {
     variables: {}
 };
 
-export const createScenarioStore = () => {
+export const createScenarioStore = (initialContent?: Partial<ScenarioContent>) => {
+    
+    const initialState: ScenarioState = {
+        ...(initialContent && initialContent.scenes && Object.keys(initialContent.scenes).length > 0 ? initialContent : defaultContent),
+        activeSceneId: initialContent?.startSceneId || defaultContent.startSceneId,
+        selectedObjectIds: [],
+    } as ScenarioState;
+    
+    // Ensure active scene exists
+     if (!initialState.scenes[initialState.activeSceneId]) {
+        initialState.activeSceneId = initialState.startSceneId;
+    }
+
+
     return createStore<StateWithHistory & ScenarioActions>((set, get) => {
         const setStateWithHistory = (fn: (state: ScenarioState) => void | ScenarioState) => {
             const currentPresent = get().present;
@@ -62,31 +74,10 @@ export const createScenarioStore = () => {
             }
         };
 
-        const initialState: ScenarioState = {
-            ...defaultContent,
-            activeSceneId: defaultContent.startSceneId,
-            selectedObjectIds: [],
-        };
-
         return {
             past: [],
             present: initialState,
             future: [],
-            load: (content: ScenarioContent) => {
-                const newPresent: ScenarioState = {
-                    ...(content && content.scenes && Object.keys(content.scenes).length > 0 ? content : defaultContent),
-                    activeSceneId: content?.startSceneId || defaultContent.startSceneId,
-                    selectedObjectIds: [],
-                };
-                 if (!newPresent.scenes[newPresent.activeSceneId]) {
-                    newPresent.activeSceneId = newPresent.startSceneId;
-                }
-                set({
-                    past: [],
-                    present: newPresent,
-                    future: [],
-                });
-            },
             undo: () => set(state => {
                 if (state.past.length > 0) {
                     const newPresent = state.past[state.past.length - 1];
@@ -265,7 +256,7 @@ export const createScenarioStore = () => {
     });
 };
 
-export const ScenarioContext = createContext<StoreApi<StateWithHistory & ScenarioActions> | undefined>(undefined);
+export const ScenarioContext = createContext<ReturnType<typeof createScenarioStore> | undefined>(undefined);
 
 export const useScenarioStore = () => {
     const store = useContext(ScenarioContext);

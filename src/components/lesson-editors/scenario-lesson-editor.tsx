@@ -31,7 +31,9 @@ const SortableLayerItem = ({ id, children }: { id: string, children: React.React
 
 
 const InspectorPanel = () => {
-    const { scenes, activeSceneId, selectedObjectIds, updateObject, deleteObject, addObject } = useScenarioStore(state => ({
+    const store = useScenarioStore();
+    if (!store) throw new Error("Missing ScenarioContext.Provider");
+    const { scenes, activeSceneId, selectedObjectIds, updateObject, deleteObject, addObject } = useStore(store, state => ({
         scenes: state.scenes,
         activeSceneId: state.activeSceneId,
         selectedObjectIds: state.selectedObjectIds,
@@ -76,6 +78,8 @@ const InspectorPanel = () => {
                 <Label className="text-xs">Object ID</Label>
                 <div className="text-xs text-muted-foreground font-mono">{selectedObject.id}</div>
             </div>
+            
+            <div><Label htmlFor="obj-width">Name</Label><Input id="obj-width" value={selectedObject.id} readOnly disabled/></div>
 
             {selectedObject.type === 'text' && (
                 <div><Label htmlFor="text-content">Text Content</Label><Textarea id="text-content" value={selectedObject.content} onChange={(e) => updateObject(selectedObject.id, { content: e.target.value })}/></div>
@@ -125,7 +129,9 @@ const InspectorPanel = () => {
 }
 
 const AuthoringToolbar = () => {
-    const { alignObjects, moveLayers, undo, redo, past, future } = useScenarioStore(state => ({
+    const store = useScenarioStore();
+    if (!store) throw new Error("Missing ScenarioContext.Provider");
+    const { alignObjects, moveLayers, undo, redo, past, future } = useStore(store, state => ({
         alignObjects: state.alignObjects,
         moveLayers: state.moveLayers,
         undo: state.undo,
@@ -161,7 +167,10 @@ const AuthoringToolbar = () => {
 // The main UI for the editor, rendered only when the store is initialized.
 const ScenarioEditor = () => {
     const store = useScenarioStore();
-    const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = store;
+    if (!store) throw new Error("Missing ScenarioContext.Provider");
+    
+    const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = useStore(store, s => s);
+    
     const activeScene = scenes[activeSceneId];
     
     const sensors = useSensors(
@@ -308,35 +317,46 @@ interface ScenarioLessonEditorProps {
 }
 
 export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
-    const [isStoreInitialized, setStoreInitialized] = useState(false);
+    const storeRef = useRef<ReturnType<typeof createScenarioStore>>();
 
+    if (!storeRef.current) {
+        storeRef.current = createScenarioStore(content);
+    }
+    
     useEffect(() => {
-        // Initialize the store with content
-        useScenarioStore.getState().load(content);
-        setStoreInitialized(true);
-
-        // Subscribe to store changes to call onContentChange
-        const unsubscribe = useScenarioStore.subscribe(state => {
-            onContentChange({
+        if (!storeRef.current) return;
+        
+        const unsubscribe = storeRef.current.subscribe(state => {
+             onContentChange({
                 scenes: state.scenes,
                 startSceneId: state.startSceneId,
                 variables: state.variables,
             });
         });
 
-        // Cleanup subscription on unmount
+        // Also, if the initial content prop changes, we might need to reload the store.
+        // This handles cases where the user navigates between different scenarios without unmounting the editor.
+        storeRef.current.getState().load(content);
+
         return () => unsubscribe();
     }, [content, onContentChange]);
 
-    if (!isStoreInitialized) {
-        return (
-            <div className="flex items-center justify-center h-[70vh]">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-            </div>
-        );
-    }
-    
-    return <ScenarioEditor />;
+
+    return (
+        <ScenarioContext.Provider value={storeRef.current}>
+            <ScenarioEditor />
+        </ScenarioContext.Provider>
+    );
 }
+
+const ScenarioContext = createContext<ReturnType<typeof createScenarioStore> | undefined>(undefined);
+export const useScenarioStore = () => {
+    const store = useContext(ScenarioContext);
+    if (!store) {
+        throw new Error('useScenarioStore must be used within a ScenarioContext.Provider');
+    }
+    return store;
+}
+    
 
     

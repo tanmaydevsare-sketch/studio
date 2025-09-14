@@ -12,32 +12,33 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { cn } from '@/lib/utils';
 import { useScenarioStore } from '@/stores/scenario-store';
 import type { Scene, ScenarioObject, ScenarioContent } from '@/lib/types';
-import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core';
+import { DndContext, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { produce } from 'immer';
 
 // --- Store Initializer ---
 const StoreInitializer = ({ content, onContentChange }: { content: any, onContentChange: (newContent: any) => void }) => {
+    const load = useScenarioStore(state => state.load);
+    
     useEffect(() => {
         const initialContent: ScenarioContent = content && content.scenes
             ? content
             : { scenes: { 'scene-1': { id: 'scene-1', name: 'Start Scene', objects: {}, objectOrder: [] } }, startSceneId: 'scene-1', variables: {} };
 
-        useScenarioStore.getState().load(initialContent);
+        load(initialContent);
 
-        // Subscribe to store changes and push them to the parent
         const unsubscribe = useScenarioStore.subscribe(
             (state) => {
                 onContentChange({
-                    scenes: state.scenes,
-                    startSceneId: state.startSceneId,
-                    variables: state.variables,
+                    scenes: state.present.scenes,
+                    startSceneId: state.present.startSceneId,
+                    variables: state.present.variables,
                 });
             }
         );
         return () => unsubscribe();
-    }, [content, onContentChange]);
+    }, [content, onContentChange, load]);
 
     return null;
 }
@@ -56,9 +57,9 @@ const SortableLayerItem = ({ id, children }: { id: string, children: React.React
 
 const InspectorPanel = () => {
     const { scenes, activeSceneId, selectedObjectIds, updateObject, deleteObject, addObject } = useScenarioStore(state => ({
-        scenes: state.scenes,
-        activeSceneId: state.activeSceneId,
-        selectedObjectIds: state.selectedObjectIds,
+        scenes: state.present.scenes,
+        activeSceneId: state.present.activeSceneId,
+        selectedObjectIds: state.present.selectedObjectIds,
         updateObject: state.updateObject,
         deleteObject: state.deleteObject,
         addObject: state.addObject,
@@ -67,14 +68,14 @@ const InspectorPanel = () => {
     const activeScene = scenes[activeSceneId];
     const selectedObject = activeScene && selectedObjectIds.length === 1 ? activeScene.objects[selectedObjectIds[0]] : null;
 
-    const handleAddObject = (type: ScenarioObject['type']) => {
-        addObject(type);
-    };
+    if (!activeScene) {
+        return <div className="text-center text-sm text-muted-foreground pt-10">No active scene.</div>
+    }
 
-    if (!activeScene || selectedObjectIds.length > 1) {
+    if (selectedObjectIds.length > 1) {
          return (
             <div className="text-center text-sm text-muted-foreground pt-10">
-                <p className="font-semibold">{selectedObjectIds.length > 1 ? `${selectedObjectIds.length} objects selected` : "No object selected"}</p>
+                <p className="font-semibold">{selectedObjectIds.length} objects selected</p>
                  <p className="text-xs mt-1 mb-4">Select a single object to edit its properties.</p>
             </div>
         )
@@ -84,12 +85,12 @@ const InspectorPanel = () => {
         return (
             <div className="space-y-2 pt-10">
                 <p className="text-center text-sm font-semibold mb-2">Add to Scene</p>
-                <Button variant="outline" className="w-full justify-start" onClick={() => handleAddObject('text')}><Type className="mr-2 h-4 w-4"/> Add Text</Button>
-                <Button variant="outline" className="w-full justify-start" onClick={() => handleAddObject('button')}><Square className="mr-2 h-4 w-4"/> Add Button</Button>
-                <Button variant="outline" className="w-full justify-start" onClick={() => handleAddObject('image')}><ImageIcon className="mr-2 h-4 w-4"/> Add Image</Button>
-                <Button variant="outline" className="w-full justify-start" onClick={() => handleAddObject('character')}><UserIcon className="mr-2 h-4 w-4"/> Add Character</Button>
-                <Button variant="outline" className="w-full justify-start" onClick={() => handleAddObject('hotspot')}><MousePointer className="mr-2 h-4 w-4"/> Add Hotspot</Button>
-                <Button variant="outline" className="w-full justify-start" onClick={() => handleAddObject('input')}><CaseSensitive className="mr-2 h-4 w-4"/> Add Text Input</Button>
+                <Button variant="outline" className="w-full justify-start" onClick={() => addObject('text')}><Type className="mr-2 h-4 w-4"/> Add Text</Button>
+                <Button variant="outline" className="w-full justify-start" onClick={() => addObject('button')}><Square className="mr-2 h-4 w-4"/> Add Button</Button>
+                <Button variant="outline" className="w-full justify-start" onClick={() => addObject('image')}><ImageIcon className="mr-2 h-4 w-4"/> Add Image</Button>
+                <Button variant="outline" className="w-full justify-start" onClick={() => addObject('character')}><UserIcon className="mr-2 h-4 w-4"/> Add Character</Button>
+                <Button variant="outline" className="w-full justify-start" onClick={() => addObject('hotspot')}><MousePointer className="mr-2 h-4 w-4"/> Add Hotspot</Button>
+                <Button variant="outline" className="w-full justify-start" onClick={() => addObject('input')}><CaseSensitive className="mr-2 h-4 w-4"/> Add Text Input</Button>
             </div>
         )
     }
@@ -149,19 +150,20 @@ const InspectorPanel = () => {
 }
 
 const AuthoringToolbar = () => {
-    const { alignObjects, moveLayers, canUndo, canRedo, undo, redo } = useScenarioStore(state => ({
+    const { alignObjects, moveLayers, undo, redo, past, future } = useScenarioStore(state => ({
         alignObjects: state.alignObjects,
         moveLayers: state.moveLayers,
-        canUndo: state.past.length > 0,
-        canRedo: state.future.length > 0,
         undo: state.undo,
         redo: state.redo,
+        past: state.past,
+        future: state.future,
     }));
+
     return (
          <div className="flex items-center justify-between p-1 border-b">
             <div className="flex items-center gap-1">
-                 <Button variant="ghost" size="icon" title="Undo (Ctrl+Z)" onClick={undo} disabled={!canUndo}><Undo className="h-4 w-4"/></Button>
-                 <Button variant="ghost" size="icon" title="Redo (Ctrl+Y)" onClick={redo} disabled={!canRedo}><Redo className="h-4 w-4"/></Button>
+                 <Button variant="ghost" size="icon" title="Undo (Ctrl+Z)" onClick={undo} disabled={past.length === 0}><Undo className="h-4 w-4"/></Button>
+                 <Button variant="ghost" size="icon" title="Redo (Ctrl+Y)" onClick={redo} disabled={future.length === 0}><Redo className="h-4 w-4"/></Button>
             </div>
              <div className="flex items-center gap-1">
                  <Button variant="ghost" size="icon" title="Align Left" onClick={() => alignObjects('left')}><AlignHorizontalJustifyStart className="h-4 w-4"/></Button>
@@ -174,19 +176,25 @@ const AuthoringToolbar = () => {
                  <Button variant="ghost" size="icon" title="Align Bottom" onClick={() => alignObjects('bottom')}><AlignVerticalJustifyEnd className="h-4 w-4"/></Button>
             </div>
              <div className="flex items-center gap-1">
-                 <Button variant="ghost" size="icon" title="Bring Forward" onClick={() => moveLayers('forward')}><BringToFront className="h-4 w-4"/></Button>
-                 <Button variant="ghost" size="icon" title="Send Backward" onClick={() => moveLayers('backward')}><SendToBack className="h-4 w-4"/></Button>
+                 <Button variant="ghost" size="icon" title="Bring to Front" onClick={() => moveLayers('front')}><BringToFront className="h-4 w-4"/></Button>
+                 <Button variant="ghost" size="icon" title="Send to Back" onClick={() => moveLayers('back')}><SendToBack className="h-4 w-4"/></Button>
             </div>
         </div>
     )
 }
 
 export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
-    const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder } = useScenarioStore.getState();
-    const {past, future, undo, redo} = useScenarioStore();
-
-    // Re-subscribe to store changes to trigger re-renders
-    const storeState = useScenarioStore();
+    const store = useScenarioStore();
+    const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = store;
+    const activeScene = scenes[activeSceneId];
+    
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 5,
+            },
+        })
+    );
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -205,11 +213,9 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
     }, [undo, redo]);
 
 
-    const activeScene = storeState.scenes[storeState.activeSceneId];
-
     const handleLayerDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
-        if (active.id !== over?.id) {
+        if (active.id !== over?.id && activeScene) {
             const oldIndex = activeScene.objectOrder.indexOf(active.id as string);
             const newIndex = activeScene.objectOrder.indexOf(over!.id as string);
             updateObjectOrder(arrayMove(activeScene.objectOrder, oldIndex, newIndex));
@@ -217,7 +223,6 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
     };
     
     const renderObject = (object: ScenarioObject) => {
-        const isSelected = storeState.selectedObjectIds.includes(object.id);
         const style = { left: object.x, top: object.y, width: object.width, height: object.height };
 
         switch(object.type) {
@@ -256,10 +261,10 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                                     <CardTitle className="text-base flex items-center justify-between">Scenes<Button size="icon" variant="ghost" className="h-7 w-7" onClick={addScene}><PlusCircle className="h-4 w-4"/></Button></CardTitle>
                                 </CardHeader>
                                 <CardContent className="p-2 flex-1 overflow-y-auto">
-                                    {Object.values(storeState.scenes).map(scene => (
-                                        <div key={scene.id} className={cn("flex items-center justify-between p-2 rounded-md cursor-pointer", storeState.activeSceneId === scene.id ? 'bg-primary/10' : 'hover:bg-accent/50')} onClick={() => setActiveSceneId(scene.id)}>
+                                    {Object.values(scenes).map(scene => (
+                                        <div key={scene.id} className={cn("flex items-center justify-between p-2 rounded-md cursor-pointer", activeSceneId === scene.id ? 'bg-primary/10' : 'hover:bg-accent/50')} onClick={() => setActiveSceneId(scene.id)}>
                                             <span className="text-sm font-medium truncate">{scene.name}</span>
-                                            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => { e.stopPropagation(); deleteScene(scene.id)}} disabled={Object.keys(storeState.scenes).length <= 1}><Trash2 className="h-3 w-3"/></Button>
+                                            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => { e.stopPropagation(); deleteScene(scene.id)}} disabled={Object.keys(scenes).length <= 1}><Trash2 className="h-3 w-3"/></Button>
                                         </div>
                                     ))}
                                 </CardContent>
@@ -267,21 +272,21 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                             <Card className="flex-1 flex flex-col min-h-0">
                                 <CardHeader className="p-2 border-b flex-shrink-0"><CardTitle className="text-base">Layers</CardTitle></CardHeader>
                                 <CardContent className="p-2 flex-1 overflow-y-auto">
-                                    <DndContext sensors={[]} collisionDetection={closestCenter} onDragEnd={handleLayerDragEnd}>
+                                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleLayerDragEnd}>
                                         <SortableContext items={activeScene?.objectOrder || []} strategy={verticalListSortingStrategy}>
                                              {activeScene && [...activeScene.objectOrder].reverse().map(objId => {
                                                 const obj = activeScene.objects[objId];
                                                 if (!obj) return null;
                                                 return (
                                                     <SortableLayerItem key={obj.id} id={obj.id}>
-                                                        <div className={cn("flex items-center gap-2 p-2 rounded-md cursor-pointer", storeState.selectedObjectIds.includes(obj.id) ? 'bg-primary/10' : 'hover:bg-accent/50')} onClick={() => selectObject(obj.id)}>
+                                                        <div className={cn("flex items-center gap-2 p-2 rounded-md cursor-pointer", selectedObjectIds.includes(obj.id) ? 'bg-primary/10' : 'hover:bg-accent/50')} onClick={() => selectObject(obj.id)}>
                                                             {obj.type === 'text' && <Type className="h-4 w-4"/>}
                                                             {obj.type === 'button' && <Square className="h-4 w-4"/>}
                                                             {obj.type === 'image' && <ImageIcon className="h-4 w-4"/>}
                                                             {obj.type === 'character' && <UserIcon className="h-4 w-4"/>}
                                                             {obj.type === 'hotspot' && <MousePointer className="h-4 w-4"/>}
                                                             {obj.type === 'input' && <CaseSensitive className="h-4 w-4"/>}
-                                                            <span className="text-sm truncate">{obj.content}</span>
+                                                            <span className="text-sm truncate">{obj.id}</span>
                                                         </div>
                                                     </SortableLayerItem>
                                                 )
@@ -300,7 +305,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
                                     const obj = activeScene.objects[objId];
                                     if(!obj) return null;
                                     return (
-                                        <div key={obj.id} className={cn("absolute cursor-pointer p-1", storeState.selectedObjectIds.includes(obj.id) && "outline-dashed outline-1 outline-primary ring-1 ring-primary/20")}
+                                        <div key={obj.id} className={cn("absolute cursor-pointer p-1", selectedObjectIds.includes(obj.id) && "outline-dashed outline-1 outline-primary ring-1 ring-primary/20")}
                                             style={{ left: obj.x, top: obj.y, width: obj.width, height: obj.height, zIndex: index }}
                                             onClick={(e) => { e.stopPropagation(); selectObject(obj.id, e.ctrlKey || e.metaKey); }}
                                         >

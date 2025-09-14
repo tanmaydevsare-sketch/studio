@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -18,8 +18,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { produce } from 'immer';
 
 // --- Store Initializer ---
-const StoreInitializer = ({ content, onContentChange }: { content: any, onContentChange: (newContent: any) => void }) => {
-    const load = useScenarioStore(state => state.load);
+const StoreInitializer = ({ content, onContentChange, onInitialized }: { content: any, onContentChange: (newContent: any) => void, onInitialized: () => void }) => {
+    const { load } = useScenarioStore();
     
     useEffect(() => {
         const initialContent: ScenarioContent = content && content.scenes
@@ -27,6 +27,7 @@ const StoreInitializer = ({ content, onContentChange }: { content: any, onConten
             : { scenes: { 'scene-1': { id: 'scene-1', name: 'Start Scene', objects: {}, objectOrder: [] } }, startSceneId: 'scene-1', variables: {} };
 
         load(initialContent);
+        onInitialized();
 
         const unsubscribe = useScenarioStore.subscribe(
             (state) => {
@@ -38,7 +39,7 @@ const StoreInitializer = ({ content, onContentChange }: { content: any, onConten
             }
         );
         return () => unsubscribe();
-    }, [content, onContentChange, load]);
+    }, [content, onContentChange, load, onInitialized]);
 
     return null;
 }
@@ -183,21 +184,9 @@ const AuthoringToolbar = () => {
     )
 }
 
-export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
+const ScenarioEditor = () => {
     const store = useScenarioStore();
     const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = store;
-    
-    // This is the guard clause. It checks if the store is initialized.
-    if (!store.present.scenes[store.present.activeSceneId]) {
-        return (
-            <>
-                <StoreInitializer content={content} onContentChange={onContentChange} />
-                <div className="flex items-center justify-center h-full">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-            </>
-        );
-    }
     
     const activeScene = scenes[activeSceneId];
     
@@ -236,8 +225,6 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
     };
     
     const renderObject = (object: ScenarioObject) => {
-        const style = { left: object.x, top: object.y, width: object.width, height: object.height };
-
         switch(object.type) {
             case 'text':
                 return <div className="text-sm w-full h-full overflow-hidden p-1">{object.content}</div>;
@@ -257,87 +244,105 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
     }
 
     return (
-        <>
-            <StoreInitializer content={content} onContentChange={onContentChange} />
-            <Card className="h-full border-0 shadow-none">
-                <CardHeader>
-                    <CardTitle>Interactive Scenario Builder</CardTitle>
-                    <CardDescription>Create branching scenarios with multiple scenes, text, and buttons.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                     <div className="grid grid-cols-12 gap-4 h-[65vh] border rounded-lg bg-muted/20">
-                        {/* Left Panel */}
-                        <div className="col-span-3 space-y-4 flex flex-col p-2">
-                            <Card className="flex-1 flex flex-col min-h-0">
-                                <CardHeader className="p-2 border-b flex-shrink-0">
-                                    <CardTitle className="text-base flex items-center justify-between">Scenes<Button size="icon" variant="ghost" className="h-7 w-7" onClick={addScene}><PlusCircle className="h-4 w-4"/></Button></CardTitle>
-                                </CardHeader>
-                                <CardContent className="p-2 flex-1 overflow-y-auto">
-                                    {Object.values(scenes).map(scene => (
-                                        <div key={scene.id} className={cn("flex items-center justify-between p-2 rounded-md cursor-pointer", activeSceneId === scene.id ? 'bg-primary/10' : 'hover:bg-accent/50')} onClick={() => setActiveSceneId(scene.id)}>
-                                            <span className="text-sm font-medium truncate">{scene.name}</span>
-                                            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => { e.stopPropagation(); deleteScene(scene.id)}} disabled={Object.keys(scenes).length <= 1}><Trash2 className="h-3 w-3"/></Button>
-                                        </div>
-                                    ))}
-                                </CardContent>
-                            </Card>
-                            <Card className="flex-1 flex flex-col min-h-0">
-                                <CardHeader className="p-2 border-b flex-shrink-0"><CardTitle className="text-base">Layers</CardTitle></CardHeader>
-                                <CardContent className="p-2 flex-1 overflow-y-auto">
-                                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleLayerDragEnd}>
-                                        <SortableContext items={activeScene?.objectOrder || []} strategy={verticalListSortingStrategy}>
-                                             {activeScene && [...activeScene.objectOrder].reverse().map(objId => {
-                                                const obj = activeScene.objects[objId];
-                                                if (!obj) return null;
-                                                return (
-                                                    <SortableLayerItem key={obj.id} id={obj.id}>
-                                                        <div className={cn("flex items-center gap-2 p-2 rounded-md cursor-pointer", selectedObjectIds.includes(obj.id) ? 'bg-primary/10' : 'hover:bg-accent/50')} onClick={() => selectObject(obj.id)}>
-                                                            {obj.type === 'text' && <Type className="h-4 w-4"/>}
-                                                            {obj.type === 'button' && <Square className="h-4 w-4"/>}
-                                                            {obj.type === 'image' && <ImageIcon className="h-4 w-4"/>}
-                                                            {obj.type === 'character' && <UserIcon className="h-4 w-4"/>}
-                                                            {obj.type === 'hotspot' && <MousePointer className="h-4 w-4"/>}
-                                                            {obj.type === 'input' && <CaseSensitive className="h-4 w-4"/>}
-                                                            <span className="text-sm truncate">{obj.id}</span>
-                                                        </div>
-                                                    </SortableLayerItem>
-                                                )
-                                             })}
-                                        </SortableContext>
-                                    </DndContext>
-                                </CardContent>
-                            </Card>
-                        </div>
+        <Card className="h-full border-0 shadow-none">
+            <CardHeader>
+                <CardTitle>Interactive Scenario Builder</CardTitle>
+                <CardDescription>Create branching scenarios with multiple scenes, text, and buttons.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <div className="grid grid-cols-12 gap-4 h-[65vh] border rounded-lg bg-muted/20">
+                    {/* Left Panel */}
+                    <div className="col-span-3 space-y-4 flex flex-col p-2">
+                        <Card className="flex-1 flex flex-col min-h-0">
+                            <CardHeader className="p-2 border-b flex-shrink-0">
+                                <CardTitle className="text-base flex items-center justify-between">Scenes<Button size="icon" variant="ghost" className="h-7 w-7" onClick={addScene}><PlusCircle className="h-4 w-4"/></Button></CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-2 flex-1 overflow-y-auto">
+                                {Object.values(scenes).map(scene => (
+                                    <div key={scene.id} className={cn("flex items-center justify-between p-2 rounded-md cursor-pointer", activeSceneId === scene.id ? 'bg-primary/10' : 'hover:bg-accent/50')} onClick={() => setActiveSceneId(scene.id)}>
+                                        <span className="text-sm font-medium truncate">{scene.name}</span>
+                                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => { e.stopPropagation(); deleteScene(scene.id)}} disabled={Object.keys(scenes).length <= 1}><Trash2 className="h-3 w-3"/></Button>
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+                        <Card className="flex-1 flex flex-col min-h-0">
+                            <CardHeader className="p-2 border-b flex-shrink-0"><CardTitle className="text-base">Layers</CardTitle></CardHeader>
+                            <CardContent className="p-2 flex-1 overflow-y-auto">
+                                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleLayerDragEnd}>
+                                    <SortableContext items={activeScene?.objectOrder || []} strategy={verticalListSortingStrategy}>
+                                         {activeScene && [...activeScene.objectOrder].reverse().map(objId => {
+                                            const obj = activeScene.objects[objId];
+                                            if (!obj) return null;
+                                            return (
+                                                <SortableLayerItem key={obj.id} id={obj.id}>
+                                                    <div className={cn("flex items-center gap-2 p-2 rounded-md cursor-pointer", selectedObjectIds.includes(obj.id) ? 'bg-primary/10' : 'hover:bg-accent/50')} onClick={() => selectObject(obj.id)}>
+                                                        {obj.type === 'text' && <Type className="h-4 w-4"/>}
+                                                        {obj.type === 'button' && <Square className="h-4 w-4"/>}
+                                                        {obj.type === 'image' && <ImageIcon className="h-4 w-4"/>}
+                                                        {obj.type === 'character' && <UserIcon className="h-4 w-4"/>}
+                                                        {obj.type === 'hotspot' && <MousePointer className="h-4 w-4"/>}
+                                                        {obj.type === 'input' && <CaseSensitive className="h-4 w-4"/>}
+                                                        <span className="text-sm truncate">{obj.id}</span>
+                                                    </div>
+                                                </SortableLayerItem>
+                                            )
+                                         })}
+                                    </SortableContext>
+                                </DndContext>
+                            </CardContent>
+                        </Card>
+                    </div>
 
-                        {/* Center Panel: Canvas */}
-                        <div className="col-span-6 flex flex-col">
-                             <AuthoringToolbar />
-                             <div className="flex-grow relative bg-background border-l border-r border-b rounded-b-md" onClick={(e) => { if(e.currentTarget === e.target) deselectAllObjects(); }}>
-                                {activeScene && activeScene.objectOrder.map((objId, index) => {
-                                    const obj = activeScene.objects[objId];
-                                    if(!obj) return null;
-                                    return (
-                                        <div key={obj.id} className={cn("absolute cursor-pointer p-1", selectedObjectIds.includes(obj.id) && "outline-dashed outline-1 outline-primary ring-1 ring-primary/20")}
-                                            style={{ left: obj.x, top: obj.y, width: obj.width, height: obj.height, zIndex: index }}
-                                            onClick={(e) => { e.stopPropagation(); selectObject(obj.id, e.ctrlKey || e.metaKey); }}
-                                        >
-                                            {renderObject(obj)}
+                    {/* Center Panel: Canvas */}
+                    <div className="col-span-6 flex flex-col">
+                         <AuthoringToolbar />
+                         <div className="flex-grow relative bg-background border-l border-r border-b rounded-b-md" onClick={(e) => { if(e.currentTarget === e.target) deselectAllObjects(); }}>
+                            {activeScene && activeScene.objectOrder.map((objId, index) => {
+                                const obj = activeScene.objects[objId];
+                                if(!obj) return null;
+                                return (
+                                    <div key={obj.id} className={cn("absolute cursor-pointer border border-transparent hover:border-dashed hover:border-primary/50 p-0.5", selectedObjectIds.includes(obj.id) && "border-primary border-dashed")}
+                                        style={{ left: obj.x, top: obj.y, width: obj.width, height: obj.height, zIndex: index }}
+                                        onClick={(e) => { e.stopPropagation(); selectObject(obj.id, e.ctrlKey || e.metaKey); }}
+                                    >
+                                        <div className="w-full h-full relative pointer-events-none">
+                                          {renderObject(obj)}
                                         </div>
-                                    )
-                                })}
-                            </div>
-                        </div>
-
-                        {/* Right Panel: Inspector */}
-                        <div className="col-span-3 p-2">
-                             <Card className="h-full">
-                                <CardHeader className="p-2 border-b"><CardTitle className="text-base">Inspector</CardTitle></CardHeader>
-                                <CardContent className="p-4"><InspectorPanel /></CardContent>
-                            </Card>
+                                    </div>
+                                )
+                            })}
                         </div>
                     </div>
-                </CardContent>
-            </Card>
-        </>
+
+                    {/* Right Panel: Inspector */}
+                    <div className="col-span-3 p-2">
+                         <Card className="h-full">
+                            <CardHeader className="p-2 border-b"><CardTitle className="text-base">Inspector</CardTitle></CardHeader>
+                            <CardContent className="p-4"><InspectorPanel /></CardContent>
+                        </Card>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
     )
 }
+
+export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
+    const [isInitialized, setIsInitialized] = useState(false);
+    
+    if (!isInitialized) {
+        return (
+            <>
+                <StoreInitializer content={content} onContentChange={onContentChange} onInitialized={() => setIsInitialized(true)} />
+                <div className="flex items-center justify-center h-full">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+            </>
+        );
+    }
+    
+    return <ScenarioEditor />;
+}
+
+    

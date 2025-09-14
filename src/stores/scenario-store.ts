@@ -1,8 +1,8 @@
-
-import { create } from 'zustand';
+import { create, useStore } from 'zustand';
 import { produce } from 'immer';
 import type { ScenarioContent, Scene, ScenarioObject } from '@/lib/types';
 import { arrayMove } from '@dnd-kit/sortable';
+import { useRef, useEffect } from 'react';
 
 type ScenarioState = {
     scenes: Record<string, Scene>;
@@ -35,36 +35,37 @@ type ScenarioActions = {
     moveLayers: (direction: 'forward' | 'backward' | 'front' | 'back') => void;
 };
 
-const initialState: StateWithHistory = {
-    past: [],
-    present: {
-        scenes: {},
-        startSceneId: '',
-        variables: {},
-        activeSceneId: '',
-        selectedObjectIds: [],
-    },
-    future: [],
-};
-
-const useScenarioStore = create<StateWithHistory & ScenarioActions>((set) => {
+const createScenarioStore = () => create<StateWithHistory & ScenarioActions>((set, get) => {
     const setStateWithHistory = (fn: (state: ScenarioState) => void) => {
         set(produce((state: StateWithHistory) => {
-            state.past.push(state.present);
-            state.future = [];
+            const currentState = get().present;
+            // Only push to history if there's a change
+            if (JSON.stringify(currentState) !== JSON.stringify(state.present)) {
+                state.past.push(state.present);
+                state.future = [];
+            }
             fn(state.present);
         }));
     };
 
     return {
-        ...initialState,
+        past: [],
+        present: {
+            scenes: {},
+            startSceneId: '',
+            variables: {},
+            activeSceneId: '',
+            selectedObjectIds: [],
+        },
+        future: [],
         load: (content: ScenarioContent) => set({
-            ...initialState,
+            past: [],
             present: {
                 ...content,
                 activeSceneId: content.startSceneId,
                 selectedObjectIds: [],
-            }
+            },
+            future: [],
         }),
         undo: () => set(produce((state: StateWithHistory) => {
             if (state.past.length > 0) {
@@ -232,5 +233,41 @@ const useScenarioStore = create<StateWithHistory & ScenarioActions>((set) => {
         }),
     };
 });
+
+// This is the custom hook that manages store creation and initialization
+const useScenarioStore = (content: any, onContentChange: (newContent: any) => void) => {
+    const storeRef = useRef<ReturnType<typeof createScenarioStore>>();
+
+    if (!storeRef.current) {
+        storeRef.current = createScenarioStore();
+    }
+    
+    const initializedRef = useRef(false);
+    if (!initializedRef.current) {
+        const initialContent: ScenarioContent = content && content.scenes
+            ? content
+            : { scenes: { 'scene-1': { id: 'scene-1', name: 'Start Scene', objects: {}, objectOrder: [] } }, startSceneId: 'scene-1', variables: {} };
+
+        storeRef.current.getState().load(initialContent);
+        initializedRef.current = true;
+    }
+
+    useEffect(() => {
+        const store = storeRef.current!;
+        const unsubscribe = store.subscribe((state) => {
+            onContentChange({
+                scenes: state.present.scenes,
+                startSceneId: state.present.startSceneId,
+                variables: state.present.variables,
+            });
+        });
+
+        return () => unsubscribe();
+    }, [onContentChange]);
+
+
+    return useStore(storeRef.current);
+};
+
 
 export { useScenarioStore };

@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -16,33 +15,6 @@ import { DndContext, closestCenter, DragEndEvent, PointerSensor, useSensor, useS
 import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { produce } from 'immer';
-
-// --- Store Initializer ---
-const StoreInitializer = ({ content, onContentChange, onInitialized }: { content: any, onContentChange: (newContent: any) => void, onInitialized: () => void }) => {
-    const { load } = useScenarioStore();
-    
-    useEffect(() => {
-        const initialContent: ScenarioContent = content && content.scenes
-            ? content
-            : { scenes: { 'scene-1': { id: 'scene-1', name: 'Start Scene', objects: {}, objectOrder: [] } }, startSceneId: 'scene-1', variables: {} };
-
-        load(initialContent);
-        onInitialized();
-
-        const unsubscribe = useScenarioStore.subscribe(
-            (state) => {
-                onContentChange({
-                    scenes: state.present.scenes,
-                    startSceneId: state.present.startSceneId,
-                    variables: state.present.variables,
-                });
-            }
-        );
-        return () => unsubscribe();
-    }, [content, onContentChange, load, onInitialized]);
-
-    return null;
-}
 
 // --- Sortable Layer Item ---
 const SortableLayerItem = ({ id, children }: { id: string, children: React.ReactNode }) => {
@@ -184,6 +156,7 @@ const AuthoringToolbar = () => {
     )
 }
 
+// The main UI for the editor, rendered only when the store is initialized.
 const ScenarioEditor = () => {
     const store = useScenarioStore();
     const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = store;
@@ -328,21 +301,14 @@ const ScenarioEditor = () => {
     )
 }
 
+interface ScenarioLessonEditorProps {
+    content: any;
+    onContentChange: (newContent: any) => void;
+}
+
 export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
-    const [isInitialized, setIsInitialized] = useState(false);
-    
-    if (!isInitialized) {
-        return (
-            <>
-                <StoreInitializer content={content} onContentChange={onContentChange} onInitialized={() => setIsInitialized(true)} />
-                <div className="flex items-center justify-center h-full">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-            </>
-        );
-    }
+    // This custom hook now handles initialization internally and safely.
+    useScenarioStore(content, onContentChange);
     
     return <ScenarioEditor />;
 }
-
-    

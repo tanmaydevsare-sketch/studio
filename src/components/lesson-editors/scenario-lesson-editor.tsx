@@ -106,13 +106,13 @@ const InspectorPanel = ({ selectedObject, scenes, onObjectChange, onDeleteObject
                     <Label className="flex items-center gap-2"> Action</Label>
                     <Select
                         value={selectedObject.action?.targetSceneId || ''}
-                        onValueChange={(targetSceneId) => onObjectActionChange(selectedObject.id, targetSceneId ? { type: 'goToScene', targetSceneId } : undefined)}
+                        onValueChange={(targetSceneId) => onObjectActionChange(selectedObject.id, targetSceneId && targetSceneId !== 'none' ? { type: 'goToScene', targetSceneId } : undefined)}
                     >
                         <SelectTrigger>
                             <SelectValue placeholder="No Action" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="">No Action</SelectItem>
+                            <SelectItem value="none">No Action</SelectItem>
                             {Object.values(scenes).map(scene => (
                                 <SelectItem key={scene.id} value={scene.id}>{scene.name}</SelectItem>
                             ))}

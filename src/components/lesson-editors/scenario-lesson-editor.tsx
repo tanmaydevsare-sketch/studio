@@ -15,7 +15,7 @@ import { createScenarioStore, useScenarioStore, ScenarioContext } from '@/stores
 import type { Scene, ScenarioObject, ScenarioContent } from '@/lib/types';
 import { DndContext, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { useStore, type StoreApi } from 'zustand';
+import { type StoreApi } from 'zustand';
 
 
 // --- Sortable Layer Item ---
@@ -148,8 +148,6 @@ const AuthoringToolbar = () => {
     )
 }
 
-// This is the internal component that renders the actual editor UI.
-// It can safely assume the store context is available.
 const ScenarioEditor = () => {
     const store = useScenarioStore();
     const { scenes, activeSceneId, setActiveSceneId, addScene, deleteScene, selectedObjectIds, selectObject, deselectAllObjects, updateObjectOrder, undo, redo } = store;
@@ -207,14 +205,6 @@ const ScenarioEditor = () => {
             default:
                 return null;
         }
-    }
-
-    if (!activeScene) {
-        return (
-            <div className="flex items-center justify-center h-full">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-        );
     }
     
     return (
@@ -309,32 +299,36 @@ interface ScenarioLessonEditorProps {
 
 export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
     const storeRef = useRef<ReturnType<typeof createScenarioStore>>();
-    
-    // Create the store instance only once
-    if (!storeRef.current) {
-        storeRef.current = createScenarioStore(content);
-    }
-    
-    // Subscribe to store changes to call onContentChange
+    const [isInitialized, setIsInitialized] = useState(false);
+
     useEffect(() => {
-        if (!storeRef.current) return;
-        
-        const unsubscribe = storeRef.current.subscribe(state => {
-             // We only want the persistent state, not the transient UI state like selected objects
-             const persistentState: ScenarioContent = {
+        // Create store instance and load content
+        const store = createScenarioStore();
+        store.getState().load(content);
+        storeRef.current = store;
+
+        // Subscribe to store changes to call onContentChange
+        const unsubscribe = store.subscribe(state => {
+            const persistentState: ScenarioContent = {
                 scenes: state.present.scenes,
                 startSceneId: state.present.startSceneId,
                 variables: state.present.variables,
             };
             onContentChange(persistentState);
         });
-
-        // Ensure the store is loaded with the latest content if it changes
-        storeRef.current.getState().load(content);
+        
+        setIsInitialized(true);
 
         return () => unsubscribe();
     }, [content, onContentChange]);
 
+    if (!isInitialized || !storeRef.current) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+        );
+    }
 
     return (
         <ScenarioContext.Provider value={storeRef.current}>

@@ -44,7 +44,7 @@ const defaultContent: ScenarioContent = {
     variables: {}
 };
 
-export const createScenarioStore = (initialContent?: ScenarioContent) => {
+export const createScenarioStore = () => {
     return createStore<StateWithHistory & ScenarioActions>((set, get) => {
         const setStateWithHistory = (fn: (state: ScenarioState) => void | ScenarioState) => {
             const currentPresent = get().present;
@@ -63,15 +63,10 @@ export const createScenarioStore = (initialContent?: ScenarioContent) => {
         };
 
         const initialState: ScenarioState = {
-            ...(initialContent && initialContent.scenes && Object.keys(initialContent.scenes).length > 0 ? initialContent : defaultContent),
-            activeSceneId: initialContent?.startSceneId || defaultContent.startSceneId,
+            ...defaultContent,
+            activeSceneId: defaultContent.startSceneId,
             selectedObjectIds: [],
         };
-        
-        // Ensure activeSceneId is valid
-        if (!initialState.scenes[initialState.activeSceneId]) {
-            initialState.activeSceneId = initialState.startSceneId;
-        }
 
         return {
             past: [],

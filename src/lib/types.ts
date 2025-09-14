@@ -1,4 +1,5 @@
 
+
 export type Lesson = {
   id: string;
   title: string;
@@ -41,6 +42,46 @@ export type Assessment = {
     title: string;
     questions: AssessmentQuestion[];
 }
+
+// --- Scenario Builder Types ---
+
+export type ScenarioAction = {
+  type: 'goToScene';
+  targetSceneId: string;
+} | {
+  type: 'setVariable';
+  variable: string;
+  value: string | number | boolean;
+};
+
+export type ScenarioObject = {
+  id: string;
+  type: 'text' | 'button' | 'image' | 'character' | 'hotspot' | 'input';
+  content: string; // Text for text/button, URL for image, Name for character, Placeholder for input
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  action?: ScenarioAction;
+  // Character specific
+  pose?: string; // e.g., 'neutral', 'happy'
+  // Input specific
+  variableName?: string; // Variable to store input value
+};
+
+export type Scene = {
+  id: string;
+  name: string;
+  objects: Record<string, ScenarioObject>;
+  objectOrder: string[]; // Array of object IDs to determine z-index
+};
+
+export type ScenarioContent = {
+  scenes: Record<string, Scene>;
+  startSceneId: string;
+  variables: Record<string, 'string' | 'number' | 'boolean'>;
+};
+
 
 export type Course = {
   id:string;

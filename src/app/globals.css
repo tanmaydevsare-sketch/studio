@@ -80,3 +80,23 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* React Quill styles */
+.ql-toolbar {
+    @apply rounded-t-md border-input bg-muted/50;
+}
+.ql-container {
+    @apply rounded-b-md border-input text-base;
+}
+.ql-editor {
+    @apply min-h-[35vh];
+}
+
+.dark .ql-toolbar .ql-stroke { @apply stroke-foreground; }
+.dark .ql-toolbar .ql-fill { @apply fill-foreground; }
+.dark .ql-toolbar .ql-picker-label { @apply text-foreground; }
+.dark .ql-toolbar button:hover .ql-stroke { @apply stroke-primary; }
+.dark .ql-toolbar button:hover .ql-fill { @apply fill-primary; }
+.dark .ql-toolbar .ql-picker-label:hover { @apply text-primary; }
+.dark .ql-toolbar .ql-picker-item:hover { @apply text-primary; }
+.dark .ql-toolbar .ql-picker-item.ql-selected { @apply text-primary; }

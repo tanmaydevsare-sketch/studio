@@ -3,7 +3,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Label } from "../ui/label";
-import { Textarea } from "../ui/textarea";
+import { RichTextEditor } from '../rich-text-editor';
+import 'react-quill/dist/quill.snow.css';
 
 interface TextLessonEditorProps {
     content: any;
@@ -11,27 +12,26 @@ interface TextLessonEditorProps {
 }
 
 export function TextLessonEditor({ content, onContentChange }: TextLessonEditorProps) {
-    const textContent = typeof content === 'string' ? content : (content?.text || '');
+    const textContent = content || '';
     
-    const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        onContentChange({ text: e.target.value });
+    const handleTextChange = (value: string) => {
+        onContentChange(value);
     };
 
     return (
         <Card>
             <CardHeader>
                 <CardTitle>Text Lesson</CardTitle>
-                <CardDescription>Write the content for this text-based lesson. You can use Markdown for formatting.</CardDescription>
+                <CardDescription>Write the content for this text-based lesson using the rich text editor below.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="space-y-2">
                     <Label htmlFor="text-content">Lesson Content</Label>
-                    <Textarea 
+                    <RichTextEditor
                         id="text-content"
                         placeholder="Write your lesson content here..."
                         value={textContent}
                         onChange={handleTextChange}
-                        className="min-h-[40vh]"
                     />
                 </div>
             </CardContent>

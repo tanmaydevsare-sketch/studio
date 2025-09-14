@@ -53,7 +53,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
             const stillExists = course.modules.find(m => m.id === selectedModule.id);
             setSelectedModule(stillExists || course.modules[0] || null);
         }
-    }, [course.modules, selectedModule]);
+    }, [course.modules]);
 
 
     const handleAddModule = () => {
@@ -93,6 +93,8 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
         });
         
         onModulesChange(newModules);
+        const updatedModule = newModules.find(m => m.id === moduleId);
+        setSelectedModule(updatedModule || null);
         onSelectLesson(newLesson); // Go straight to the editor
     };
 

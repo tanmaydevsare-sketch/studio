@@ -71,7 +71,7 @@ const InspectorPanel = () => {
                 <div className="text-xs text-muted-foreground font-mono">{selectedObject.id}</div>
             </div>
             
-            <div><Label htmlFor="obj-width">Name</Label><Input id="obj-width" value={selectedObject.id} readOnly disabled/></div>
+            <div><Label htmlFor="obj-name">Name</Label><Input id="obj-name" value={selectedObject.id} readOnly disabled/></div>
 
             {selectedObject.type === 'text' && (
                 <div><Label htmlFor="text-content">Text Content</Label><Textarea id="text-content" value={selectedObject.content} onChange={(e) => updateObject(selectedObject.id, { content: e.target.value })}/></div>
@@ -161,6 +161,15 @@ const ScenarioEditor = () => {
             },
         })
     );
+    
+    // Guard against undefined activeScene during initialization race conditions
+    if (!activeScene) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+        );
+    }
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -299,6 +308,7 @@ interface ScenarioLessonEditorProps {
 
 export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
     const storeRef = useRef<ReturnType<typeof createScenarioStore>>();
+    
     if (!storeRef.current) {
         storeRef.current = createScenarioStore(content);
     }
@@ -315,7 +325,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         });
 
         return () => unsubscribe();
-    }, [onContentChange]);
+    }, [onContentChange, storeRef]);
 
 
     return (

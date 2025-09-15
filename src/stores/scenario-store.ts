@@ -26,7 +26,6 @@ type StateWithHistory = {
 export type ScenarioActions = {
     undo: () => void;
     redo: () => void;
-    load: (content: Partial<ScenarioContent>) => void;
     addScene: () => void;
     setActiveSceneId: (sceneId: string) => void;
     deleteScene: (sceneId: string) => void;
@@ -49,35 +48,29 @@ const defaultContent: ScenarioContent = {
 export const createScenarioStore = (initialContent?: Partial<ScenarioContent>) => {
     
     return createStore<StateWithHistory & ScenarioActions>((set, get) => {
+        
+        let scenes = initialContent?.scenes;
+        if (!scenes || Object.keys(scenes).length === 0) {
+            scenes = defaultContent.scenes;
+        }
+
+        let startSceneId = initialContent?.startSceneId;
+        if (!startSceneId || !scenes[startSceneId]) {
+            startSceneId = defaultContent.startSceneId;
+        }
+
         const initialState: ScenarioState = {
-            scenes: initialContent?.scenes && Object.keys(initialContent.scenes).length > 0 ? initialContent.scenes : defaultContent.scenes,
-            startSceneId: initialContent?.startSceneId || defaultContent.startSceneId,
+            scenes,
+            startSceneId,
             variables: initialContent?.variables || defaultContent.variables,
-            activeSceneId: initialContent?.startSceneId || defaultContent.startSceneId,
+            activeSceneId: startSceneId,
             selectedObjectIds: [],
         };
     
-        if (!initialState.scenes[initialState.activeSceneId]) {
-            initialState.activeSceneId = initialState.startSceneId;
-        }
-
-
         return {
             past: [],
             present: initialState,
             future: [],
-            load: (content: Partial<ScenarioContent>) => {
-                 const loadedState: ScenarioState = {
-                    ...(content && content.scenes && Object.keys(content.scenes).length > 0 ? content : defaultContent),
-                    activeSceneId: content?.startSceneId || defaultContent.startSceneId,
-                    selectedObjectIds: [],
-                } as ScenarioState;
-
-                if (!loadedState.scenes[loadedState.activeSceneId]) {
-                    loadedState.activeSceneId = loadedState.startSceneId;
-                }
-                set({ past: [], present: loadedState, future: [] });
-            },
             undo: () => set(state => {
                 if (state.past.length > 0) {
                     const newPresent = state.past[state.past.length - 1];

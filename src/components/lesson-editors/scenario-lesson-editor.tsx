@@ -11,7 +11,7 @@ import { Textarea } from '../ui/textarea';
 import { PlusCircle, Trash2, Square, Type, Image as ImageIcon, User as UserIcon, MousePointer, CaseSensitive, AlignHorizontalJustifyStart, AlignHorizontalJustifyEnd, AlignHorizontalJustifyCenter, AlignVerticalJustifyStart, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, SendToBack, BringToFront, Undo, Redo, Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { cn } from '@/lib/utils';
-import { createScenarioStore, useScenarioStore, ScenarioContext } from '@/stores/scenario-store';
+import { useScenarioStore, createScenarioStore, ScenarioContext } from '@/stores/scenario-store';
 import type { Scene, ScenarioObject, ScenarioContent } from '@/lib/types';
 import { DndContext, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -80,7 +80,7 @@ const InspectorPanel = () => {
                 <div><Label htmlFor="button-label">Button Label</Label><Input id="button-label" value={selectedObject.content} onChange={(e) => updateObject(selectedObject.id, { content: e.target.value })}/></div>
             )}
             {selectedObject.type === 'image' && (
-                <div><Label htmlFor="image-url">Image URL</Label><Input id="image-url" value={selectedObject.content} onChange={(e) => updateObject(selectedObject.id, { content: e.target.value })}/></div>
+                <div><Label htmlFor="image-url">Image URL</Label><Input id="image-url" value={selectedObject.content || `https://picsum.photos/seed/${selectedObject.id}/200/100`} onChange={(e) => updateObject(selectedObject.id, { content: e.target.value })}/></div>
             )}
             {selectedObject.type === 'character' && (
                 <div><Label htmlFor="char-name">Character Name</Label><Input id="char-name" value={selectedObject.content} onChange={(e) => updateObject(selectedObject.id, { content: e.target.value })}/></div>
@@ -308,12 +308,10 @@ interface ScenarioLessonEditorProps {
 
 export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
     const storeRef = useRef<ReturnType<typeof createScenarioStore>>();
-    
     if (!storeRef.current) {
         storeRef.current = createScenarioStore(content);
     }
-    
-    // Subscribe to store changes to call onContentChange
+
     useEffect(() => {
         const unsubscribe = storeRef.current!.subscribe(state => {
             const persistentState: ScenarioContent = {
@@ -323,9 +321,8 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
             };
             onContentChange(persistentState);
         });
-
         return () => unsubscribe();
-    }, [onContentChange, storeRef]);
+    }, [onContentChange]);
 
 
     return (

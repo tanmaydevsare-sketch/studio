@@ -1,11 +1,12 @@
 
-
 'use client';
 
 import { createStore, useStore, type StoreApi } from 'zustand';
 import { produce } from 'immer';
 import type { ScenarioContent, Scene, ScenarioObject } from '@/lib/types';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useRef } from 'react';
+import { arrayMove } from '@dnd-kit/sortable';
+
 
 export type ScenarioState = {
     scenes: Record<string, Scene>;
@@ -24,6 +25,7 @@ type StateWithHistory = {
 export type ScenarioActions = {
     undo: () => void;
     redo: () => void;
+    load: (content: Partial<ScenarioContent>) => void;
     addScene: () => void;
     setActiveSceneId: (sceneId: string) => void;
     deleteScene: (sceneId: string) => void;
@@ -51,7 +53,6 @@ export const createScenarioStore = (initialContent?: Partial<ScenarioContent>) =
         selectedObjectIds: [],
     } as ScenarioState;
     
-    // Ensure active scene exists
      if (!initialState.scenes[initialState.activeSceneId]) {
         initialState.activeSceneId = initialState.startSceneId;
     }
@@ -69,7 +70,6 @@ export const createScenarioStore = (initialContent?: Partial<ScenarioContent>) =
                     future: []
                 }));
             } else {
-                 // Even if the state is the same, we might need to update for transient state changes
                 set({ present: newPresent });
             }
         };
@@ -78,6 +78,18 @@ export const createScenarioStore = (initialContent?: Partial<ScenarioContent>) =
             past: [],
             present: initialState,
             future: [],
+            load: (content: Partial<ScenarioContent>) => {
+                 const loadedState: ScenarioState = {
+                    ...(content && content.scenes && Object.keys(content.scenes).length > 0 ? content : defaultContent),
+                    activeSceneId: content?.startSceneId || defaultContent.startSceneId,
+                    selectedObjectIds: [],
+                } as ScenarioState;
+
+                if (!loadedState.scenes[loadedState.activeSceneId]) {
+                    loadedState.activeSceneId = loadedState.startSceneId;
+                }
+                set({ past: [], present: loadedState, future: [] });
+            },
             undo: () => set(state => {
                 if (state.past.length > 0) {
                     const newPresent = state.past[state.past.length - 1];
@@ -202,13 +214,13 @@ export const createScenarioStore = (initialContent?: Partial<ScenarioContent>) =
                     case 'center-horizontal': {
                         const totalWidth = Math.max(...selectedObjects.map(o => o.x + o.width)) - Math.min(...selectedObjects.map(o => o.x));
                         const center = Math.min(...selectedObjects.map(o => o.x)) + totalWidth / 2;
-                        selectedObjects.forEach(o => { scene.objects[o.id].x = center - o.width / 2 });
+                        selectedObjects.forEach(o => { scene.objects[o.id].x = Math.round(center - o.width / 2) });
                         break;
                     }
                     case 'center-vertical': {
                         const totalHeight = Math.max(...selectedObjects.map(o => o.y + o.height)) - Math.min(...selectedObjects.map(o => o.y));
                         const middle = Math.min(...selectedObjects.map(o => o.y)) + totalHeight / 2;
-                        selectedObjects.forEach(o => { scene.objects[o.id].y = middle - o.height / 2 });
+                        selectedObjects.forEach(o => { scene.objects[o.id].y = Math.round(middle - o.height / 2) });
                         break;
                     }
                 }
@@ -264,4 +276,4 @@ export const useScenarioStore = () => {
         throw new Error('useScenarioStore must be used within a ScenarioContext.Provider');
     }
     return useStore(store);
-}
+};

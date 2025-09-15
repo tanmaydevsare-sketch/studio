@@ -15,7 +15,6 @@ import { useScenarioStore, createScenarioStore, ScenarioContext } from '@/stores
 import type { Scene, ScenarioObject, ScenarioContent } from '@/lib/types';
 import { DndContext, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { type StoreApi } from 'zustand';
 
 
 // --- Sortable Layer Item ---
@@ -31,8 +30,7 @@ const SortableLayerItem = ({ id, children }: { id: string, children: React.React
 
 
 const InspectorPanel = () => {
-    const store = useScenarioStore();
-    const { scenes, activeSceneId, selectedObjectIds, updateObject, deleteObject, addObject } = store;
+    const { scenes, activeSceneId, selectedObjectIds, updateObject, deleteObject, addObject } = useScenarioStore();
     
     const activeScene = scenes[activeSceneId];
     const selectedObject = activeScene && selectedObjectIds.length === 1 ? activeScene.objects[selectedObjectIds[0]] : null;
@@ -121,8 +119,7 @@ const InspectorPanel = () => {
 }
 
 const AuthoringToolbar = () => {
-    const store = useScenarioStore();
-    const { alignObjects, moveLayers, undo, redo, past, future } = store;
+    const { alignObjects, moveLayers, undo, redo, past, future } = useScenarioStore();
 
     return (
          <div className="flex items-center justify-between p-1 border-b">
@@ -154,6 +151,16 @@ const ScenarioEditor = () => {
     
     const activeScene = scenes[activeSceneId];
     
+    // This is the crucial guard clause.
+    if (!activeScene) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <span className="sr-only">Loading scenario...</span>
+            </div>
+        );
+    }
+    
     const sensors = useSensors(
         useSensor(PointerSensor, {
             activationConstraint: {
@@ -162,15 +169,6 @@ const ScenarioEditor = () => {
         })
     );
     
-    // Guard against undefined activeScene during initialization race conditions
-    if (!activeScene) {
-        return (
-            <div className="flex items-center justify-center h-full">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-        );
-    }
-
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.ctrlKey || e.metaKey) {

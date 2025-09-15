@@ -2,12 +2,12 @@
 
 'use client';
 
-import { createStore, useStore, type StoreApi } from 'zustand';
+import { create, useStore } from 'zustand';
 import { produce } from 'immer';
 import type { ScenarioContent, Scene, ScenarioObject } from '@/lib/types';
 import { createContext, useContext } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
-
+import { temporal, type TemporalState } from 'zundo';
 
 export type ScenarioState = {
     scenes: Record<string, Scene>;
@@ -17,15 +17,7 @@ export type ScenarioState = {
     selectedObjectIds: string[];
 };
 
-type StateWithHistory = {
-    past: ScenarioState[];
-    present: ScenarioState;
-    future: ScenarioState[];
-};
-
 export type ScenarioActions = {
-    undo: () => void;
-    redo: () => void;
     addScene: () => void;
     setActiveSceneId: (sceneId: string) => void;
     deleteScene: (sceneId: string) => void;
@@ -39,241 +31,210 @@ export type ScenarioActions = {
     moveLayers: (direction: 'forward' | 'backward' | 'front' | 'back') => void;
 };
 
+
 const defaultContent: ScenarioContent = {
     scenes: { 'scene-1': { id: 'scene-1', name: 'Start Scene', objects: {}, objectOrder: [] } },
     startSceneId: 'scene-1',
     variables: {}
 };
 
+type ScenarioStore = ScenarioState & ScenarioActions;
+type ZundoScenarioStore = TemporalState<ScenarioStore>;
+
 export const createScenarioStore = (initialContent?: Partial<ScenarioContent>) => {
     
-    return createStore<StateWithHistory & ScenarioActions>((set, get) => {
-        
-        let scenes = initialContent?.scenes;
-        if (!scenes || Object.keys(scenes).length === 0) {
-            scenes = defaultContent.scenes;
-        }
+    let scenes = initialContent?.scenes;
+    if (!scenes || Object.keys(scenes).length === 0) {
+        scenes = defaultContent.scenes;
+    }
 
-        let startSceneId = initialContent?.startSceneId;
-        if (!startSceneId || !scenes[startSceneId]) {
-            startSceneId = defaultContent.startSceneId;
-        }
+    let startSceneId = initialContent?.startSceneId;
+    if (!startSceneId || !scenes[startSceneId]) {
+        startSceneId = Object.keys(scenes)[0] || defaultContent.startSceneId;
+    }
 
-        const initialState: ScenarioState = {
-            scenes,
-            startSceneId,
-            variables: initialContent?.variables || defaultContent.variables,
-            activeSceneId: startSceneId,
-            selectedObjectIds: [],
-        };
+    const initialState: ScenarioState = {
+        scenes,
+        startSceneId,
+        variables: initialContent?.variables || defaultContent.variables,
+        activeSceneId: startSceneId,
+        selectedObjectIds: [],
+    };
     
-        return {
-            past: [],
-            present: initialState,
-            future: [],
-            undo: () => set(state => {
-                if (state.past.length > 0) {
-                    const newPresent = state.past[state.past.length - 1];
-                    const newPast = state.past.slice(0, state.past.length - 1);
-                    return {
-                        past: newPast,
-                        present: newPresent,
-                        future: [state.present, ...state.future]
+    return create<ScenarioStore>()(
+        temporal(
+            (set, get) => ({
+                ...initialState,
+                setActiveSceneId: (sceneId: string) => set(produce((state: ScenarioState) => {
+                    state.activeSceneId = sceneId;
+                    state.selectedObjectIds = [];
+                })),
+                addScene: () => set(produce((state: ScenarioState) => {
+                    const newId = `scene-${Date.now()}`;
+                    state.scenes[newId] = { id: newId, name: `New Scene ${Object.keys(state.scenes).length + 1}`, objects: {}, objectOrder: [] };
+                    state.activeSceneId = newId;
+                    state.selectedObjectIds = [];
+                })),
+                deleteScene: (sceneId: string) => set(produce((state: ScenarioState) => {
+                    if (Object.keys(state.scenes).length <= 1) return;
+                    delete state.scenes[sceneId];
+                    if (state.startSceneId === sceneId) {
+                        state.startSceneId = Object.keys(state.scenes)[0];
+                    }
+                    if (state.activeSceneId === sceneId) {
+                        state.activeSceneId = state.startSceneId;
+                        state.selectedObjectIds = [];
+                    }
+                })),
+                addObject: (type: ScenarioObject['type']) => set(produce((state: ScenarioState) => {
+                    const newId = `obj-${Date.now()}`;
+                    const newObject: ScenarioObject = {
+                        id: newId, type, content: `New ${type}`,
+                        x: 50, y: 50, width: type === 'button' ? 150 : 200, height: 50
                     };
-                }
-                return state;
-            }),
-            redo: () => set(state => {
-                if (state.future.length > 0) {
-                    const newPresent = state.future[0];
-                    const newFuture = state.future.slice(1);
-                    return {
-                        past: [...state.past, state.present],
-                        present: newPresent,
-                        future: newFuture
+                    const activeScene = state.scenes[state.activeSceneId];
+                    if (activeScene) {
+                        activeScene.objects[newId] = newObject;
+                        activeScene.objectOrder.push(newId);
+                        state.selectedObjectIds = [newId];
                     }
-                }
-                return state;
-            }),
-            setActiveSceneId: (sceneId: string) => set(produce((state: StateWithHistory) => {
-                state.present.activeSceneId = sceneId;
-                state.present.selectedObjectIds = [];
-            })),
-            addScene: () => set(produce((state: StateWithHistory) => {
-                const { present } = state;
-                const newId = `scene-${Date.now()}`;
-                present.scenes[newId] = { id: newId, name: `New Scene ${Object.keys(present.scenes).length + 1}`, objects: {}, objectOrder: [] };
-                present.activeSceneId = newId;
-                present.selectedObjectIds = [];
-                state.past.push(state.present);
-                state.future = [];
-            })),
-            deleteScene: (sceneId: string) => set(produce((state: StateWithHistory) => {
-                const { present } = state;
-                if (Object.keys(present.scenes).length <= 1) return;
-                delete present.scenes[sceneId];
-                if (present.startSceneId === sceneId) {
-                    present.startSceneId = Object.keys(present.scenes)[0];
-                }
-                if (present.activeSceneId === sceneId) {
-                    present.activeSceneId = present.startSceneId;
-                    present.selectedObjectIds = [];
-                }
-                state.past.push(state.present);
-                state.future = [];
-            })),
-            addObject: (type: ScenarioObject['type']) => set(produce((state: StateWithHistory) => {
-                const { present } = state;
-                const newId = `obj-${Date.now()}`;
-                const newObject: ScenarioObject = {
-                    id: newId, type, content: `New ${type}`,
-                    x: 50, y: 50, width: type === 'button' ? 150 : 200, height: 50
-                };
-                const activeScene = present.scenes[present.activeSceneId];
-                if (activeScene) {
-                    activeScene.objects[newId] = newObject;
-                    activeScene.objectOrder.push(newId);
-                    present.selectedObjectIds = [newId];
-                }
-                state.past.push(state.present);
-                state.future = [];
-            })),
-            selectObject: (objectId: string, multi = false) => set(produce((state: StateWithHistory) => {
-                const { selectedObjectIds } = state.present;
-                if (multi) {
-                    if (selectedObjectIds.includes(objectId)) {
-                        state.present.selectedObjectIds = selectedObjectIds.filter(id => id !== objectId);
+                })),
+                selectObject: (objectId: string, multi = false) => set(produce((state: ScenarioState) => {
+                    const { selectedObjectIds } = state;
+                    if (multi) {
+                        if (selectedObjectIds.includes(objectId)) {
+                            state.selectedObjectIds = selectedObjectIds.filter(id => id !== objectId);
+                        } else {
+                            state.selectedObjectIds.push(objectId);
+                        }
                     } else {
-                        state.present.selectedObjectIds.push(objectId);
+                        state.selectedObjectIds = [objectId];
                     }
-                } else {
-                    state.present.selectedObjectIds = [objectId];
-                }
-            })),
-            deselectAllObjects: () => set(produce((state: StateWithHistory) => {
-                state.present.selectedObjectIds = [];
-            })),
-            updateObject: (objectId: string, props: Partial<ScenarioObject>) => set(produce((state: StateWithHistory) => {
-                const activeScene = state.present.scenes[state.present.activeSceneId];
-                if (activeScene?.objects[objectId]) {
-                    Object.assign(activeScene.objects[objectId], props);
-                }
-                state.past.push(state.present);
-                state.future = [];
-            })),
-            deleteObject: (objectId: string) => set(produce((state: StateWithHistory) => {
-                const activeScene = state.present.scenes[state.present.activeSceneId];
-                if (activeScene) {
-                    delete activeScene.objects[objectId];
-                    activeScene.objectOrder = activeScene.objectOrder.filter(id => id !== objectId);
-                    state.present.selectedObjectIds = state.present.selectedObjectIds.filter(id => id !== objectId);
-                }
-                state.past.push(state.present);
-                state.future = [];
-            })),
-            updateObjectOrder: (newOrder: string[]) => set(produce((state: StateWithHistory) => {
-                const activeScene = state.present.scenes[state.present.activeSceneId];
-                if (activeScene) {
-                    activeScene.objectOrder = newOrder;
-                }
-                state.past.push(state.present);
-                state.future = [];
-            })),
-            alignObjects: (direction) => set(produce((state: StateWithHistory) => {
-                const { scenes, activeSceneId, selectedObjectIds } = state.present;
-                const scene = scenes[activeSceneId];
-                if (!scene || selectedObjectIds.length < 2) return;
-
-                const selectedObjects = selectedObjectIds.map(id => scene.objects[id]);
-
-                switch (direction) {
-                    case 'left': {
-                        const minX = Math.min(...selectedObjects.map(o => o.x));
-                        selectedObjects.forEach(o => { scene.objects[o.id].x = minX });
-                        break;
+                })),
+                deselectAllObjects: () => set(produce((state: ScenarioState) => {
+                    state.selectedObjectIds = [];
+                })),
+                updateObject: (objectId: string, props: Partial<ScenarioObject>) => set(produce((state: ScenarioState) => {
+                    const activeScene = state.scenes[state.activeSceneId];
+                    if (activeScene?.objects[objectId]) {
+                        Object.assign(activeScene.objects[objectId], props);
                     }
-                    case 'right': {
-                        const maxX = Math.max(...selectedObjects.map(o => o.x + o.width));
-                        selectedObjects.forEach(o => { scene.objects[o.id].x = maxX - o.width });
-                        break;
+                })),
+                deleteObject: (objectId: string) => set(produce((state: ScenarioState) => {
+                    const activeScene = state.scenes[state.activeSceneId];
+                    if (activeScene) {
+                        delete activeScene.objects[objectId];
+                        activeScene.objectOrder = activeScene.objectOrder.filter(id => id !== objectId);
+                        state.selectedObjectIds = state.selectedObjectIds.filter(id => id !== objectId);
                     }
-                    case 'top': {
-                        const minY = Math.min(...selectedObjects.map(o => o.y));
-                        selectedObjects.forEach(o => { scene.objects[o.id].y = minY });
-                        break;
+                })),
+                updateObjectOrder: (newOrder: string[]) => set(produce((state: ScenarioState) => {
+                    const activeScene = state.scenes[state.activeSceneId];
+                    if (activeScene) {
+                        activeScene.objectOrder = newOrder;
                     }
-                    case 'bottom': {
-                        const maxY = Math.max(...selectedObjects.map(o => o.y + o.height));
-                        selectedObjects.forEach(o => { scene.objects[o.id].y = maxY - o.height });
-                        break;
-                    }
-                    case 'center-horizontal': {
-                        const totalWidth = Math.max(...selectedObjects.map(o => o.x + o.width)) - Math.min(...selectedObjects.map(o => o.x));
-                        const center = Math.min(...selectedObjects.map(o => o.x)) + totalWidth / 2;
-                        selectedObjects.forEach(o => { scene.objects[o.id].x = Math.round(center - o.width / 2) });
-                        break;
-                    }
-                    case 'center-vertical': {
-                        const totalHeight = Math.max(...selectedObjects.map(o => o.y + o.height)) - Math.min(...selectedObjects.map(o => o.y));
-                        const middle = Math.min(...selectedObjects.map(o => o.y)) + totalHeight / 2;
-                        selectedObjects.forEach(o => { scene.objects[o.id].y = Math.round(middle - o.height / 2) });
-                        break;
-                    }
-                }
-                 state.past.push(state.present);
-                 state.future = [];
-            })),
-            moveLayers: (direction) => set(produce((state: StateWithHistory) => {
-                const scene = state.present.scenes[state.present.activeSceneId];
-                if (!scene || state.present.selectedObjectIds.length === 0) return;
-
-                const order = [...scene.objectOrder];
-                
-                const move = (arr: string[], from: number, to: number) => {
-                    const item = arr.splice(from, 1)[0];
-                    arr.splice(to, 0, item);
-                };
-
-                const sortedSelected = [...state.present.selectedObjectIds].sort((a,b) => order.indexOf(a) - order.indexOf(b));
-
-                if (direction === 'forward' || direction === 'front') {
-                    for (let i = sortedSelected.length - 1; i >= 0; i--) {
-                        const id = sortedSelected[i];
-                        const currentIndex = order.indexOf(id);
-                        if (currentIndex === -1) continue;
-
-                        if (direction === 'front') {
-                            move(order, currentIndex, order.length - 1);
-                        } else if (currentIndex < order.length - 1) { // forward
-                            move(order, currentIndex, currentIndex + 1);
+                })),
+                alignObjects: (direction) => set(produce((state: ScenarioState) => {
+                    const { scenes, activeSceneId, selectedObjectIds } = state;
+                    const scene = scenes[activeSceneId];
+                    if (!scene || selectedObjectIds.length < 2) return;
+    
+                    const selectedObjects = selectedObjectIds.map(id => scene.objects[id]);
+    
+                    switch (direction) {
+                        case 'left': {
+                            const minX = Math.min(...selectedObjects.map(o => o.x));
+                            selectedObjects.forEach(o => { scene.objects[o.id].x = minX });
+                            break;
+                        }
+                        case 'right': {
+                            const maxX = Math.max(...selectedObjects.map(o => o.x + o.width));
+                            selectedObjects.forEach(o => { scene.objects[o.id].x = maxX - o.width });
+                            break;
+                        }
+                        case 'top': {
+                            const minY = Math.min(...selectedObjects.map(o => o.y));
+                            selectedObjects.forEach(o => { scene.objects[o.id].y = minY });
+                            break;
+                        }
+                        case 'bottom': {
+                            const maxY = Math.max(...selectedObjects.map(o => o.y + o.height));
+                            selectedObjects.forEach(o => { scene.objects[o.id].y = maxY - o.height });
+                            break;
+                        }
+                        case 'center-horizontal': {
+                            const totalWidth = Math.max(...selectedObjects.map(o => o.x + o.width)) - Math.min(...selectedObjects.map(o => o.x));
+                            const center = Math.min(...selectedObjects.map(o => o.x)) + totalWidth / 2;
+                            selectedObjects.forEach(o => { scene.objects[o.id].x = Math.round(center - o.width / 2) });
+                            break;
+                        }
+                        case 'center-vertical': {
+                            const totalHeight = Math.max(...selectedObjects.map(o => o.y + o.height)) - Math.min(...selectedObjects.map(o => o.y));
+                            const middle = Math.min(...selectedObjects.map(o => o.y)) + totalHeight / 2;
+                            selectedObjects.forEach(o => { scene.objects[o.id].y = Math.round(middle - o.height / 2) });
+                            break;
                         }
                     }
-                } else { // backward or back
-                    for (const id of sortedSelected) {
-                        const currentIndex = order.indexOf(id);
-                        if (currentIndex === -1) continue;
-
-                        if (direction === 'back') {
-                            move(order, currentIndex, 0);
-                        } else if (currentIndex > 0) { // backward
-                            move(order, currentIndex, currentIndex - 1);
+                })),
+                moveLayers: (direction) => set(produce((state: ScenarioState) => {
+                    const scene = state.scenes[state.activeSceneId];
+                    if (!scene || state.selectedObjectIds.length === 0) return;
+    
+                    const order = [...scene.objectOrder];
+                    
+                    const move = (arr: string[], from: number, to: number) => {
+                        const item = arr.splice(from, 1)[0];
+                        arr.splice(to, 0, item);
+                    };
+    
+                    const sortedSelected = [...state.selectedObjectIds].sort((a,b) => order.indexOf(a) - order.indexOf(b));
+    
+                    if (direction === 'forward' || direction === 'front') {
+                        for (let i = sortedSelected.length - 1; i >= 0; i--) {
+                            const id = sortedSelected[i];
+                            const currentIndex = order.indexOf(id);
+                            if (currentIndex === -1) continue;
+    
+                            if (direction === 'front') {
+                                move(order, currentIndex, order.length - 1);
+                            } else if (currentIndex < order.length - 1) { // forward
+                                move(order, currentIndex, currentIndex + 1);
+                            }
+                        }
+                    } else { // backward or back
+                        for (const id of sortedSelected) {
+                            const currentIndex = order.indexOf(id);
+                            if (currentIndex === -1) continue;
+    
+                            if (direction === 'back') {
+                                move(order, currentIndex, 0);
+                            } else if (currentIndex > 0) { // backward
+                                move(order, currentIndex, currentIndex - 1);
+                            }
                         }
                     }
-                }
-                scene.objectOrder = order;
-                state.past.push(state.present);
-                state.future = [];
-            })),
-        };
-    });
+                    scene.objectOrder = order;
+                })),
+            })
+        )
+    )
 };
 
-export const ScenarioContext = createContext<ReturnType<typeof createScenarioStore> | undefined>(undefined);
+type ScenarioStoreApi = ReturnType<typeof createScenarioStore>;
+
+export const ScenarioContext = createContext<ScenarioStoreApi | undefined>(undefined);
 
 export const useScenarioStore = () => {
     const store = useContext(ScenarioContext);
     if (!store) {
         throw new Error('useScenarioStore must be used within a ScenarioContext.Provider');
     }
-    return useStore(store);
+    const state = useStore(store);
+    
+    // Extracting actions and state from the temporal store
+    return {
+        ...state, // this includes past, present, future from zundo
+        ...state.temporal.getState(), // this includes undo, redo, etc.
+        ...state.present, // this includes the actual current state (scenes, activeSceneId, etc)
+    };
 };

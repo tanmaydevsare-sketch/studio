@@ -4,7 +4,7 @@ export type Lesson = {
   id: string;
   title: string;
   duration: number; // in minutes
-  type: 'video' | 'text' | 'assessment' | 'roleplay' | 'flashcard' | 'drag-and-drop' | 'html-package' | 'ordering' | 'matching' | 'hotspot';
+  type: 'video' | 'text' | 'assessment' | 'roleplay' | 'flashcard' | 'drag-and-drop' | 'html-package' | 'ordering' | 'matching' | 'hotspot' | 'fill-in-the-blanks' | 'word-bank' | 'numeric-entry';
   content: any; // Can be a string for text, or a structured object for other types
 };
 

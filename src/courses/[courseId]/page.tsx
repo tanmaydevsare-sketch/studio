@@ -1,21 +1,25 @@
 
+
 import { courses } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { PlayCircle, FileText, HelpCircle, Bot, BrainCircuit, BookCopy, Layers } from 'lucide-react';
+import { PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, FileCheck } from 'lucide-react';
 import type { Lesson } from '@/lib/types';
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: PlayCircle,
     text: FileText,
-    quiz: HelpCircle,
+    assessment: FileCheck,
     roleplay: Bot,
-    scenario: BrainCircuit,
     flashcard: BookCopy,
     'drag-and-drop': Layers,
+    'html-package': Package,
+    ordering: ListOrdered,
+    matching: GitCompareArrows,
+    hotspot: MousePointerClick,
 };
 
 export default function CourseDetailPage({ params }: { params: { courseId: string } }) {
@@ -58,7 +62,7 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
                             <AccordionContent>
                                 <ul className="space-y-2 p-2">
                                     {module.lessons.map(lesson => {
-                                        const Icon = lessonTypeIcons[lesson.type];
+                                        const Icon = lessonTypeIcons[lesson.type] || FileText;
                                         return (
                                             <li key={lesson.id}>
                                                 <Link href={`/courses/${course.id}/lessons/${lesson.id}`} className="flex items-center justify-between p-3 rounded-md hover:bg-accent/50 transition-colors">

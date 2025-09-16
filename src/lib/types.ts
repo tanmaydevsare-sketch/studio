@@ -4,7 +4,7 @@ export type Lesson = {
   id: string;
   title: string;
   duration: number; // in minutes
-  type: 'video' | 'text' | 'assessment' | 'roleplay' | 'flashcard' | 'drag-and-drop' | 'html-package' | 'ordering' | 'matching' | 'hotspot' | 'fill-in-the-blanks' | 'word-bank' | 'numeric-entry';
+  type: 'video' | 'text' | 'assessment' | 'roleplay' | 'flashcard' | 'drag-and-drop' | 'html-package' | 'ordering' | 'matching' | 'hotspot';
   content: any; // Can be a string for text, or a structured object for other types
 };
 
@@ -29,7 +29,7 @@ export type AssessmentQuestionOption = {
 export type AssessmentQuestion = {
     id: string;
     question: string;
-    type: 'multiple-choice' | 'true-false' | 'short-answer' | 'essay' | 'matching' | 'ordering' | 'fill-in-the-blanks';
+    type: 'multiple-choice' | 'true-false' | 'short-answer' | 'essay' | 'matching' | 'ordering' | 'fill-in-the-blanks' | 'word-bank' | 'numeric-entry';
     points: number;
     options?: AssessmentQuestionOption[]; // for multiple-choice
     correctOptionId?: string; // for multiple-choice

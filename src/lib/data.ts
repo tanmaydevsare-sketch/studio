@@ -1,3 +1,4 @@
+
 import type { Course, UserCourseProgress } from '@/lib/types';
 
 export const courses: Course[] = [
@@ -36,7 +37,7 @@ export const courses: Course[] = [
     description: 'Dive deep into asynchronous programming, functional patterns, and the latest ES features.',
     instructor: 'John Smith',
     category: 'Programming',
-imageUrl: 'https://picsum.photos/seed/js/600/400',
+    imageUrl: 'https://picsum.photos/seed/js/600/400',
     imageHint: 'javascript code',
     modules: [
         {

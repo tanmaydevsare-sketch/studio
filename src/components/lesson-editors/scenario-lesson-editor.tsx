@@ -312,19 +312,24 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
         storeRef.current = createScenarioStore();
     }
     
+    // One-time initialization of the store
     useEffect(() => {
+        storeRef.current?.getState().initialize(content);
+        setIsInitialized(true);
+    }, []);
+
+    // Subscribe to store changes and notify parent
+    useEffect(() => {
+        if (!isInitialized) return;
+        
         const store = storeRef.current!;
         const unsubscribe = store.subscribe(state => {
             const { past, future, ...persistentState } = state;
             onContentChange(persistentState);
         });
 
-        // Initialize store from content prop
-        store.getState().initialize(content);
-        setIsInitialized(true);
-
         return () => unsubscribe();
-    }, [content, onContentChange]);
+    }, [isInitialized, onContentChange]);
 
 
     if (!isInitialized) {

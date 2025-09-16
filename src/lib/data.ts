@@ -16,7 +16,7 @@ export const courses: Course[] = [
         lessons: [
           { id: 'html-1', title: 'HTML Basics', duration: 15, type: 'video', content: '...' },
           { id: 'html-2', title: 'Structuring Documents', duration: 20, type: 'text', content: '...' },
-          { id: 'html-3', title: 'Quiz: HTML Fundamentals', duration: 10, type: 'quiz', content: '...' },
+          { id: 'html-3', title: 'Quiz: HTML Fundamentals', duration: 10, type: 'pick-one', content: '...' },
         ],
       },
       {

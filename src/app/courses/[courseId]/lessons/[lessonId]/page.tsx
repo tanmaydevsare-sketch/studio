@@ -5,18 +5,25 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, HelpCircle, Bot, BookCopy, Layers, Package } from 'lucide-react';
+import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, Bot, BookCopy, Layers, Package, FileQuestion, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, ListChecks } from 'lucide-react';
 import type { Lesson, Module } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: PlayCircle,
     text: FileText,
-    quiz: HelpCircle,
+    'pick-one': FileQuestion,
+    'pick-many': ListChecks,
     roleplay: Bot,
     flashcard: BookCopy,
     'drag-and-drop': Layers,
     'html-package': Package,
+    ordering: ListOrdered,
+    matching: GitCompareArrows,
+    hotspot: MousePointerClick,
+    'fill-in-the-blanks': MessageSquareQuote,
+    'word-bank': Pilcrow,
+    'numeric-entry': Hash,
 };
 
 function getNeighborLessons(courseId: string, lessonId: string) {
@@ -60,6 +67,7 @@ export default function LessonPage({ params }: { params: { courseId: string, les
     const { prev, next } = getNeighborLessons(params.courseId, params.lessonId);
 
     const renderLessonContent = () => {
+        const lessonDescription = `This would be an interactive "${lesson?.type}" lesson.`;
         switch(lesson?.type) {
             case 'video':
                 return (
@@ -69,16 +77,19 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                 );
             case 'text':
                 return <p>This is the text content for the lesson. It would contain detailed explanations, code snippets, and examples to help you understand the topic better. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>;
-            case 'quiz':
-                return <p>This would be an interactive quiz to test your knowledge.</p>;
+            case 'pick-one':
+            case 'pick-many':
             case 'roleplay':
-                return <p>This would be an AI-powered chat roleplay to practice real-world scenarios.</p>;
             case 'flashcard':
-                return <p>This would be a deck of interactive flashcards.</p>;
             case 'drag-and-drop':
-                return <p>This would be a drag and drop matching activity.</p>;
             case 'html-package':
-                return <p>This would be an embedded interactive HTML package.</p>;
+            case 'ordering':
+            case 'matching':
+            case 'hotspot':
+            case 'fill-in-the-blanks':
+            case 'word-bank':
+            case 'numeric-entry':
+                return <p>{lessonDescription}</p>;
             default:
                 return <p>Lesson content not available.</p>;
         }
@@ -133,7 +144,7 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                                         <h4 className="font-semibold px-2 py-1 text-muted-foreground text-sm">{module.title}</h4>
                                         <ul className="space-y-1">
                                             {module.lessons.map(l => {
-                                                const Icon = lessonTypeIcons[l.type];
+                                                const Icon = lessonTypeIcons[l.type] || FileText;
                                                 const isActive = l.id === params.lessonId;
                                                 return (
                                                     <li key={l.id}>

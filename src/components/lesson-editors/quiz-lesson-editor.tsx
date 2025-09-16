@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -97,8 +98,8 @@ export function QuizLessonEditor({ content, onContentChange }: QuizLessonEditorP
         <div className="space-y-6">
             <Card>
                  <CardHeader>
-                    <CardTitle>Quiz Builder</CardTitle>
-                    <CardDescription>Create multiple-choice questions for your quiz.</CardDescription>
+                    <CardTitle>Quiz Builder (Legacy)</CardTitle>
+                    <CardDescription>This component is deprecated. Use "Pick One" or "Pick Many" instead.</CardDescription>
                 </CardHeader>
                 <CardContent>
                      <Button onClick={addQuestion} className="w-full">

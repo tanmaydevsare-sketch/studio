@@ -6,7 +6,7 @@ import type { Course, Module, Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, FileQuestion, Layers, BookCopy, Package } from 'lucide-react';
+import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, FileQuestion, Layers, BookCopy, Package, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, ListChecks } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useState, useEffect } from 'react';
@@ -18,7 +18,14 @@ import { produce } from 'immer';
 const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementType }[] = [
     { type: 'video', label: 'Video', icon: Video },
     { type: 'text', label: 'Text', icon: FileText },
-    { type: 'quiz', label: 'Quiz', icon: FileQuestion },
+    { type: 'pick-one', label: 'Pick One (Quiz)', icon: FileQuestion },
+    { type: 'pick-many', label: 'Pick Many (Quiz)', icon: ListChecks },
+    { type: 'ordering', label: 'Ordering', icon: ListOrdered },
+    { type: 'matching', label: 'Matching', icon: GitCompareArrows },
+    { type: 'hotspot', label: 'Hotspot', icon: MousePointerClick },
+    { type: 'fill-in-the-blanks', label: 'Fill in the Blanks', icon: MessageSquareQuote },
+    { type: 'word-bank', label: 'Word Bank', icon: Pilcrow },
+    { type: 'numeric-entry', label: 'Numeric Entry', icon: Hash },
     { type: 'roleplay', label: 'Chat Roleplay', icon: Bot },
     { type: 'flashcard', label: 'Flashcards', icon: BookCopy },
     { type: 'drag-and-drop', label: 'Drag & Drop', icon: Layers },

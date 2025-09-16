@@ -1,17 +1,18 @@
 
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
+import type { ReactQuillProps } from 'react-quill';
 
 // Dynamically import ReactQuill to avoid SSR issues
 const ReactQuill = dynamic(
   async () => {
     const { default: RQ } = await import('react-quill');
     // eslint-disable-next-line react/display-name
-    return ({ forwardedRef, ...props }: any) => <RQ ref={forwardedRef} {...props} />;
+    return ({ forwardedRef, ...props }: { forwardedRef: React.Ref<any> } & ReactQuillProps) => <RQ ref={forwardedRef} {...props} />;
   },
   { ssr: false }
 );
@@ -42,7 +43,7 @@ const formats = [
 ];
 
 export function RichTextEditor({ id, value, onChange, placeholder, className }: RichTextEditorProps) {
-  const quillRef = useRef(null);
+  const quillRef = React.useRef(null);
   
   return (
     <div className={cn("rounded-md border-input bg-background", className)}>

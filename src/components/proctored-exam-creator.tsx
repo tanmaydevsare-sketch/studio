@@ -14,12 +14,14 @@ import { useToast } from '@/components/ui/use-toast';
 export function ProctoredExamCreator() {
     const { toast } = useToast();
     const videoRef = useRef<HTMLVideoElement>(null);
-    const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+    const [hasCameraPermission, setHasCameraPermission] = useState<boolean>(false);
     const [tabChanges, setTabChanges] = useState<number>(0);
     const [isExamActive, setIsExamActive] = useState(false);
 
     useEffect(() => {
         const getCameraPermission = async () => {
+            if (!isExamActive) return;
+
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 toast({
                     variant: 'destructive',
@@ -56,7 +58,7 @@ export function ProctoredExamCreator() {
                 stream.getTracks().forEach(track => track.stop());
             }
         };
-    }, [toast]);
+    }, [isExamActive, toast]);
     
     useEffect(() => {
         const handleVisibilityChange = () => {
@@ -78,8 +80,8 @@ export function ProctoredExamCreator() {
     }, [isExamActive, toast]);
 
     const renderProctoringStatus = () => {
-        if (hasCameraPermission === null) {
-            return <p className="text-sm text-muted-foreground">Checking camera status...</p>
+        if (!isExamActive) {
+            return <p className="text-sm text-muted-foreground">Proctoring is off. Start test detection to enable camera.</p>
         }
         if (hasCameraPermission === false) {
              return (

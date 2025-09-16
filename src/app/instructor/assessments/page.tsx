@@ -9,24 +9,24 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PlusCircle, FileUp, Edit, HelpCircle, FileText, Video } from 'lucide-react';
+import { PlusCircle, FileUp, Edit, HelpCircle, FileText, Video, FileCheck } from 'lucide-react';
 import { ProctoredExamCreator } from '@/components/proctored-exam-creator';
 
 export default function AssessmentsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Assessments</h2>
+        <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Examinations</h2>
         <p className="mt-2 text-muted-foreground">
-          Create, manage, and grade quizzes and assignments for your courses.
+          Create, manage, and grade formal examinations for your courses.
         </p>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Edit className="h-6 w-6" />
-            Assessment Builder
+            <FileCheck className="h-6 w-6" />
+            Examination Builder
           </CardTitle>
           <CardDescription>
             Create a new quiz, assignment, or a proctored exam for your students.

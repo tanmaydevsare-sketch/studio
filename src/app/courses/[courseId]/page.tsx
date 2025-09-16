@@ -14,7 +14,6 @@ const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     text: FileText,
     quiz: HelpCircle,
     roleplay: Bot,
-    scenario: BrainCircuit,
     flashcard: BookCopy,
     'drag-and-drop': Layers,
     'html-package': Package,

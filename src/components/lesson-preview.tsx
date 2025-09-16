@@ -5,7 +5,6 @@
 import type { Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { PlayCircle, FileText, Bot, Eye, BrainCircuit, FileQuestion, BookCopy, Layers, Clapperboard, Package } from 'lucide-react';
-import { ScenarioEditor } from './scenario-editor';
 
 interface LessonPreviewProps {
     lesson: Lesson | null;
@@ -16,7 +15,6 @@ const lessonTypeDetails: Record<Lesson['type'], { icon: React.ElementType, label
     text: { icon: FileText, label: 'Text', description: 'This is the text content for the lesson.' },
     quiz: { icon: FileQuestion, label: 'Quiz', description: 'Interactive Quiz Preview' },
     'interactive-video': { icon: Clapperboard, label: 'Interactive Video', description: 'Interactive Video Preview' },
-    scenario: { icon: BrainCircuit, label: 'Scenario', description: 'Interactive Scenario Editor' },
     roleplay: { icon: Bot, label: 'AI Roleplay', description: 'AI Roleplay Scenario Preview' },
     flashcard: { icon: BookCopy, label: 'Flashcards', description: 'Flashcard Deck Preview' },
     'drag-and-drop': { icon: Layers, label: 'Drag & Drop', description: 'Drag & Drop Activity Preview' },
@@ -66,7 +64,6 @@ export function LessonPreview({ lesson }: LessonPreviewProps) {
             case 'drag-and-drop':
             case 'interactive-video':
             case 'html-package':
-            case 'scenario':
                  return (
                      <div className="p-4 border rounded-lg bg-background/50 flex flex-col items-center justify-center text-muted-foreground h-60">
                         <Icon className="h-16 w-16 mb-2" />

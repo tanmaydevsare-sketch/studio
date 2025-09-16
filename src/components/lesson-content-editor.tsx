@@ -13,7 +13,6 @@ import { DragDropLessonEditor } from './lesson-editors/drag-drop-lesson-editor';
 import { HtmlPackageEditor } from './lesson-editors/html-package-editor';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { AlertTriangle } from 'lucide-react';
-import { ScenarioLessonEditor } from './lesson-editors/scenario-lesson-editor';
 
 interface LessonContentEditorProps {
     lesson: Lesson;
@@ -44,8 +43,6 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
                  return <DragDropLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'html-package':
                  return <HtmlPackageEditor content={lesson.content} onContentChange={handleContentChange} />;
-            case 'scenario':
-                return <ScenarioLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             default:
                 return (
                     <Card>

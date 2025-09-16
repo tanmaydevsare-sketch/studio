@@ -14,7 +14,6 @@ const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     text: FileText,
     quiz: HelpCircle,
     roleplay: Bot,
-    scenario: BrainCircuit,
     flashcard: BookCopy,
     'drag-and-drop': Layers,
     'html-package': Package,
@@ -75,8 +74,6 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                 return <p>This would be an interactive quiz to test your knowledge.</p>;
             case 'roleplay':
                 return <p>This would be an AI-powered chat roleplay to practice real-world scenarios.</p>;
-             case 'scenario':
-                return <p>This would be an interactive scenario with branching logic.</p>;
             case 'flashcard':
                 return <p>This would be a deck of interactive flashcards.</p>;
             case 'drag-and-drop':

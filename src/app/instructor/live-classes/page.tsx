@@ -1,8 +1,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Video, PlusCircle, History, Users, BarChart, Upload, Tv } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Video, PlusCircle, History, BarChart, Upload, Tv } from 'lucide-react';
 import {
   Dialog,
   DialogContent,

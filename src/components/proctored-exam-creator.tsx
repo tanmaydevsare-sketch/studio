@@ -14,21 +14,26 @@ import { useToast } from '@/components/ui/use-toast';
 export function ProctoredExamCreator() {
     const { toast } = useToast();
     const videoRef = useRef<HTMLVideoElement>(null);
-    const [hasCameraPermission, setHasCameraPermission] = useState<boolean>(false);
+    const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
     const [tabChanges, setTabChanges] = useState<number>(0);
     const [isExamActive, setIsExamActive] = useState(false);
 
     useEffect(() => {
         const getCameraPermission = async () => {
-            if (!isExamActive) return;
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                toast({
-                    variant: 'destructive',
-                    title: 'Media Devices Not Supported',
-                    description: 'Your browser does not support camera access.',
-                });
-                setHasCameraPermission(false);
+            if (!isExamActive || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (videoRef.current && videoRef.current.srcObject) {
+                    const stream = videoRef.current.srcObject as MediaStream;
+                    stream.getTracks().forEach(track => track.stop());
+                    videoRef.current.srcObject = null;
+                }
+                if (isExamActive) {
+                     toast({
+                        variant: 'destructive',
+                        title: 'Media Devices Not Supported',
+                        description: 'Your browser does not support camera access.',
+                    });
+                    setHasCameraPermission(false);
+                }
                 return;
             }
 
@@ -51,7 +56,6 @@ export function ProctoredExamCreator() {
 
         getCameraPermission();
         
-        // Cleanup function to stop the camera stream
         return () => {
             if (videoRef.current && videoRef.current.srcObject) {
                 const stream = videoRef.current.srcObject as MediaStream;
@@ -149,10 +153,10 @@ export function ProctoredExamCreator() {
                         {renderProctoringStatus()}
                         <div className="relative aspect-video bg-black rounded-lg overflow-hidden border">
                             <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                            {hasCameraPermission === false && (
+                             {hasCameraPermission === false && (
                                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
                                     <VideoOff className="h-10 w-10 text-white/70" />
-                                    <p className="text-sm text-white/70 mt-2">Camera permission denied</p>
+                                    <p className="text-sm text-white/70 mt-2">Camera permission required</p>
                                 </div>
                             )}
                         </div>

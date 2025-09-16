@@ -37,8 +37,8 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
                 return <VideoLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'text':
                 return <TextLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
-            case 'assessment':
-                 return <p>This lesson is an assessment. You can edit its questions in the "Assessments" tab of the course editor.</p>;
+            case 'quiz':
+                 return <p>This lesson is a Quiz. You can edit its questions in the "Assessments" tab of the course editor.</p>;
             case 'roleplay':
                  return <RoleplayLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'flashcard':

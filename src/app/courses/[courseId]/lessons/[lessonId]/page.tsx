@@ -12,7 +12,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: PlayCircle,
     text: FileText,
-    assessment: FileCheck,
+    quiz: FileCheck,
     roleplay: Bot,
     flashcard: BookCopy,
     'drag-and-drop': Layers,
@@ -76,7 +76,7 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                 );
             case 'text':
                 return <p>This is the text content for the lesson. It would contain detailed explanations, code snippets, and examples to help you understand the topic better. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>;
-            case 'assessment':
+            case 'quiz':
             case 'roleplay':
             case 'flashcard':
             case 'drag-and-drop':

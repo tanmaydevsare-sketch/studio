@@ -18,7 +18,7 @@ import { produce } from 'immer';
 const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementType }[] = [
     { type: 'video', label: 'Video', icon: Video },
     { type: 'text', label: 'Text', icon: FileText },
-    { type: 'assessment', label: 'Assessment', icon: FileCheck },
+    { type: 'quiz', label: 'Quiz', icon: FileCheck },
     { type: 'ordering', label: 'Ordering', icon: ListOrdered },
     { type: 'matching', label: 'Matching', icon: GitCompareArrows },
     { type: 'hotspot', label: 'Hotspot', icon: MousePointerClick },

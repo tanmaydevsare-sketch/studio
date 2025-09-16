@@ -7,7 +7,6 @@ import { VideoLessonEditor } from './lesson-editors/video-lesson-editor';
 import { TextLessonEditor } from './lesson-editors/text-lesson-editor';
 import { QuizLessonEditor } from './lesson-editors/quiz-lesson-editor';
 import { RoleplayLessonEditor } from './lesson-editors/roleplay-lesson-editor';
-import { InteractiveVideoEditor } from './lesson-editors/interactive-video-editor';
 import { FlashcardLessonEditor } from './lesson-editors/flashcard-lesson-editor';
 import { DragDropLessonEditor } from './lesson-editors/drag-drop-lesson-editor';
 import { HtmlPackageEditor } from './lesson-editors/html-package-editor';
@@ -35,8 +34,6 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
                  return <QuizLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'roleplay':
                  return <RoleplayLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
-            case 'interactive-video':
-                 return <InteractiveVideoEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'flashcard':
                  return <FlashcardLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'drag-and-drop':

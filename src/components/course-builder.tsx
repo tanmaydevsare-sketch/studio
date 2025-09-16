@@ -6,7 +6,7 @@ import type { Course, Module, Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, FileQuestion, BrainCircuit, Layers, BookCopy, Clapperboard, Package } from 'lucide-react';
+import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, FileQuestion, Layers, BookCopy, Package } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useState, useEffect } from 'react';
@@ -19,7 +19,6 @@ const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementTyp
     { type: 'video', label: 'Video', icon: Video },
     { type: 'text', label: 'Text', icon: FileText },
     { type: 'quiz', label: 'Quiz', icon: FileQuestion },
-    { type: 'interactive-video', label: 'Interactive Video', icon: Clapperboard },
     { type: 'roleplay', label: 'Chat Roleplay', icon: Bot },
     { type: 'flashcard', label: 'Flashcards', icon: BookCopy },
     { type: 'drag-and-drop', label: 'Drag & Drop', icon: Layers },

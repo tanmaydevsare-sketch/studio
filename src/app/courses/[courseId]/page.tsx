@@ -6,14 +6,13 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { PlayCircle, FileText, Bot, BookCopy, Layers, Package, FileQuestion, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, ListChecks } from 'lucide-react';
+import { PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, FileCheck } from 'lucide-react';
 import type { Lesson } from '@/lib/types';
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: PlayCircle,
     text: FileText,
-    'pick-one': FileQuestion,
-    'pick-many': ListChecks,
+    assessment: FileCheck,
     roleplay: Bot,
     flashcard: BookCopy,
     'drag-and-drop': Layers,

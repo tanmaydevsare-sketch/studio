@@ -16,7 +16,7 @@ export const courses: Course[] = [
         lessons: [
           { id: 'html-1', title: 'HTML Basics', duration: 15, type: 'video', content: '...' },
           { id: 'html-2', title: 'Structuring Documents', duration: 20, type: 'text', content: '...' },
-          { id: 'html-3', title: 'Quiz: HTML Fundamentals', duration: 10, type: 'pick-one', content: '...' },
+          { id: 'html-3', title: 'Quiz: HTML Fundamentals', duration: 10, type: 'assessment', content: '...' },
         ],
       },
       {
@@ -36,7 +36,7 @@ export const courses: Course[] = [
     description: 'Dive deep into asynchronous programming, functional patterns, and the latest ES features.',
     instructor: 'John Smith',
     category: 'Programming',
-    imageUrl: 'https://picsum.photos/seed/js/600/400',
+imageUrl: 'https://picsum.photos/seed/js/600/400',
     imageHint: 'javascript code',
     modules: [
         {

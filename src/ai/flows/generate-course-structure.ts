@@ -6,7 +6,7 @@
  *
  * - generateCourseStructure - A function that generates a course structure based on a topic.
  * - GenerateCourseStructureInput - The input type for the generateCourseStructure function.
- * - GenerateCourseStructureOutput - The return type for the generateCourseStructure function.
+ * - GenerateCourseStructureOutput - The return type for the generateCoursestructure function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -24,7 +24,7 @@ const GenerateCourseStructureOutputSchema = z.object({
     title: z.string().describe("The title of the module."),
     lessons: z.array(z.object({
       title: z.string().describe("The title of the lesson."),
-      type: z.enum(['video', 'text', 'pick-one', 'pick-many', 'roleplay', 'flashcard', 'drag-and-drop', 'html-package', 'ordering', 'matching', 'hotspot', 'fill-in-the-blanks', 'word-bank', 'numeric-entry']).describe("The type of lesson. Default to 'text' or 'video' unless a quiz or interactive exercise is explicitly appropriate for the topic.")
+      type: z.enum(['video', 'text', 'assessment', 'roleplay', 'flashcard', 'drag-and-drop', 'html-package', 'ordering', 'matching', 'hotspot', 'fill-in-the-blanks', 'word-bank', 'numeric-entry']).describe("The type of lesson. Default to 'text' or 'video' unless a quiz or interactive exercise is explicitly appropriate for the topic.")
     })).describe("An array of lesson ideas for the module.")
   })).describe("An array of modules for the course structure.")
 });
@@ -44,9 +44,9 @@ const prompt = ai.definePrompt({
 
 You must create a concise and engaging title for the course, a one-paragraph description, and a series of modules. Each module must contain a set of specific lesson ideas.
 
-For each lesson, you must decide the most appropriate type. Use 'video' for lectures or demonstrations, 'text' for reading materials, 'pick-one' or 'pick-many' for quizzes, and the other types for interactive exercises.
+For each lesson, you must decide the most appropriate type. Use 'video' for lectures or demonstrations, 'text' for reading materials, 'assessment' for quizzes, and the other types for interactive exercises.
 
-Available lesson types are: 'video', 'text', 'pick-one', 'pick-many', 'roleplay', 'flashcard', 'drag-and-drop', 'html-package', 'ordering', 'matching', 'hotspot', 'fill-in-the-blanks', 'word-bank', 'numeric-entry'.
+Available lesson types are: 'video', 'text', 'assessment', 'roleplay', 'flashcard', 'drag-and-drop', 'html-package', 'ordering', 'matching', 'hotspot', 'fill-in-the-blanks', 'word-bank', 'numeric-entry'.
 
 Topic: {{{topic}}}
 `,

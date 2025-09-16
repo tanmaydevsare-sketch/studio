@@ -5,20 +5,19 @@
 import type { Lesson } from '@/lib/types';
 import { VideoLessonEditor } from './lesson-editors/video-lesson-editor';
 import { TextLessonEditor } from './lesson-editors/text-lesson-editor';
-import { PickOneLessonEditor } from './lesson-editors/pick-one-lesson-editor';
 import { RoleplayLessonEditor } from './lesson-editors/roleplay-lesson-editor';
 import { FlashcardLessonEditor } from './lesson-editors/flashcard-lesson-editor';
 import { DragDropLessonEditor } from './lesson-editors/drag-drop-lesson-editor';
 import { HtmlPackageEditor } from './lesson-editors/html-package-editor';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
-import { AlertTriangle, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, ListChecks } from 'lucide-react';
+import { AlertTriangle, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash } from 'lucide-react';
 import { MatchingLessonEditor } from './lesson-editors/matching-lesson-editor';
 import { OrderingLessonEditor } from './lesson-editors/ordering-lesson-editor';
 import { HotspotLessonEditor } from './lesson-editors/hotspot-lesson-editor';
 import { FillBlanksLessonEditor } from './lesson-editors/fill-blanks-lesson-editor';
 import { WordBankLessonEditor } from './lesson-editors/word-bank-lesson-editor';
 import { NumericEntryLessonEditor } from './lesson-editors/numeric-entry-lesson-editor';
-import { PickManyLessonEditor } from './lesson-editors/pick-many-lesson-editor';
+import { AssessmentEditor } from './assessment-editor';
 
 
 interface LessonContentEditorProps {
@@ -38,10 +37,8 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
                 return <VideoLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'text':
                 return <TextLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
-            case 'pick-one':
-                 return <PickOneLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
-            case 'pick-many':
-                 return <PickManyLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
+            case 'assessment':
+                 return <p>This lesson is an assessment. You can edit its questions in the "Assessments" tab of the course editor.</p>;
             case 'roleplay':
                  return <RoleplayLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'flashcard':

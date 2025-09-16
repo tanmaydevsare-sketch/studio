@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PlusCircle, FileUp, Edit, HelpCircle, FileText, Video, FileCheck } from 'lucide-react';
 import { ProctoredExamCreator } from '@/components/proctored-exam-creator';
@@ -29,16 +28,12 @@ export default function AssessmentsPage() {
             Examination Builder
           </CardTitle>
           <CardDescription>
-            Create a new quiz, assignment, or a proctored exam for your students.
+            Create a new assignment or a proctored exam for your students.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="quiz" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="quiz">
-                <HelpCircle className="mr-2 h-4 w-4" />
-                New Quiz
-              </TabsTrigger>
+          <Tabs defaultValue="assignment" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="assignment">
                 <FileText className="mr-2 h-4 w-4" />
                 New Assignment
@@ -48,40 +43,6 @@ export default function AssessmentsPage() {
                 Live Proctored Exam
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="quiz" className="mt-6">
-              <div className="space-y-6">
-                <div>
-                  <Label htmlFor="quiz-title">Quiz Title</Label>
-                  <Input id="quiz-title" placeholder="e.g., Module 1 Knowledge Check" />
-                </div>
-                <div>
-                  <Label htmlFor="quiz-instructions">Instructions</Label>
-                  <Textarea id="quiz-instructions" placeholder="Provide clear instructions for this quiz..." />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <Label htmlFor="quiz-due-date">Due Date</Label>
-                        <Input id="quiz-due-date" type="date" />
-                    </div>
-                    <div>
-                        <Label htmlFor="quiz-time-limit">Time Limit (minutes)</Label>
-                        <Input id="quiz-time-limit" type="number" placeholder="e.g., 60" />
-                    </div>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <Checkbox id="auto-grade" defaultChecked />
-                    <Label htmlFor="auto-grade">Enable Automatic Grading</Label>
-                </div>
-                 <div className="border-t pt-6">
-                     <h4 className="font-semibold mb-4">Questions</h4>
-                     <Card className="bg-muted/50 p-4">
-                         <p className="text-sm text-muted-foreground text-center">Your question editor for adding multiple-choice questions, defining answers, and setting point values would appear here.</p>
-                     </Card>
-                     <Button variant="outline" className="mt-4"><PlusCircle className="mr-2 h-4 w-4" /> Add Question</Button>
-                 </div>
-                <Button size="lg">Save Quiz</Button>
-              </div>
-            </TabsContent>
             <TabsContent value="assignment" className="mt-6">
                <div className="space-y-6">
                 <div>

@@ -1,4 +1,7 @@
 
+
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,7 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PlusCircle, FileUp, Edit, HelpCircle, FileText } from 'lucide-react';
+import { PlusCircle, FileUp, Edit, HelpCircle, FileText, Video } from 'lucide-react';
+import { ProctoredExamCreator } from '@/components/proctored-exam-creator';
 
 export default function AssessmentsPage() {
   return (
@@ -25,12 +29,12 @@ export default function AssessmentsPage() {
             Assessment Builder
           </CardTitle>
           <CardDescription>
-            Create a new quiz or assignment for your students.
+            Create a new quiz, assignment, or a proctored exam for your students.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="quiz" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="quiz">
                 <HelpCircle className="mr-2 h-4 w-4" />
                 New Quiz
@@ -38,6 +42,10 @@ export default function AssessmentsPage() {
               <TabsTrigger value="assignment">
                 <FileText className="mr-2 h-4 w-4" />
                 New Assignment
+              </TabsTrigger>
+              <TabsTrigger value="proctored-exam">
+                <Video className="mr-2 h-4 w-4" />
+                Live Proctored Exam
               </TabsTrigger>
             </TabsList>
             <TabsContent value="quiz" className="mt-6">
@@ -103,6 +111,9 @@ export default function AssessmentsPage() {
                 </Card>
                 <Button size="lg">Save Assignment</Button>
               </div>
+            </TabsContent>
+             <TabsContent value="proctored-exam" className="mt-6">
+              <ProctoredExamCreator />
             </TabsContent>
           </Tabs>
         </CardContent>

@@ -11,8 +11,7 @@ import { Textarea } from '../ui/textarea';
 import { PlusCircle, Trash2, Square, Type, Image as ImageIcon, User as UserIcon, MousePointer, CaseSensitive, AlignHorizontalJustifyStart, AlignHorizontalJustifyEnd, AlignHorizontalJustifyCenter, AlignVerticalJustifyStart, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, SendToBack, BringToFront, Undo, Redo, Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { cn } from '@/lib/utils';
-import { useStore } from 'zustand';
-import { createScenarioStore, useScenarioStore, ScenarioContext } from '@/stores/scenario-store';
+import { createScenarioStore, useScenarioStore, ScenarioContext, ScenarioStoreApi } from '@/stores/scenario-store';
 import type { Scene, ScenarioObject, ScenarioContent } from '@/lib/types';
 import { DndContext, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -206,7 +205,6 @@ const ScenarioEditor = () => {
         }
     }
 
-    // This is the crucial guard clause.
     if (!activeScene) {
         return (
             <div className="flex items-center justify-center h-full">
@@ -307,7 +305,7 @@ interface ScenarioLessonEditorProps {
 }
 
 export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLessonEditorProps) {
-    const storeRef = useRef<ReturnType<typeof createScenarioStore>>();
+    const storeRef = useRef<ScenarioStoreApi>();
     const [isInitialized, setIsInitialized] = useState(false);
 
     if (!storeRef.current) {
@@ -321,6 +319,7 @@ export function ScenarioLessonEditor({ content, onContentChange }: ScenarioLesso
             onContentChange(persistentState);
         });
 
+        // Initialize store from content prop
         store.getState().initialize(content);
         setIsInitialized(true);
 

@@ -1,4 +1,6 @@
 
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,10 +45,10 @@ export function CourseCard({ course, onManage }: CourseCardProps) {
             <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{course.description}</p>
         </CardContent>
         <CardFooter className="p-4 pt-0">
-            <div className="flex items-center justify-between w-full text-sm font-semibold text-primary">
-                <span>{onManage ? 'Manage Course' : 'View Details'}</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </div>
+          <Link href={onManage ? '#' : `/courses/${course.id}`} className="flex items-center justify-between w-full text-sm font-semibold text-primary" onClick={(e) => e.stopPropagation()}>
+            <span>{onManage ? 'Manage Course' : 'View Details'}</span>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
         </CardFooter>
       </Card>
     </div>

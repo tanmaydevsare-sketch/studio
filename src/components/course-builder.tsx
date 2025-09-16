@@ -26,6 +26,9 @@ const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementTyp
     { type: 'flashcard', label: 'Flashcards', icon: BookCopy },
     { type: 'drag-and-drop', label: 'Drag & Drop', icon: Layers },
     { type: 'html-package', label: 'HTML5 Package', icon: Package },
+    { type: 'fill-in-the-blanks', label: 'Fill in the Blanks', icon: MessageSquareQuote },
+    { type: 'word-bank', label: 'Word Bank', icon: Pilcrow },
+    { type: 'numeric-entry', label: 'Numeric Entry', icon: Hash },
 ];
 
 const getLessonTypeDetails = (type: Lesson['type']) => {

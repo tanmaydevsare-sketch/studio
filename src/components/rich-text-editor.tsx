@@ -36,12 +36,9 @@ const formats = [
 ];
 
 export function RichTextEditor({ id, value, onChange, placeholder, className }: RichTextEditorProps) {
-  const quillRef = React.useRef<ReactQuill>(null);
-  
   return (
     <div className={cn("rounded-md border-input bg-background", className)}>
       <QuillEditor
-        ref={quillRef}
         theme="snow"
         value={value}
         onChange={onChange}

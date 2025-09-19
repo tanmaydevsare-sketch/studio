@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import type { Assessment, AssessmentQuestion } from "@/lib/types";
@@ -9,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
-import { PlusCircle, Trash2, GripVertical, FileCheck, CheckSquare, Type, Tally2, Edit, ArrowLeft, Combine, ListCollapse, Sticker } from "lucide-react";
+import { PlusCircle, Trash2, GripVertical, CheckSquare, Type, Tally2, Edit, ArrowLeft, Combine, ListCollapse, Sticker } from "lucide-react";
 import { Textarea } from "./ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";

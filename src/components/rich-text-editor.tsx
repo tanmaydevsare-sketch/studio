@@ -35,18 +35,23 @@ const formats = [
   'link'
 ];
 
-export function RichTextEditor({ id, value, onChange, placeholder, className }: RichTextEditorProps) {
-  return (
-    <div className={cn("rounded-md border-input bg-background", className)}>
-      <QuillEditor
-        theme="snow"
-        value={value}
-        onChange={onChange}
-        modules={modules}
-        formats={formats}
-        placeholder={placeholder}
-        id={id}
-      />
-    </div>
-  );
-}
+export const RichTextEditor = React.forwardRef<ReactQuill, RichTextEditorProps>(
+  ({ id, value, onChange, placeholder, className }, ref) => {
+    return (
+      <div className={cn("rounded-md border-input bg-background", className)}>
+        <QuillEditor
+          ref={ref}
+          theme="snow"
+          value={value}
+          onChange={onChange}
+          modules={modules}
+          formats={formats}
+          placeholder={placeholder}
+          id={id}
+        />
+      </div>
+    );
+  }
+);
+
+RichTextEditor.displayName = 'RichTextEditor';

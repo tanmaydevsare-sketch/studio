@@ -151,18 +151,12 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                  return (
                     <p className="text-sm text-muted-foreground italic">Manual grading required. No correct answer needs to be set here.</p>
                 );
-            case 'matching':
-                 return (
-                    <p className="text-sm text-muted-foreground italic">Use this for matching questions. The editor for this question type is a placeholder and not yet implemented.</p>
-                );
+             case 'matching':
+                return <p className="text-sm text-muted-foreground italic">Use this for matching questions. The editor for this question type is a placeholder and not yet implemented.</p>;
             case 'ordering':
-                 return (
-                    <p className="text-sm text-muted-foreground italic">Use this for ordering questions. The editor for this question type is a placeholder and not yet implemented.</p>
-                );
+                return <p className="text-sm text-muted-foreground italic">Use this for ordering questions. The editor for this question type is a placeholder and not yet implemented.</p>;
             case 'fill-in-the-blanks':
-                 return (
-                    <p className="text-sm text-muted-foreground italic">Use this for fill-in-the-blanks questions. The editor for this question type is a placeholder and not yet implemented.</p>
-                );
+                return <p className="text-sm text-muted-foreground italic">Use this for fill-in-the-blanks questions. The editor for this question type is a placeholder and not yet implemented.</p>;
             default:
                 return null;
         }

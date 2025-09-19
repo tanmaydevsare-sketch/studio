@@ -19,16 +19,11 @@ import { useTheme } from 'next-themes';
 import { ThemeToggle } from './theme-toggle';
 
 
-function getTitleFromPath(pathname: string): string {
-    return 'Academix';
-}
-
 export function AppHeader() {
   const { toggleSidebar, isMobile } = useSidebar();
   const { setTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
-  const title = getTitleFromPath(pathname);
   const [currentRole, setCurrentRole] = useState<string | null>(null);
 
   useEffect(() => {
@@ -54,7 +49,7 @@ export function AppHeader() {
           <span className="sr-only">Toggle Sidebar</span>
         </Button>
       )}
-      <h1 className="text-xl font-semibold md:text-2xl font-heading">{title}</h1>
+      <div className="flex-1"></div>
       <div className="ml-auto flex items-center gap-2">
         <Button variant="ghost" size="icon" className="rounded-full">
             <Bell className="h-5 w-5"/>

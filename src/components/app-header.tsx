@@ -3,8 +3,8 @@
 
 import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Bell, PanelLeft, Moon, Sun, Monitor, LogOut } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
+import { Bell, PanelLeft, LogOut } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import {
   DropdownMenu,
@@ -15,21 +15,18 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useTheme } from 'next-themes';
 import { ThemeToggle } from './theme-toggle';
 
 
 export function AppHeader() {
   const { toggleSidebar, isMobile } = useSidebar();
-  const { setTheme } = useTheme();
-  const pathname = usePathname();
   const router = useRouter();
   const [currentRole, setCurrentRole] = useState<string | null>(null);
 
   useEffect(() => {
     const role = localStorage.getItem('userRole');
     setCurrentRole(role);
-  }, [pathname]);
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('userRole');

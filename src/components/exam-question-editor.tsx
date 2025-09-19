@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { ScrollArea } from "./ui/scroll-area";
+import { RichTextEditor } from "./rich-text-editor";
 
 interface ExamQuestionEditorProps {
     exams: Assessment[];
@@ -168,10 +169,10 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                 <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
                      <div className="space-y-2">
                         <Label htmlFor={`q-text-${question.id}`}>Question Text</Label>
-                        <Textarea
+                        <RichTextEditor
                             id={`q-text-${question.id}`}
                             value={question.question}
-                            onChange={e => onQuestionChange({ ...question, question: e.target.value })}
+                            onChange={value => onQuestionChange({ ...question, question: value })}
                             placeholder="e.g., What is the capital of France?"
                         />
                     </div>
@@ -406,3 +407,5 @@ const ExamSingleEditor = ({ exam, onSave, onBack }: {
         </div>
     );
 };
+
+    

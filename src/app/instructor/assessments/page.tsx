@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PlusCircle, FileUp, Edit, HelpCircle, FileText, Video, FileCheck } from 'lucide-react';
 import { ProctoredExamCreator } from '@/components/proctored-exam-creator';
-import { AssessmentEditor } from '@/components/assessment-editor';
+import { ExamQuestionEditor } from '@/components/exam-question-editor';
 import { useState } from 'react';
 import type { Assessment } from '@/lib/types';
 
@@ -49,7 +49,7 @@ export default function AssessmentsPage() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value="standard-exam" className="mt-6">
-               <AssessmentEditor assessments={assessments} onAssessmentsChange={setAssessments} />
+               <ExamQuestionEditor exams={assessments} onExamsChange={setAssessments} />
             </TabsContent>
              <TabsContent value="proctored-exam" className="mt-6">
               <ProctoredExamCreator />

@@ -16,9 +16,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { ScrollArea } from "./ui/scroll-area";
 
-interface AssessmentEditorProps {
-    assessments: Assessment[];
-    onAssessmentsChange: (assessments: Assessment[]) => void;
+interface ExamQuestionEditorProps {
+    exams: Assessment[];
+    onExamsChange: (exams: Assessment[]) => void;
 }
 
 type ViewMode = 'list' | 'editor';
@@ -209,47 +209,47 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
     )
 }
 
-export function AssessmentEditor({ assessments, onAssessmentsChange }: AssessmentEditorProps) {
+export function ExamQuestionEditor({ exams, onExamsChange }: ExamQuestionEditorProps) {
     const [viewMode, setViewMode] = useState<ViewMode>('list');
-    const [currentAssessment, setCurrentAssessment] = useState<Assessment | null>(null);
+    const [currentExam, setCurrentExam] = useState<Assessment | null>(null);
 
     const handleAddNew = () => {
-        setCurrentAssessment({
-            id: `asmt-${Date.now()}`,
-            title: 'New Assessment',
+        setCurrentExam({
+            id: `exam-${Date.now()}`,
+            title: 'New Exam',
             questions: [],
         });
         setViewMode('editor');
     };
 
-    const handleEdit = (assessment: Assessment) => {
-        setCurrentAssessment(assessment);
+    const handleEdit = (exam: Assessment) => {
+        setCurrentExam(exam);
         setViewMode('editor');
     };
 
     const handleBackToList = () => {
-        setCurrentAssessment(null);
+        setCurrentExam(null);
         setViewMode('list');
     };
 
-    const handleSaveAndExit = (assessmentToSave: Assessment) => {
-        const exists = assessments.some(a => a.id === assessmentToSave.id);
+    const handleSaveAndExit = (examToSave: Assessment) => {
+        const exists = exams.some(a => a.id === examToSave.id);
         if (exists) {
-            onAssessmentsChange(assessments.map(a => a.id === assessmentToSave.id ? assessmentToSave : a));
+            onExamsChange(exams.map(a => a.id === examToSave.id ? examToSave : a));
         } else {
-            onAssessmentsChange([...assessments, assessmentToSave]);
+            onExamsChange([...exams, examToSave]);
         }
         handleBackToList();
     };
 
-    const handleDeleteAssessment = (id: string) => {
-        onAssessmentsChange(assessments.filter(a => a.id !== id));
+    const handleDeleteExam = (id: string) => {
+        onExamsChange(exams.filter(a => a.id !== id));
     };
 
-    if (viewMode === 'editor' && currentAssessment) {
+    if (viewMode === 'editor' && currentExam) {
         return (
-            <AssessmentSingleEditor 
-                assessment={currentAssessment}
+            <ExamSingleEditor 
+                exam={currentExam}
                 onSave={handleSaveAndExit}
                 onBack={handleBackToList}
             />
@@ -262,36 +262,36 @@ export function AssessmentEditor({ assessments, onAssessmentsChange }: Assessmen
                 <div>
                     <CardTitle className="flex items-center gap-2">
                         <FileCheck className="h-6 w-6" />
-                        Assessment Manager
+                        Exam Manager
                     </CardTitle>
                     <CardDescription>
-                        Create and manage graded assessments like quizzes and exams for your course.
+                        Create and manage graded exams for your course.
                     </CardDescription>
                 </div>
                 <Button onClick={handleAddNew}>
-                    <PlusCircle className="mr-2 h-4 w-4" /> Add New Assessment
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add New Exam
                 </Button>
             </CardHeader>
             <CardContent className="space-y-4">
-                {assessments.map(assessment => (
-                    <Card key={assessment.id}>
+                {exams.map(exam => (
+                    <Card key={exam.id}>
                         <div className="flex items-center p-4">
                             <div className="flex-1">
-                                <p className="font-semibold">{assessment.title}</p>
-                                <p className="text-sm text-muted-foreground">{assessment.questions.length} questions</p>
+                                <p className="font-semibold">{exam.title}</p>
+                                <p className="text-sm text-muted-foreground">{exam.questions.length} questions</p>
                             </div>
-                            <Button variant="outline" size="sm" className="mr-2" onClick={() => handleEdit(assessment)}>
+                            <Button variant="outline" size="sm" className="mr-2" onClick={() => handleEdit(exam)}>
                                 <Edit className="mr-2 h-4 w-4"/> Edit
                             </Button>
-                            <Button variant="ghost" size="icon" onClick={() => handleDeleteAssessment(assessment.id)}>
+                            <Button variant="ghost" size="icon" onClick={() => handleDeleteExam(exam.id)}>
                                 <Trash2 className="h-4 w-4" />
                             </Button>
                         </div>
                     </Card>
                 ))}
-                {assessments.length === 0 && (
+                {exams.length === 0 && (
                     <div className="text-center py-10 border-dashed border-2 rounded-lg">
-                        <p className="text-muted-foreground">No assessments created yet.</p>
+                        <p className="text-muted-foreground">No exams created yet.</p>
                     </div>
                 )}
             </CardContent>
@@ -299,15 +299,15 @@ export function AssessmentEditor({ assessments, onAssessmentsChange }: Assessmen
     );
 }
 
-const AssessmentSingleEditor = ({ assessment, onSave, onBack }: {
-    assessment: Assessment;
-    onSave: (assessment: Assessment) => void;
+const ExamSingleEditor = ({ exam, onSave, onBack }: {
+    exam: Assessment;
+    onSave: (exam: Assessment) => void;
     onBack: () => void;
 }) => {
-    const [editedAssessment, setEditedAssessment] = useState(assessment);
+    const [editedExam, setEditedExam] = useState(exam);
 
     const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setEditedAssessment(prev => ({ ...prev!, title: e.target.value }));
+        setEditedExam(prev => ({ ...prev!, title: e.target.value }));
     };
 
     const handleAddQuestion = (type: AssessmentQuestion['type']) => {
@@ -327,13 +327,13 @@ const AssessmentSingleEditor = ({ assessment, onSave, onBack }: {
             newQuestion.answer = true;
         }
 
-        setEditedAssessment(produce(draft => {
+        setEditedExam(produce(draft => {
             draft.questions.push(newQuestion);
         }));
     };
 
     const handleQuestionChange = (updatedQuestion: AssessmentQuestion) => {
-        setEditedAssessment(produce(draft => {
+        setEditedExam(produce(draft => {
             const questionIndex = draft.questions.findIndex(q => q.id === updatedQuestion.id);
             if(questionIndex !== -1) {
                 draft.questions[questionIndex] = updatedQuestion;
@@ -342,7 +342,7 @@ const AssessmentSingleEditor = ({ assessment, onSave, onBack }: {
     };
 
     const handleDeleteQuestion = (questionId: string) => {
-        setEditedAssessment(produce(draft => {
+        setEditedExam(produce(draft => {
             draft.questions = draft.questions.filter(q => q.id !== questionId);
         }));
     };
@@ -355,15 +355,15 @@ const AssessmentSingleEditor = ({ assessment, onSave, onBack }: {
                 </Button>
                 <div className="flex gap-2">
                     <Button variant="secondary" onClick={onBack}>Cancel</Button>
-                    <Button onClick={() => onSave(editedAssessment)}>Save Assessment</Button>
+                    <Button onClick={() => onSave(editedExam)}>Save Exam</Button>
                 </div>
             </div>
             <Card className="flex-grow flex flex-col">
                 <CardHeader className="flex-shrink-0">
-                    <Label htmlFor="assessment-title" className="text-lg font-semibold">Assessment Title</Label>
+                    <Label htmlFor="exam-title" className="text-lg font-semibold">Exam Title</Label>
                     <Input 
-                        id="assessment-title"
-                        value={editedAssessment.title}
+                        id="exam-title"
+                        value={editedExam.title}
                         onChange={handleTitleChange}
                         className="text-2xl font-bold font-heading h-auto p-2 border-0 shadow-none focus-visible:ring-1"
                     />
@@ -371,7 +371,7 @@ const AssessmentSingleEditor = ({ assessment, onSave, onBack }: {
                 <CardContent className="flex-grow flex flex-col gap-4 overflow-hidden">
                     <ScrollArea>
                          <div className="space-y-4 pr-4">
-                            {editedAssessment.questions.map(q => (
+                            {editedExam.questions.map(q => (
                                 <QuestionEditor 
                                     key={q.id}
                                     question={q}

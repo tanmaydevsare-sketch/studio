@@ -12,7 +12,7 @@ import { CourseBuilder } from '@/components/course-builder';
 import { Book, Settings, ArrowLeft, FileCheck, Award, Save } from 'lucide-react';
 import { GamificationEditor } from './gamification-editor';
 import { LessonContentEditor } from './lesson-content-editor';
-import { AssessmentEditor } from './assessment-editor';
+import { ExamQuestionEditor } from './exam-question-editor';
 import { produce } from 'immer';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -131,9 +131,9 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                 <Book className="mr-2 h-4 w-4" />
                                 Structure & Content
                             </TabsTrigger>
-                             <TabsTrigger value="assessments">
+                             <TabsTrigger value="examinations">
                                 <FileCheck className="mr-2 h-4 w-4" />
-                                Assessments
+                                Examinations
                             </TabsTrigger>
                             <TabsTrigger value="rewards">
                                 <Award className="mr-2 h-4 w-4" />
@@ -156,11 +156,11 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                 onModulesChange={handleModulesChange}
                             />
                         </TabsContent>
-                        <TabsContent value="assessments" className="flex-grow overflow-hidden">
+                        <TabsContent value="examinations" className="flex-grow overflow-hidden">
                              <div className="h-full overflow-y-auto pr-2">
-                                <AssessmentEditor 
-                                    assessments={course.assessments || []}
-                                    onAssessmentsChange={(assessments) => handleCourseChange({assessments})}
+                                <ExamQuestionEditor 
+                                    exams={course.assessments || []}
+                                    onExamsChange={(assessments) => handleCourseChange({assessments})}
                                 />
                             </div>
                         </TabsContent>

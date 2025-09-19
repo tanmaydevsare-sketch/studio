@@ -10,8 +10,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PlusCircle, FileUp, Edit, HelpCircle, FileText, Video, FileCheck } from 'lucide-react';
 import { ProctoredExamCreator } from '@/components/proctored-exam-creator';
+import { AssessmentEditor } from '@/components/assessment-editor';
+import { useState } from 'react';
+import type { Assessment } from '@/lib/types';
 
 export default function AssessmentsPage() {
+  const [assessments, setAssessments] = useState<Assessment[]>([]);
+
   return (
     <div className="space-y-8">
       <div>
@@ -28,50 +33,23 @@ export default function AssessmentsPage() {
             Examination Builder
           </CardTitle>
           <CardDescription>
-            Create a new assignment or a proctored exam for your students.
+            Create a new standard exam or a live proctored exam for your students.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="assignment" className="w-full">
+          <Tabs defaultValue="standard-exam" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="assignment">
+              <TabsTrigger value="standard-exam">
                 <FileText className="mr-2 h-4 w-4" />
-                New Assignment
+                New Standard Exam
               </TabsTrigger>
               <TabsTrigger value="proctored-exam">
                 <Video className="mr-2 h-4 w-4" />
                 Live Proctored Exam
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="assignment" className="mt-6">
-               <div className="space-y-6">
-                <div>
-                  <Label htmlFor="assignment-title">Assignment Title</Label>
-                  <Input id="assignment-title" placeholder="e.g., Final Project Submission" />
-                </div>
-                <div>
-                  <Label htmlFor="assignment-instructions">Instructions</Label>
-                  <Textarea id="assignment-instructions" placeholder="Provide detailed instructions and requirements for this assignment..." />
-                </div>
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <Label htmlFor="assignment-due-date">Due Date</Label>
-                        <Input id="assignment-due-date" type="date" />
-                    </div>
-                    <div>
-                        <Label htmlFor="assignment-points">Points</Label>
-                        <Input id="assignment-points" type="number" placeholder="e.g., 100" />
-                    </div>
-                </div>
-                <Card className="border-dashed">
-                    <CardContent className="p-6 text-center">
-                        <FileUp className="h-8 w-8 mx-auto text-muted-foreground mb-2"/>
-                        <p className="text-muted-foreground">Configure file upload requirements here.</p>
-                         <Button variant="secondary" className="mt-4">Upload settings</Button>
-                    </CardContent>
-                </Card>
-                <Button size="lg">Save Assignment</Button>
-              </div>
+            <TabsContent value="standard-exam" className="mt-6">
+               <AssessmentEditor assessments={assessments} onAssessmentsChange={setAssessments} />
             </TabsContent>
              <TabsContent value="proctored-exam" className="mt-6">
               <ProctoredExamCreator />

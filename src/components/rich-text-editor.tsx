@@ -40,7 +40,7 @@ export const RichTextEditor = React.forwardRef<ReactQuill, RichTextEditorProps>(
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>
         <QuillEditor
-          ref={ref}
+          forwardedRef={ref}
           theme="snow"
           value={value}
           onChange={onChange}

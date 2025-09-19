@@ -15,7 +15,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { ScrollArea } from "./ui/scroll-area";
-import { RichTextEditor } from "./rich-text-editor";
 
 interface ExamQuestionEditorProps {
     exams: Assessment[];
@@ -152,11 +151,11 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                     <p className="text-sm text-muted-foreground italic">Manual grading required. No correct answer needs to be set here.</p>
                 );
              case 'matching':
-                return <p className="text-sm text-muted-foreground italic">Use this for matching questions. The editor for this question type is a placeholder and not yet implemented.</p>;
+                return <p className="text-sm text-muted-foreground italic">The editor for this question type is a placeholder and not yet implemented.</p>;
             case 'ordering':
-                return <p className="text-sm text-muted-foreground italic">Use this for ordering questions. The editor for this question type is a placeholder and not yet implemented.</p>;
+                return <p className="text-sm text-muted-foreground italic">The editor for this question type is a placeholder and not yet implemented.</p>;
             case 'fill-in-the-blanks':
-                return <p className="text-sm text-muted-foreground italic">Use this for fill-in-the-blanks questions. The editor for this question type is a placeholder and not yet implemented.</p>;
+                return <p className="text-sm text-muted-foreground italic">The editor for this question type is a placeholder and not yet implemented.</p>;
             default:
                 return null;
         }
@@ -169,10 +168,10 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                 <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
                      <div className="space-y-2">
                         <Label htmlFor={`q-text-${question.id}`}>Question Text</Label>
-                        <RichTextEditor
+                        <Textarea
                             id={`q-text-${question.id}`}
                             value={question.question}
-                            onChange={value => onQuestionChange({ ...question, question: value })}
+                            onChange={e => onQuestionChange({ ...question, question: e.target.value })}
                             placeholder="e.g., What is the capital of France?"
                         />
                     </div>
@@ -407,4 +406,5 @@ const ExamSingleEditor = ({ exam, onSave, onBack }: {
         </div>
     );
 };
+
 

@@ -3,19 +3,15 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PlusCircle, FileUp, Edit, HelpCircle, FileText, Video, FileCheck } from 'lucide-react';
+import { Video, FileText } from 'lucide-react';
 import { ProctoredExamCreator } from '@/components/proctored-exam-creator';
 import { ExamQuestionEditor } from '@/components/exam-question-editor';
 import { useState } from 'react';
 import type { Assessment } from '@/lib/types';
 
 export default function AssessmentsPage() {
-  const [assessments, setAssessments] = useState<Assessment[]>([]);
+  const [exams, setExams] = useState<Assessment[]>([]);
 
   return (
     <div className="space-y-8">
@@ -29,7 +25,6 @@ export default function AssessmentsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <FileCheck className="h-6 w-6" />
             Examination Builder
           </CardTitle>
           <CardDescription>
@@ -49,7 +44,7 @@ export default function AssessmentsPage() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value="standard-exam" className="mt-6">
-               <ExamQuestionEditor exams={assessments} onExamsChange={setAssessments} />
+               <ExamQuestionEditor exams={exams} onExamsChange={setExams} />
             </TabsContent>
              <TabsContent value="proctored-exam" className="mt-6">
               <ProctoredExamCreator />

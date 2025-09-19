@@ -1,14 +1,20 @@
 
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Video, PlusCircle, History, BarChart, Upload, Tv } from 'lucide-react';
+import { Video, PlusCircle, History, BarChart, Upload, Tv, VideoOff, AlertCircle } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import React, { useEffect, useRef, useState } from 'react';
+import { useToast } from '@/components/ui/use-toast';
 
 
 const upcomingClasses = [
@@ -20,6 +26,63 @@ const pastClasses = [
     { title: "Intro to Flexbox", date: "Last Monday" },
     { title: "JavaScript Promises", date: "Last Wednesday" },
 ]
+
+function LiveVideoDialog({ children, title }: { children: React.ReactNode, title: string }) {
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+    const { toast } = useToast();
+
+    useEffect(() => {
+        const getCameraPermission = async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                setHasCameraPermission(true);
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                }
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                setHasCameraPermission(false);
+                toast({
+                    variant: 'destructive',
+                    title: 'Camera Access Denied',
+                    description: 'Please enable camera permissions in your browser settings.',
+                });
+            }
+        };
+
+        getCameraPermission();
+        
+        return () => {
+            if (videoRef.current && videoRef.current.srcObject) {
+                const stream = videoRef.current.srcObject as MediaStream;
+                stream.getTracks().forEach(track => track.stop());
+            }
+        };
+    }, [toast]);
+
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                {children}
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl p-0">
+                <DialogHeader className="p-4 border-b">
+                    <DialogTitle>{title}</DialogTitle>
+                </DialogHeader>
+                <div className="aspect-video bg-black flex items-center justify-center relative">
+                    <video ref={videoRef} className="w-full h-full" autoPlay muted playsInline />
+                    {hasCameraPermission === false && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white">
+                            <VideoOff className="h-10 w-10 mb-2" />
+                            <p>Camera permission denied.</p>
+                        </div>
+                    )}
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}
 
 
 export default function LiveClassesPage() {
@@ -54,19 +117,9 @@ export default function LiveClassesPage() {
                 <CardDescription>Launch a spontaneous video call for office hours or Q&A.</CardDescription>
             </CardHeader>
              <CardContent>
-                <Dialog>
-                    <DialogTrigger asChild>
-                       <Button size="lg" variant="secondary">Start Instant Meeting</Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-4xl p-0">
-                        <DialogHeader className="p-4 border-b">
-                            <DialogTitle>Live Classroom</DialogTitle>
-                        </DialogHeader>
-                        <div className="aspect-video bg-black flex items-center justify-center">
-                            <p className="text-white/50">Video Conferencing UI would be here</p>
-                        </div>
-                    </DialogContent>
-                </Dialog>
+                <LiveVideoDialog title="Instant Meeting">
+                    <Button size="lg" variant="secondary">Start Instant Meeting</Button>
+                </LiveVideoDialog>
             </CardContent>
         </Card>
       </div>
@@ -91,25 +144,9 @@ export default function LiveClassesPage() {
                     <span className="font-medium">{item.time}</span> | <span className="italic">{item.course}</span>
                   </p>
                 </div>
-                <Dialog>
-                    <DialogTrigger asChild>
-                       <Button>Start Class</Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-4xl p-0">
-                        <DialogHeader className="p-4 border-b">
-                            <DialogTitle>{item.title}</DialogTitle>
-                        </DialogHeader>
-                         <div className="grid grid-cols-3">
-                           <div className="col-span-2 aspect-video bg-black flex items-center justify-center">
-                                <p className="text-white/50">Main Video Feed</p>
-                           </div>
-                           <div className="col-span-1 border-l bg-muted/30 p-4">
-                                <h4 className="font-semibold mb-2">Controls</h4>
-                                <p className="text-sm text-muted-foreground">Chat, Whiteboard, Participant list would be here.</p>
-                           </div>
-                         </div>
-                    </DialogContent>
-                </Dialog>
+                <LiveVideoDialog title={item.title}>
+                   <Button>Start Class</Button>
+                </LiveVideoDialog>
               </div>
             ))}
           </div>

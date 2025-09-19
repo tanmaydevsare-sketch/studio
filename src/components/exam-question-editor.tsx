@@ -2,7 +2,7 @@
 
 'use client';
 
-import type { Assessment, AssessmentQuestion, AssessmentQuestionOption } from "@/lib/types";
+import type { Assessment, AssessmentQuestion } from "@/lib/types";
 import { useState } from 'react';
 import { produce } from 'immer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -82,7 +82,6 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
     const handleTypeChange = (newType: AssessmentQuestion['type']) => {
         onQuestionChange(produce(question, draft => {
             draft.type = newType;
-            // Set defaults for the new type
             if (newType === 'multiple-choice' && !draft.options) {
                 const defaultOptionId = `opt-${Date.now()}`;
                 draft.options = [{ id: defaultOptionId, text: 'Correct Answer' }];
@@ -150,7 +149,7 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                  return (
                     <p className="text-sm text-muted-foreground italic">Manual grading required. No correct answer needs to be set here.</p>
                 );
-             case 'matching':
+            case 'matching':
                 return <p className="text-sm text-muted-foreground italic">The editor for this question type is a placeholder and not yet implemented.</p>;
             case 'ordering':
                 return <p className="text-sm text-muted-foreground italic">The editor for this question type is a placeholder and not yet implemented.</p>;
@@ -261,7 +260,6 @@ export function ExamQuestionEditor({ exams, onExamsChange }: ExamQuestionEditorP
             <CardHeader className="flex-row items-center justify-between">
                 <div>
                     <CardTitle className="flex items-center gap-2">
-                        <FileCheck className="h-6 w-6" />
                         Exam Manager
                     </CardTitle>
                     <CardDescription>
@@ -406,5 +404,3 @@ const ExamSingleEditor = ({ exam, onSave, onBack }: {
         </div>
     );
 };
-
-

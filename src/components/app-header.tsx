@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useSidebar } from '@/components/ui/sidebar';
@@ -19,33 +20,7 @@ import { ThemeToggle } from './theme-toggle';
 
 
 function getTitleFromPath(pathname: string): string {
-    const pathParts = pathname.split('/').filter(Boolean);
-    if (pathParts.length === 0) return 'Home';
-    if (pathname === '/dashboard') return 'Dashboard';
-
-    // A simple mapping for top-level pages for better titles
-    const simpleTitleMap: { [key: string]: string } = {
-        'courses': 'Courses',
-        'create': 'Create Course',
-        'roles': 'User Roles',
-    };
-    if (pathParts.length === 1 && simpleTitleMap[pathParts[0]]) {
-        return simpleTitleMap[pathParts[0]];
-    }
-
-    if (pathname.startsWith('/courses/')) {
-        if (pathname.includes('/lessons/')) {
-            return 'Lesson';
-        }
-        return 'Course Details';
-    }
-
-    // Create title from the last part of the path
-    const title = pathParts[pathParts.length - 1]
-        .replace(/-/g, ' ')
-        .replace(/\b\w/g, l => l.toUpperCase());
-
-    return title;
+    return 'Academix';
 }
 
 export function AppHeader() {

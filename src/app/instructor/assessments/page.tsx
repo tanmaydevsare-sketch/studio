@@ -12,8 +12,29 @@ import { Button } from '@/components/ui/button';
 import { ExamEditor } from '@/components/exam-editor';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 
+const initialExams: Assessment[] = [
+  {
+    id: 'exam-1',
+    title: 'Mid-term Exam: Web Dev Fundamentals',
+    proctored: true,
+    questions: [
+      { id: 'q1', type: 'multiple-choice', question: 'What does HTML stand for?', options: [{id: 'o1', text: 'HyperText Markup Language'}], points: 5, correctOptionId: 'o1'},
+      { id: 'q2', type: 'true-false', question: 'CSS is a programming language.', answer: false, points: 5}
+    ]
+  },
+  {
+    id: 'exam-2',
+    title: 'Quiz: Advanced JavaScript',
+    proctored: false,
+    questions: [
+      { id: 'q3', type: 'short-answer', question: 'What is a closure in JavaScript?', points: 10}
+    ]
+  }
+];
+
+
 export default function AssessmentsPage() {
-  const [exams, setExams] = useState<Assessment[]>([]);
+  const [exams, setExams] = useState<Assessment[]>(initialExams);
   const [editingExam, setEditingExam] = useState<Assessment | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
 

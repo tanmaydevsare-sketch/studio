@@ -156,7 +156,6 @@ export default function MyStudentsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[80px]">Avatar</TableHead>
                   <TableHead>Student</TableHead>
                   <TableHead>Progress</TableHead>
                   <TableHead>Enrolled Courses</TableHead>
@@ -166,17 +165,20 @@ export default function MyStudentsPage() {
               <TableBody>
                 {students.map(student => (
                   <TableRow key={student.email}>
-                    <TableCell>
-                       <div className="cursor-pointer" onClick={() => handleViewProfile(student.name)}>
-                         <Avatar className="h-10 w-10">
-                            <AvatarImage src={student.avatar} alt={student.name} />
-                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-                          </Avatar>
-                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="font-medium cursor-pointer" onClick={() => handleViewProfile(student.name)}>{student.name}</div>
-                      <div className="text-sm text-muted-foreground">{student.email}</div>
+                    <TableCell 
+                        className="font-medium cursor-pointer" 
+                        onClick={() => handleViewProfile(student.name)}
+                    >
+                        <div className="flex items-center gap-3">
+                            <Avatar className="h-10 w-10">
+                                <AvatarImage src={student.avatar} alt={student.name} />
+                                <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <div className="font-medium">{student.name}</div>
+                                <div className="text-sm text-muted-foreground">{student.email}</div>
+                            </div>
+                        </div>
                     </TableCell>
                     <TableCell>
                        <div className="flex items-center gap-2">

@@ -19,32 +19,37 @@ const initialStudents = [
     name: 'Alice Johnson',
     email: 'alice.j@example.com',
     enrolledOn: '2023-08-15',
-    courses: ['Intro to Web Dev', 'Advanced JavaScript'],
-    progress: 75,
+    courses: [
+        { name: 'Intro to Web Dev', progress: 90 },
+        { name: 'Advanced JavaScript', progress: 60 }
+    ],
     avatar: 'https://picsum.photos/seed/student1/100/100',
   },
   {
     name: 'Bob Williams',
     email: 'bob.w@example.com',
     enrolledOn: '2023-09-01',
-    courses: ['UX Design Fundamentals'],
-    progress: 40,
+    courses: [
+        { name: 'UX Design Fundamentals', progress: 40 }
+    ],
     avatar: 'https://picsum.photos/seed/student2/100/100',
   },
   {
     name: 'Charlie Brown',
     email: 'charlie.b@example.com',
     enrolledOn: '2023-09-20',
-    courses: ['Intro to Web Dev'],
-    progress: 95,
+    courses: [
+        { name: 'Intro to Web Dev', progress: 95 }
+    ],
     avatar: 'https://picsum.photos/seed/student3/100/100',
   },
     {
     name: 'Diana Prince',
     email: 'diana.p@example.com',
     enrolledOn: '2023-10-05',
-    courses: ['Advanced JavaScript'],
-    progress: 20,
+    courses: [
+        { name: 'Advanced JavaScript', progress: 20 }
+    ],
     avatar: 'https://picsum.photos/seed/student4/100/100',
   },
 ];
@@ -66,7 +71,6 @@ export default function MyStudentsPage() {
       email: newStudentEmail,
       enrolledOn: new Date().toISOString().split('T')[0],
       courses: [],
-      progress: 0,
       avatar: `https://picsum.photos/seed/${newStudentEmail}/100/100`,
     };
 
@@ -78,7 +82,7 @@ export default function MyStudentsPage() {
 
   const handleViewProfile = (e: React.MouseEvent, studentName: string) => {
     e.stopPropagation();
-    alert(`Viewing profile for ${studentName}.`);
+    alert(`Navigating to profile for ${studentName}.`);
   };
 
   const handleSendMessage = (e: React.MouseEvent, studentName: string) => {
@@ -158,42 +162,38 @@ export default function MyStudentsPage() {
           <Accordion type="single" collapsible className="w-full">
             {students.map(student => (
               <AccordionItem value={student.email} key={student.email}>
-                <AccordionTrigger className="hover:no-underline">
-                  <div className="flex items-center gap-4 flex-grow">
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={student.avatar} alt={student.name} />
-                      <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 text-left">
-                      <p className="font-medium">{student.name}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <Progress value={student.progress} className="h-2 w-[120px]" />
-                        <span className="text-sm font-medium text-muted-foreground">{student.progress}%</span>
-                      </div>
+                <AccordionTrigger className="hover:no-underline p-4 rounded-lg hover:bg-accent/50">
+                  <div className="flex items-center gap-4 w-full">
+                    <div className="flex items-center gap-4 flex-grow">
+                        <Avatar className="h-10 w-10">
+                            <AvatarImage src={student.avatar} alt={student.name} />
+                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div className="text-left">
+                            <a href="#" onClick={(e) => handleViewProfile(e, student.name)} className="font-medium hover:underline">{student.name}</a>
+                            <p className="text-sm text-muted-foreground">{student.email}</p>
+                        </div>
                     </div>
-                    <div className="flex-wrap gap-1 hidden md:flex">
-                        {student.courses.map(course => (
-                          <Badge key={course} variant="secondary" className="font-normal">{course}</Badge>
-                        ))}
+                    <div className="flex gap-2 ml-auto">
+                        <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleSendMessage(e, student.name)}><Mail className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleCopyLink(e, student.name)}><LinkIcon className="h-4 w-4" /></Button>
                     </div>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 rounded-b-lg bg-muted/50">
-                      <div>
-                          <p className="text-sm"><strong>Email:</strong> {student.email}</p>
-                          <p className="text-sm"><strong>Enrolled On:</strong> {student.enrolledOn}</p>
-                          <div className="flex flex-wrap gap-1 mt-2 md:hidden">
-                            {student.courses.map(course => (
-                              <Badge key={course} variant="secondary" className="font-normal">{course}</Badge>
-                            ))}
-                          </div>
-                      </div>
-                      <div className="flex gap-2 mt-4 sm:mt-0">
-                        <Button variant="outline" size="sm" onClick={(e) => handleViewProfile(e, student.name)}>View Full Profile</Button>
-                        <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleSendMessage(e, student.name)}><Mail className="h-4 w-4" /></Button>
-                        <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleCopyLink(e, student.name)}><LinkIcon className="h-4 w-4" /></Button>
-                      </div>
+                  <div className="p-4 bg-muted/50 rounded-b-lg space-y-4">
+                    <h4 className="font-semibold">Course Progress</h4>
+                    {student.courses.length > 0 ? student.courses.map(course => (
+                        <div key={course.name}>
+                            <div className="flex justify-between items-center mb-1">
+                                <span className="text-sm font-medium">{course.name}</span>
+                                <span className="text-sm text-muted-foreground">{course.progress}%</span>
+                            </div>
+                            <Progress value={course.progress} className="h-2" />
+                        </div>
+                    )) : (
+                        <p className="text-sm text-muted-foreground">Not enrolled in any courses yet.</p>
+                    )}
                   </div>
                 </AccordionContent>
               </AccordionItem>

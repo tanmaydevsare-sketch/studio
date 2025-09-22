@@ -76,6 +76,18 @@ export default function MyStudentsPage() {
     setAddStudentDialogOpen(false);
   };
 
+  const handleViewProfile = (studentName: string) => {
+    alert(`Viewing profile for ${studentName}.`);
+  };
+
+  const handleSendMessage = (studentName: string) => {
+      alert(`Opening message dialog for ${studentName}.`);
+  };
+
+  const handleCopyLink = (studentName: string) => {
+      alert(`Link copied for ${studentName}'s profile.`);
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -155,13 +167,15 @@ export default function MyStudentsPage() {
                 {students.map(student => (
                   <TableRow key={student.email}>
                     <TableCell>
-                       <Avatar className="h-10 w-10">
-                          <AvatarImage src={student.avatar} alt={student.name} />
-                          <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
+                       <div className="cursor-pointer" onClick={() => handleViewProfile(student.name)}>
+                         <Avatar className="h-10 w-10">
+                            <AvatarImage src={student.avatar} alt={student.name} />
+                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="font-medium">{student.name}</div>
+                      <div className="font-medium cursor-pointer" onClick={() => handleViewProfile(student.name)}>{student.name}</div>
                       <div className="text-sm text-muted-foreground">{student.email}</div>
                     </TableCell>
                     <TableCell>
@@ -179,9 +193,8 @@ export default function MyStudentsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
-                        <Button variant="outline" size="sm"><UserIcon className="mr-2 h-4 w-4" />View Profile</Button>
-                        <Button variant="outline" size="icon" className="h-9 w-9"><Mail className="h-4 w-4" /></Button>
-                        <Button variant="outline" size="icon" className="h-9 w-9"><LinkIcon className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => handleSendMessage(student.name)}><Mail className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => handleCopyLink(student.name)}><LinkIcon className="h-4 w-4" /></Button>
                       </div>
                     </TableCell>
                   </TableRow>

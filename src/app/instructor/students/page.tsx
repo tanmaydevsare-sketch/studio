@@ -3,7 +3,6 @@
 
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const initialStudents = [
   {
@@ -76,16 +76,19 @@ export default function MyStudentsPage() {
     setAddStudentDialogOpen(false);
   };
 
-  const handleViewProfile = (studentName: string) => {
+  const handleViewProfile = (e: React.MouseEvent, studentName: string) => {
+    e.stopPropagation();
     alert(`Viewing profile for ${studentName}.`);
   };
 
-  const handleSendMessage = (studentName: string) => {
-      alert(`Opening message dialog for ${studentName}.`);
+  const handleSendMessage = (e: React.MouseEvent, studentName: string) => {
+    e.stopPropagation();
+    alert(`Opening message dialog for ${studentName}.`);
   };
 
-  const handleCopyLink = (studentName: string) => {
-      alert(`Link copied for ${studentName}'s profile.`);
+  const handleCopyLink = (e: React.MouseEvent, studentName: string) => {
+    e.stopPropagation();
+    alert(`Link copied for ${studentName}'s profile.`);
   };
 
   return (
@@ -152,56 +155,51 @@ export default function MyStudentsPage() {
             </Dialog>
           </div>
 
-          <div className="border rounded-lg">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Progress</TableHead>
-                  <TableHead>Enrolled Courses</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {students.map(student => (
-                  <TableRow key={student.email}>
-                    <TableCell>
-                        <div className="flex items-center gap-3">
-                            <Avatar className="h-10 w-10">
-                                <AvatarImage src={student.avatar} alt={student.name} />
-                                <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <a href="#" onClick={(e) => {e.preventDefault(); handleViewProfile(student.name);}} className="font-medium hover:underline">{student.name}</a>
-                                <div className="text-sm text-muted-foreground">{student.email}</div>
-                            </div>
-                        </div>
-                    </TableCell>
-                    <TableCell>
-                       <div className="flex items-center gap-2">
-                         <Progress value={student.progress} className="h-2 w-[100px]" />
-                         <span className="text-sm font-medium">{student.progress}%</span>
-                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-1">
+          <Accordion type="single" collapsible className="w-full">
+            {students.map(student => (
+              <AccordionItem value={student.email} key={student.email}>
+                <AccordionTrigger className="hover:no-underline">
+                  <div className="flex items-center gap-4 flex-grow">
+                    <Avatar className="h-10 w-10">
+                      <AvatarImage src={student.avatar} alt={student.name} />
+                      <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 text-left">
+                      <p className="font-medium">{student.name}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <Progress value={student.progress} className="h-2 w-[120px]" />
+                        <span className="text-sm font-medium text-muted-foreground">{student.progress}%</span>
+                      </div>
+                    </div>
+                    <div className="flex-wrap gap-1 hidden md:flex">
                         {student.courses.map(course => (
                           <Badge key={course} variant="secondary" className="font-normal">{course}</Badge>
                         ))}
+                    </div>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 rounded-b-lg bg-muted/50">
+                      <div>
+                          <p className="text-sm"><strong>Email:</strong> {student.email}</p>
+                          <p className="text-sm"><strong>Enrolled On:</strong> {student.enrolledOn}</p>
+                          <div className="flex flex-wrap gap-1 mt-2 md:hidden">
+                            {student.courses.map(course => (
+                              <Badge key={course} variant="secondary" className="font-normal">{course}</Badge>
+                            ))}
+                          </div>
                       </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="outline" size="sm" onClick={() => handleViewProfile(student.name)}>View Details</Button>
-                        <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => handleSendMessage(student.name)}><Mail className="h-4 w-4" /></Button>
-                        <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => handleCopyLink(student.name)}><LinkIcon className="h-4 w-4" /></Button>
+                      <div className="flex gap-2 mt-4 sm:mt-0">
+                        <Button variant="outline" size="sm" onClick={(e) => handleViewProfile(e, student.name)}>View Full Profile</Button>
+                        <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleSendMessage(e, student.name)}><Mail className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleCopyLink(e, student.name)}><LinkIcon className="h-4 w-4" /></Button>
                       </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+
         </CardContent>
       </Card>
     </div>

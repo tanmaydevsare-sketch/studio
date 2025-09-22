@@ -1,15 +1,20 @@
 
+'use client';
+
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu';
-import { Search, Mail, Link as LinkIcon, ChevronDown, User as UserIcon } from 'lucide-react';
+import { Search, Mail, Link as LinkIcon, ChevronDown, User as UserIcon, PlusCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 
-const students = [
+const initialStudents = [
   {
     name: 'Alice Johnson',
     email: 'alice.j@example.com',
@@ -45,6 +50,32 @@ const students = [
 ];
 
 export default function MyStudentsPage() {
+  const [students, setStudents] = useState(initialStudents);
+  const [isAddStudentDialogOpen, setAddStudentDialogOpen] = useState(false);
+  const [newStudentName, setNewStudentName] = useState('');
+  const [newStudentEmail, setNewStudentEmail] = useState('');
+
+  const handleAddStudent = () => {
+    if (!newStudentName || !newStudentEmail) {
+      alert('Please enter a name and email for the student.');
+      return;
+    }
+
+    const newStudent = {
+      name: newStudentName,
+      email: newStudentEmail,
+      enrolledOn: new Date().toISOString().split('T')[0],
+      courses: [],
+      progress: 0,
+      avatar: `https://picsum.photos/seed/${newStudentEmail}/100/100`,
+    };
+
+    setStudents(prev => [...prev, newStudent]);
+    setNewStudentName('');
+    setNewStudentEmail('');
+    setAddStudentDialogOpen(false);
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -79,9 +110,34 @@ export default function MyStudentsPage() {
                 <DropdownMenuCheckboxItem>UX Design Fundamentals</DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>
-             <Button className="w-full sm:w-auto">
-              <Mail className="mr-2 h-4 w-4" /> Email Selected
-            </Button>
+            <Dialog open={isAddStudentDialogOpen} onOpenChange={setAddStudentDialogOpen}>
+              <DialogTrigger asChild>
+                 <Button className="w-full sm:w-auto">
+                  <PlusCircle className="mr-2 h-4 w-4" /> Add Student
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add a New Student</DialogTitle>
+                  <DialogDescription>
+                    Enter the details for the new student to add them to your directory.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="student-name" className="text-right">Name</Label>
+                    <Input id="student-name" value={newStudentName} onChange={(e) => setNewStudentName(e.target.value)} className="col-span-3" placeholder="e.g., John Doe" />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="student-email" className="text-right">Email</Label>
+                    <Input id="student-email" type="email" value={newStudentEmail} onChange={(e) => setNewStudentEmail(e.target.value)} className="col-span-3" placeholder="e.g., john.doe@example.com" />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleAddStudent}>Save Student</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
 
           <div className="border rounded-lg">

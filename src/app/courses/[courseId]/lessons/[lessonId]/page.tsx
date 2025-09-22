@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, FileCheck } from 'lucide-react';
+import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, FileCheck } from 'lucide-react';
 import type { Lesson, Module } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -20,9 +20,6 @@ const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     ordering: ListOrdered,
     matching: GitCompareArrows,
     hotspot: MousePointerClick,
-    'fill-in-the-blanks': MessageSquareQuote,
-    'word-bank': Pilcrow,
-    'numeric-entry': Hash,
 };
 
 function getNeighborLessons(courseId: string, lessonId: string) {
@@ -84,9 +81,6 @@ export default function LessonPage({ params }: { params: { courseId: string, les
             case 'ordering':
             case 'matching':
             case 'hotspot':
-            case 'fill-in-the-blanks':
-            case 'word-bank':
-            case 'numeric-entry':
                 return <p>{lessonDescription}</p>;
             default:
                 return <p>Lesson content not available.</p>;

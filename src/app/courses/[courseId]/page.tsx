@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, FileCheck } from 'lucide-react';
+import { PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, FileCheck } from 'lucide-react';
 import type { Lesson } from '@/lib/types';
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
@@ -20,9 +20,6 @@ const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     ordering: ListOrdered,
     matching: GitCompareArrows,
     hotspot: MousePointerClick,
-    'fill-in-the-blanks': MessageSquareQuote,
-    'word-bank': Pilcrow,
-    'numeric-entry': Hash,
 };
 
 export default function CourseDetailPage({ params }: { params: { courseId: string } }) {

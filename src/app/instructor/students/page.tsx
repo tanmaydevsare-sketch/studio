@@ -165,17 +165,14 @@ export default function MyStudentsPage() {
               <TableBody>
                 {students.map(student => (
                   <TableRow key={student.email}>
-                    <TableCell 
-                        className="font-medium cursor-pointer" 
-                        onClick={() => handleViewProfile(student.name)}
-                    >
+                    <TableCell>
                         <div className="flex items-center gap-3">
                             <Avatar className="h-10 w-10">
                                 <AvatarImage src={student.avatar} alt={student.name} />
                                 <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <div>
-                                <div className="font-medium">{student.name}</div>
+                                <a href="#" onClick={(e) => {e.preventDefault(); handleViewProfile(student.name);}} className="font-medium hover:underline">{student.name}</a>
                                 <div className="text-sm text-muted-foreground">{student.email}</div>
                             </div>
                         </div>
@@ -195,6 +192,7 @@ export default function MyStudentsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
+                        <Button variant="outline" size="sm" onClick={() => handleViewProfile(student.name)}>View Details</Button>
                         <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => handleSendMessage(student.name)}><Mail className="h-4 w-4" /></Button>
                         <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => handleCopyLink(student.name)}><LinkIcon className="h-4 w-4" /></Button>
                       </div>

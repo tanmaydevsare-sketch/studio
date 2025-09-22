@@ -3,18 +3,45 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Video, FileText, PlusCircle, Edit, Trash2 } from 'lucide-react';
-import { ProctoredExamCreator } from '@/components/proctored-exam-creator';
-import { ExamQuestionEditor } from '@/components/exam-question-editor';
+import { PlusCircle, Edit, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Assessment } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ExamEditor } from '@/components/exam-editor';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 export default function AssessmentsPage() {
   const [exams, setExams] = useState<Assessment[]>([]);
+  const [editingExam, setEditingExam] = useState<Assessment | null>(null);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+
+  const handleAddNew = () => {
+    setEditingExam(null); // No existing exam data for a new one
+    setIsEditorOpen(true);
+  };
+
+  const handleEdit = (exam: Assessment) => {
+    setEditingExam(exam);
+    setIsEditorOpen(true);
+  };
+
+  const handleDelete = (examId: string) => {
+    setExams(prev => prev.filter(e => e.id !== examId));
+  };
+  
+  const handleSave = (examToSave: Assessment) => {
+    const exists = exams.some(e => e.id === examToSave.id);
+    if(exists) {
+      setExams(prev => prev.map(e => e.id === examToSave.id ? examToSave : e));
+    } else {
+      setExams(prev => [...prev, examToSave]);
+    }
+    setIsEditorOpen(false);
+    setEditingExam(null);
+  };
+
 
   return (
     <div className="space-y-8">
@@ -26,13 +53,16 @@ export default function AssessmentsPage() {
       </div>
       
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            Examination History
-          </CardTitle>
-          <CardDescription>
-            A record of all standard and proctored exams you have created.
-          </CardDescription>
+        <CardHeader className="flex-row items-center justify-between">
+          <div>
+            <CardTitle>Examination History</CardTitle>
+            <CardDescription>
+              A record of all standard and proctored exams you have created.
+            </CardDescription>
+          </div>
+          <Button onClick={handleAddNew}>
+            <PlusCircle className="mr-2 h-4 w-4" /> Create New Exam
+          </Button>
         </CardHeader>
         <CardContent>
           {exams.length > 0 ? (
@@ -56,8 +86,8 @@ export default function AssessmentsPage() {
                     </TableCell>
                     <TableCell>{exam.questions.length}</TableCell>
                     <TableCell className="text-right">
-                       <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
-                       <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4" /></Button>
+                       <Button variant="outline" size="sm" onClick={() => handleEdit(exam)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+                       <Button variant="ghost" size="icon" onClick={() => handleDelete(exam.id)}><Trash2 className="h-4 w-4" /></Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -66,42 +96,22 @@ export default function AssessmentsPage() {
           ) : (
              <div className="text-center py-10 border-dashed border-2 rounded-lg">
                 <p className="text-muted-foreground">No exams created yet.</p>
-                <p className="text-sm text-muted-foreground mt-2">Use the builder below to create your first exam.</p>
+                <p className="text-sm text-muted-foreground mt-2">Use the button above to create your first exam.</p>
             </div>
           )}
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            Examination Builder
-          </CardTitle>
-          <CardDescription>
-            Create a new standard exam or a live proctored exam for your students.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="standard-exam" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="standard-exam">
-                <FileText className="mr-2 h-4 w-4" />
-                New Standard Exam
-              </TabsTrigger>
-              <TabsTrigger value="proctored-exam">
-                <Video className="mr-2 h-4 w-4" />
-                New Live Proctored Exam
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="standard-exam" className="mt-6">
-               <ExamQuestionEditor exams={exams} onExamsChange={setExams} />
-            </TabsContent>
-             <TabsContent value="proctored-exam" className="mt-6">
-              <ProctoredExamCreator onExamCreate={(exam) => setExams(prev => [...prev, exam])} />
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+      <Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
+        <DialogContent className="max-w-7xl h-[95vh]">
+          <ExamEditor 
+            key={editingExam?.id || 'new'}
+            exam={editingExam} 
+            onSave={handleSave} 
+            onClose={() => setIsEditorOpen(false)} 
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

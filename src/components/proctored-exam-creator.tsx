@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import type { Assessment } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,14 +12,19 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Video, VideoOff, ShieldAlert } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
-export function ProctoredExamCreator() {
+interface ProctoredExamCreatorProps {
+    onExamCreate: (exam: Assessment) => void;
+}
+
+export function ProctoredExamCreator({ onExamCreate }: ProctoredExamCreatorProps) {
     const { toast } = useToast();
     const videoRef = useRef<HTMLVideoElement>(null);
     const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
     const [tabChanges, setTabChanges] = useState<number>(0);
     const [isExamActive, setIsExamActive] = useState(false);
+    const [title, setTitle] = useState('');
 
-    useEffect(() => {
+     useEffect(() => {
         const handleVisibilityChange = () => {
             if (document.hidden && isExamActive) {
                 setTabChanges(prev => prev + 1);
@@ -39,45 +45,87 @@ export function ProctoredExamCreator() {
         };
     }, [isExamActive, toast]);
 
-    const handleStartExam = async () => {
-        setIsExamActive(true);
-        setTabChanges(0);
+    useEffect(() => {
+        let stream: MediaStream;
+        
+        const getCameraPermission = async () => {
+            if (!isExamActive) {
+                if (videoRef.current?.srcObject) {
+                    const mediaStream = videoRef.current.srcObject as MediaStream;
+                    mediaStream.getTracks().forEach(track => track.stop());
+                    videoRef.current.srcObject = null;
+                }
+                setHasCameraPermission(null);
+                return;
+            };
 
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            toast({
-                variant: 'destructive',
-                title: 'Media Devices Not Supported',
-                description: 'Your browser does not support camera access for proctoring.',
-            });
-            setHasCameraPermission(false);
-            return;
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Media Devices Not Supported',
+                    description: 'Your browser does not support camera access for proctoring.',
+                });
+                setHasCameraPermission(false);
+                return;
+            }
+
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                setHasCameraPermission(true);
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                }
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                setHasCameraPermission(false);
+                toast({
+                    variant: 'destructive',
+                    title: 'Camera Access Denied',
+                    description: 'Please enable camera permissions in your browser settings to use proctoring.',
+                });
+            }
+        };
+
+        getCameraPermission();
+        
+        return () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
         }
 
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-            setHasCameraPermission(true);
-            if (videoRef.current) {
-                videoRef.current.srcObject = stream;
-            }
-        } catch (error) {
-            console.error('Error accessing camera:', error);
-            setHasCameraPermission(false);
-            toast({
-                variant: 'destructive',
-                title: 'Camera Access Denied',
-                description: 'Please enable camera permissions in your browser settings to use proctoring.',
-            });
+    }, [isExamActive, toast]);
+
+    const handleStartStopExam = () => {
+        if(isExamActive) {
+            setIsExamActive(false);
+        } else {
+            setIsExamActive(true);
+            setTabChanges(0);
         }
     };
     
-    const handleStopExam = () => {
-        setIsExamActive(false);
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-            videoRef.current.srcObject = null;
+    const handleSaveExam = () => {
+        if (!title.trim()) {
+            toast({
+                variant: 'destructive',
+                title: 'Title Required',
+                description: 'Please enter a title for the exam before saving.',
+            });
+            return;
         }
-        setHasCameraPermission(null);
+        const newExam: Assessment = {
+            id: `proctored-exam-${Date.now()}`,
+            title: title,
+            questions: [], // Placeholder for questions
+            proctored: true,
+        };
+        onExamCreate(newExam);
+        toast({
+            title: 'Exam Saved',
+            description: `Proctored exam "${title}" has been saved to your history.`,
+        });
+        setTitle('');
     };
 
     const renderProctoringStatus = () => {
@@ -119,7 +167,7 @@ export function ProctoredExamCreator() {
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="exam-title">Exam Title</Label>
-                            <Input id="exam-title" placeholder="e.g., Final Exam: Advanced Calculus" />
+                            <Input id="exam-title" placeholder="e.g., Final Exam: Advanced Calculus" value={title} onChange={(e) => setTitle(e.target.value)} />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="exam-instructions">Instructions for Students</Label>
@@ -177,10 +225,10 @@ export function ProctoredExamCreator() {
                     </CardContent>
                 </Card>
                 <div className="space-y-2">
-                    <Button size="lg" className="w-full" onClick={isExamActive ? handleStopExam : handleStartExam} variant={isExamActive ? 'destructive' : 'default'}>
-                        {isExamActive ? 'Stop Exam Session' : 'Start Exam & Proctoring'}
+                    <Button size="lg" className="w-full" onClick={handleStartStopExam} variant={isExamActive ? 'destructive' : 'default'}>
+                        {isExamActive ? 'Stop Proctoring Preview' : 'Start Proctoring Preview'}
                     </Button>
-                    <Button size="lg" className="w-full" variant="secondary">Save Proctored Exam</Button>
+                    <Button size="lg" className="w-full" variant="secondary" onClick={handleSaveExam}>Save Proctored Exam</Button>
                 </div>
             </div>
         </div>

@@ -5,7 +5,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { Assessment, AssessmentQuestion } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -440,4 +440,3 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
         </Card>
     )
 }
-

@@ -55,7 +55,7 @@ export function ExamEditor({ exam, onSave, onClose }: ExamEditorProps) {
         let stream: MediaStream;
         
         const getCameraPermission = async () => {
-            if (!editedExam.proctored) {
+            if (typeof window === 'undefined' || !editedExam.proctored) {
                 if (videoRef.current?.srcObject) {
                     const mediaStream = videoRef.current.srcObject as MediaStream;
                     mediaStream.getTracks().forEach(track => track.stop());

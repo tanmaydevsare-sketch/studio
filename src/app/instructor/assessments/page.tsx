@@ -9,8 +9,27 @@ import type { Assessment } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ExamEditor } from '@/components/exam-editor';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const ExamEditor = dynamic(
+  () => import('@/components/exam-editor').then((mod) => mod.ExamEditor),
+  { 
+    ssr: false,
+    loading: () => (
+      <div className="p-6">
+        <Skeleton className="h-8 w-1/2 mb-4" />
+        <Skeleton className="h-4 w-3/4 mb-8" />
+        <div className="space-y-4">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+      </div>
+    )
+  }
+);
+
 
 const initialExams: Assessment[] = [
   {
@@ -125,12 +144,14 @@ export default function AssessmentsPage() {
 
       <Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
         <DialogContent className="max-w-7xl h-[95vh]">
-          <ExamEditor 
-            key={editingExam?.id || 'new'}
-            exam={editingExam} 
-            onSave={handleSave} 
-            onClose={() => setIsEditorOpen(false)} 
-          />
+          {isEditorOpen && (
+            <ExamEditor 
+              key={editingExam?.id || 'new'}
+              exam={editingExam} 
+              onSave={handleSave} 
+              onClose={() => setIsEditorOpen(false)} 
+            />
+          )}
         </DialogContent>
       </Dialog>
     </div>

@@ -88,40 +88,25 @@ function LiveVideoDialog({ children, title }: { children: React.ReactNode, title
 export default function LiveClassesPage() {
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Live Classes</h2>
-        <p className="mt-2 text-muted-foreground">
-          Schedule, conduct, and manage your live virtual classes.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <PlusCircle className="h-6 w-6" />
-                    Schedule a New Class
-                </CardTitle>
-                <CardDescription>Plan a future live session for your students.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Button size="lg">Schedule Class</Button>
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Tv className="h-6 w-6" />
-                   Start an Instant Meeting
-                </CardTitle>
-                <CardDescription>Launch a spontaneous video call for office hours or Q&A.</CardDescription>
-            </CardHeader>
-             <CardContent>
-                <LiveVideoDialog title="Instant Meeting">
-                    <Button size="lg" variant="secondary">Start Instant Meeting</Button>
-                </LiveVideoDialog>
-            </CardContent>
-        </Card>
+      <div className="flex justify-between items-start">
+        <div>
+          <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Live Classes</h2>
+          <p className="mt-2 text-muted-foreground">
+            Schedule, conduct, and manage your live virtual classes.
+          </p>
+        </div>
+        <div className="flex gap-2">
+            <Button>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Schedule Class
+            </Button>
+            <LiveVideoDialog title="Instant Meeting">
+                <Button variant="secondary">
+                    <Tv className="mr-2 h-4 w-4" />
+                    Start Instant Meeting
+                </Button>
+            </LiveVideoDialog>
+        </div>
       </div>
 
       <Card>

@@ -5,10 +5,10 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookCheck, CircleDotDashed, Verified, LineChart, Users, Percent, MessageSquare, ChevronRight, Download } from 'lucide-react';
+import { BookCheck, CircleDotDashed, Verified, LineChart, Users, Percent, MessageSquare, ChevronRight, Download, PlusCircle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
-import { CertificateDesigner } from '@/components/certificate-designer';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { CertificateDesigner, SavedTemplatesGallery } from '@/components/certificate-designer';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -153,7 +153,7 @@ export default function GradingPage() {
           <DialogTrigger asChild>
              <Button>Certificate Designer</Button>
           </DialogTrigger>
-          <DialogContent className="max-w-7xl h-[95vh]">
+          <DialogContent className="max-w-5xl h-[90vh]">
               <CertificateDesigner />
           </DialogContent>
         </Dialog>
@@ -211,12 +211,11 @@ export default function GradingPage() {
             <CardHeader>
               <CardTitle>Certificate Management</CardTitle>
                <CardDescription>
-                Track and issue course completion certificates.
+                Manage your existing certificate templates or create a new one.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground">Certificate management tools will be displayed here.</p>
-              <Button variant="outline" className="mt-4">Manage Certificates</Button>
+              <SavedTemplatesGallery />
             </CardContent>
           </Card>
         </TabsContent>

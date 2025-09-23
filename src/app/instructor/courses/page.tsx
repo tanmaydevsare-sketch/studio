@@ -182,15 +182,15 @@ export default function MyCoursesPage() {
                                 data-ai-hint={course.imageHint}
                             />
                             <div className="flex-1">
-                                <span 
-                                    className="font-semibold text-lg hover:underline" 
+                                <Link
+                                    href={`/courses/${course.id}`}
+                                    className="font-semibold text-lg hover:underline"
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        router.push(`/courses/${course.id}`);
                                     }}
                                 >
                                     {course.title}
-                                </span>
+                                </Link>
                                 <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
                                     <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
                                     <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>

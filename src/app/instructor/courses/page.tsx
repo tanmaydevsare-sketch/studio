@@ -197,9 +197,9 @@ export default function MyCoursesPage() {
                 const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
                 return (
                     <AccordionItem value={course.id} key={course.id} className="border-0">
-                        <AccordionTrigger className="p-0 hover:no-underline">
-                           <div className="w-full border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-accent/50 transition-colors cursor-pointer data-[state=open]:rounded-b-none">
-                                <div className="flex items-center gap-4 flex-grow">
+                        <div className="w-full border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-accent/50 transition-colors data-[state=open]:rounded-b-none">
+                            <AccordionTrigger className="flex-grow p-0 hover:no-underline">
+                                <div className="flex items-center gap-4 flex-grow text-left">
                                     <Image
                                         src={course.imageUrl}
                                         alt={course.title}
@@ -208,7 +208,7 @@ export default function MyCoursesPage() {
                                         className="rounded-md object-cover hidden md:block"
                                         data-ai-hint={course.imageHint}
                                     />
-                                    <div className="flex-grow text-left">
+                                    <div className="flex-grow">
                                         <Link href={`/courses/${course.id}`} onClick={e => e.stopPropagation()} className="font-semibold text-lg hover:underline">{course.title}</Link>
                                         <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
                                             <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
@@ -216,15 +216,15 @@ export default function MyCoursesPage() {
                                             <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
                                         </div>
                                     </div>
-                                </div>
-                                <div className="flex gap-2 flex-shrink-0 items-center">
-                                    <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>
-                                        <Edit className="mr-2 h-4 w-4" /> Edit
-                                    </Button>
                                     <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                                 </div>
-                           </div>
-                        </AccordionTrigger>
+                            </AccordionTrigger>
+                             <div className="flex gap-2 flex-shrink-0 items-center">
+                                <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>
+                                    <Edit className="mr-2 h-4 w-4" /> Edit
+                                </Button>
+                            </div>
+                        </div>
                         <AccordionContent>
                            <CourseAccordionContent course={course} />
                         </AccordionContent>

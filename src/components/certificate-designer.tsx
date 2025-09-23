@@ -5,8 +5,9 @@
 import React from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Card, CardContent } from './ui/card';
+import { PlusCircle } from 'lucide-react';
 
 const savedTemplates = [
   { id: 'template-1', name: 'Modern Completion', imageUrl: 'https://picsum.photos/seed/cert1/600/400', imageHint: 'certificate modern' },
@@ -37,8 +38,19 @@ function CanvaPlaceholder() {
 }
 
 export function SavedTemplatesGallery() {
+    const [isDesignerOpen, setIsDesignerOpen] = React.useState(false);
     return (
         <div className="space-y-4">
+             <div className="flex justify-end mb-4">
+                <Dialog open={isDesignerOpen} onOpenChange={setIsDesignerOpen}>
+                    <DialogTrigger asChild>
+                        <Button><PlusCircle className="mr-2 h-4 w-4" /> New Template</Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-5xl h-[90vh]">
+                        <CertificateDesigner onClose={() => setIsDesignerOpen(false)} />
+                    </DialogContent>
+                </Dialog>
+             </div>
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {savedTemplates.map(template => (
                     <Card key={template.id} className="group cursor-pointer hover:shadow-lg transition-shadow">
@@ -73,8 +85,7 @@ export function SavedTemplatesGallery() {
 }
 
 
-export function CertificateDesigner() {
-
+export function CertificateDesigner({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col h-full">
         <DialogHeader>
@@ -87,8 +98,8 @@ export function CertificateDesigner() {
             <CanvaPlaceholder />
         </div>
         <div className="flex-shrink-0 flex justify-end gap-2">
-            <Button variant="secondary">Cancel</Button>
-            <Button>Save Template</Button>
+            <Button variant="secondary" onClick={onClose}>Cancel</Button>
+            <Button onClick={onClose}>Save Template</Button>
         </div>
     </div>
   );

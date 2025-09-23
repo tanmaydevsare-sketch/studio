@@ -140,6 +140,7 @@ function GradebookTabContent() {
 }
 
 export default function GradingPage() {
+  const [isDesignerOpen, setIsDesignerOpen] = React.useState(false);
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
@@ -149,12 +150,12 @@ export default function GradingPage() {
             A unified hub for all grading tasks and certificate management.
           </p>
         </div>
-        <Dialog>
+        <Dialog open={isDesignerOpen} onOpenChange={setIsDesignerOpen}>
           <DialogTrigger asChild>
              <Button>Certificate Designer</Button>
           </DialogTrigger>
           <DialogContent className="max-w-5xl h-[90vh]">
-              <CertificateDesigner />
+              <CertificateDesigner onClose={() => setIsDesignerOpen(false)} />
           </DialogContent>
         </Dialog>
       </div>

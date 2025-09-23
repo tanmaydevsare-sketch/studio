@@ -69,3 +69,20 @@ export type UserCourseProgress = {
   completedLessons: string[];
   totalLessons: number;
 };
+
+export type StudentGrade = {
+    id: string;
+    name: string;
+    avatar: string;
+    progress: number;
+    averageScore: number;
+    gradedAssignments: number;
+}
+
+export type Gradebook = {
+    courseId: string;
+    courseName: string;
+    classAverage: number;
+    completionRate: number;
+    students: StudentGrade[];
+}

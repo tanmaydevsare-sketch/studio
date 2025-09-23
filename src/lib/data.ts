@@ -1,5 +1,6 @@
 
-import type { Course, UserCourseProgress } from '@/lib/types';
+
+import type { Course, UserCourseProgress, Gradebook, StudentGrade } from '@/lib/types';
 
 export const courses: Course[] = [
   {
@@ -72,5 +73,37 @@ export const userProgress: UserCourseProgress[] = [
     courseId: 'advanced-javascript',
     completedLessons: ['js-1'],
     totalLessons: 2,
+  },
+];
+
+export const gradebookData: Gradebook[] = [
+  {
+    courseId: 'intro-to-web-dev',
+    courseName: 'Introduction to Web Development',
+    classAverage: 88,
+    completionRate: 75,
+    students: [
+      { id: 's1', name: 'Alice Johnson', avatar: 'https://picsum.photos/seed/student1/100/100', progress: 90, averageScore: 92, gradedAssignments: 5 },
+      { id: 's2', name: 'Bob Williams', avatar: 'https://picsum.photos/seed/student2/100/100', progress: 75, averageScore: 85, gradedAssignments: 4 },
+      { id: 's3', name: 'Charlie Brown', avatar: 'https://picsum.photos/seed/student3/100/100', progress: 100, averageScore: 95, gradedAssignments: 5 },
+      { id: 's4', name: 'Diana Prince', avatar: 'https://picsum.photos/seed/student4/100/100', progress: 40, averageScore: 88, gradedAssignments: 2 },
+    ]
+  },
+  {
+    courseId: 'advanced-javascript',
+    courseName: 'Advanced JavaScript Concepts',
+    classAverage: 91,
+    completionRate: 60,
+    students: [
+        { id: 's1', name: 'Alice Johnson', avatar: 'https://picsum.photos/seed/student1/100/100', progress: 60, averageScore: 94, gradedAssignments: 3 },
+        { id: 's4', name: 'Diana Prince', avatar: 'https://picsum.photos/seed/student4/100/100', progress: 20, averageScore: 89, gradedAssignments: 1 },
+    ]
+  },
+  {
+    courseId: 'ux-design-fundamentals',
+    courseName: 'UX Design Fundamentals',
+    classAverage: 0,
+    completionRate: 0,
+    students: []
   },
 ];

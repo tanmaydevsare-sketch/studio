@@ -1,9 +1,14 @@
 
 
+'use client';
+
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { GraduationCap, BookCheck, Verified, CircleDotDashed } from 'lucide-react';
+import { BookCheck, CircleDotDashed, Verified } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { CertificateDesigner } from '@/components/certificate-designer';
 
 const submissions = [
   { student: "Alice Johnson", course: "Intro to Web Dev", assignment: "HTML Final Project", submitted: "2 hours ago" },
@@ -21,10 +26,14 @@ export default function GradingPage() {
             A unified hub for all grading tasks and certificate management.
           </p>
         </div>
-        <Button>
-          <Verified className="mr-2 h-4 w-4" />
-          Certificate Designer
-        </Button>
+        <Dialog>
+          <DialogTrigger asChild>
+             <Button>Certificate Designer</Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-7xl h-[95vh]">
+              <CertificateDesigner />
+          </DialogContent>
+        </Dialog>
       </div>
 
       <Tabs defaultValue="queue" className="w-full">

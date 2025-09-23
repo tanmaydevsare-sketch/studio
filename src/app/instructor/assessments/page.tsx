@@ -76,7 +76,9 @@ export default function AssessmentsPage() {
     if(exists) {
       setExams(prev => prev.map(e => e.id === examToSave.id ? examToSave : e));
     } else {
-      setExams(prev => [...prev, examToSave]);
+      // Create a unique ID for the new exam before saving.
+      const newExamWithId = { ...examToSave, id: `exam-${Date.now()}` };
+      setExams(prev => [...prev, newExamWithId]);
     }
     setIsEditorOpen(false);
     setEditingExam(null);

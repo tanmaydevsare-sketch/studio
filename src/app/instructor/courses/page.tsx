@@ -198,28 +198,28 @@ export default function MyCoursesPage() {
                 return (
                     <AccordionItem value={course.id} key={course.id} className="border-0">
                         <div className="w-full border p-4 rounded-lg flex items-center justify-between gap-4 hover:bg-accent/50 transition-colors data-[state=open]:rounded-b-none">
-                            <AccordionTrigger className="p-0 hover:no-underline flex-1">
-                                <div className="flex items-center gap-4 text-left w-full">
-                                    <Image
-                                        src={course.imageUrl}
-                                        alt={course.title}
-                                        width={100}
-                                        height={56}
-                                        className="rounded-md object-cover hidden md:block"
-                                        data-ai-hint={course.imageHint}
-                                    />
-                                    <div className="flex-1">
-                                        <Link href={`/courses/${course.id}`} onClick={e => e.stopPropagation()} className="font-semibold text-lg hover:underline">{course.title}</Link>
-                                        <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
-                                            <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
-                                            <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
-                                            <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
-                                        </div>
+                            <div className="flex items-center gap-4 text-left flex-grow">
+                                <Image
+                                    src={course.imageUrl}
+                                    alt={course.title}
+                                    width={100}
+                                    height={56}
+                                    className="rounded-md object-cover hidden md:block"
+                                    data-ai-hint={course.imageHint}
+                                />
+                                <div className="flex-1">
+                                    <Link href={`/courses/${course.id}`} onClick={e => e.stopPropagation()} className="font-semibold text-lg hover:underline">{course.title}</Link>
+                                    <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
+                                        <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
+                                        <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
+                                        <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
                                     </div>
-                                    <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200 ml-auto" />
                                 </div>
-                            </AccordionTrigger>
-                             <div className="flex-shrink-0 ml-4">
+                            </div>
+                            <div className="flex items-center flex-shrink-0">
+                                <AccordionTrigger className="p-2 hover:no-underline rounded-md hover:bg-accent">
+                                    <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                </AccordionTrigger>
                                 <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>
                                     <Edit className="mr-2 h-4 w-4" /> Edit
                                 </Button>

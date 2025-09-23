@@ -198,8 +198,8 @@ export default function MyCoursesPage() {
                 return (
                     <AccordionItem value={course.id} key={course.id} className="border-0">
                         <div className="w-full border p-4 rounded-lg flex items-center justify-between gap-4 hover:bg-accent/50 transition-colors data-[state=open]:rounded-b-none">
-                            <AccordionTrigger className="flex-grow p-0 hover:no-underline">
-                                <div className="flex items-center gap-4 text-left flex-grow">
+                            <AccordionTrigger className="p-0 hover:no-underline flex-1">
+                                <div className="flex items-center gap-4 text-left w-full">
                                     <Image
                                         src={course.imageUrl}
                                         alt={course.title}
@@ -208,7 +208,7 @@ export default function MyCoursesPage() {
                                         className="rounded-md object-cover hidden md:block"
                                         data-ai-hint={course.imageHint}
                                     />
-                                    <div className="flex-grow">
+                                    <div className="flex-1">
                                         <Link href={`/courses/${course.id}`} onClick={e => e.stopPropagation()} className="font-semibold text-lg hover:underline">{course.title}</Link>
                                         <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
                                             <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
@@ -216,8 +216,8 @@ export default function MyCoursesPage() {
                                             <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
                                         </div>
                                     </div>
+                                    <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200 ml-auto" />
                                 </div>
-                                <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200 ml-4" />
                             </AccordionTrigger>
                              <div className="flex-shrink-0 ml-4">
                                 <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>

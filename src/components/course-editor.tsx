@@ -133,7 +133,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             </TabsTrigger>
                              <TabsTrigger value="examinations">
                                 <FileCheck className="mr-2 h-4 w-4" />
-                                Examinations
+                                Assessments
                             </TabsTrigger>
                             <TabsTrigger value="rewards">
                                 <Award className="mr-2 h-4 w-4" />

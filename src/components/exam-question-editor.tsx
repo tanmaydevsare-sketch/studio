@@ -214,7 +214,7 @@ export function ExamQuestionEditor({ exams, onExamsChange }: ExamQuestionEditorP
     const handleAddNew = () => {
         setCurrentExam({
             id: `exam-${Date.now()}`,
-            title: 'New Exam',
+            title: 'New Assessment',
             questions: [],
         });
         setViewMode('editor');
@@ -259,14 +259,14 @@ export function ExamQuestionEditor({ exams, onExamsChange }: ExamQuestionEditorP
             <CardHeader className="flex-row items-center justify-between">
                 <div>
                     <CardTitle className="flex items-center gap-2">
-                        Exam Manager
+                        Assessment Manager
                     </CardTitle>
                     <CardDescription>
-                        Create and manage graded exams for your course.
+                        Create and manage graded assessments for your course.
                     </CardDescription>
                 </div>
                 <Button onClick={handleAddNew}>
-                    <PlusCircle className="mr-2 h-4 w-4" /> Add New Exam
+                    <PlusCircle className="mr-2 h-4 w-4" /> New Assessments
                 </Button>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -288,7 +288,7 @@ export function ExamQuestionEditor({ exams, onExamsChange }: ExamQuestionEditorP
                 ))}
                 {exams.length === 0 && (
                     <div className="text-center py-10 border-dashed border-2 rounded-lg">
-                        <p className="text-muted-foreground">No exams created yet.</p>
+                        <p className="text-muted-foreground">No assessments created yet.</p>
                     </div>
                 )}
             </CardContent>
@@ -352,12 +352,12 @@ const ExamSingleEditor = ({ exam, onSave, onBack }: {
                 </Button>
                 <div className="flex gap-2">
                     <Button variant="secondary" onClick={onBack}>Cancel</Button>
-                    <Button onClick={() => onSave(editedExam)}>Save Exam</Button>
+                    <Button onClick={() => onSave(editedExam)}>Save Assessment</Button>
                 </div>
             </div>
             <Card className="flex-grow flex flex-col">
                 <CardHeader className="flex-shrink-0">
-                    <Label htmlFor="exam-title" className="text-lg font-semibold">Exam Title</Label>
+                    <Label htmlFor="exam-title" className="text-lg font-semibold">Assessment Title</Label>
                     <Input 
                         id="exam-title"
                         value={editedExam.title}
@@ -403,3 +403,5 @@ const ExamSingleEditor = ({ exam, onSave, onBack }: {
         </div>
     );
 };
+
+    

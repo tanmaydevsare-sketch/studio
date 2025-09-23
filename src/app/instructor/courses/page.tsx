@@ -191,7 +191,7 @@ export default function MyCoursesPage() {
                             </div>
                           </div>
                         </AccordionTrigger>
-                        <div className="flex items-center gap-2 ml-4">
+                        <div className="flex items-center gap-2 ml-auto">
                             <Button onClick={() => handleManageCourse(course)}>
                                 <Edit className="mr-2 h-4 w-4" /> Edit
                             </Button>

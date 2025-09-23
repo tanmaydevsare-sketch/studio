@@ -178,15 +178,17 @@ export function ExamEditor({ exam, onSave, onClose }: ExamEditorProps) {
                             <CardTitle>Questions</CardTitle>
                         </CardHeader>
                         <CardContent className="flex-grow overflow-y-auto space-y-4 pr-3">
-                            {editedExam.questions.map(q => (
-                                <QuestionEditor 
-                                    key={q.id}
-                                    question={q}
-                                    onQuestionChange={handleQuestionChange}
-                                    onDeleteQuestion={() => handleDeleteQuestion(q.id)}
-                                />
-                            ))}
-                            {editedExam.questions.length === 0 && <p className="text-muted-foreground text-center py-8">No questions yet. Add one below.</p>}
+                            <ScrollArea className="h-full">
+                                {editedExam.questions.map(q => (
+                                    <QuestionEditor 
+                                        key={q.id}
+                                        question={q}
+                                        onQuestionChange={handleQuestionChange}
+                                        onDeleteQuestion={() => handleDeleteQuestion(q.id)}
+                                    />
+                                ))}
+                                {editedExam.questions.length === 0 && <p className="text-muted-foreground text-center py-8">No questions yet. Add one below.</p>}
+                            </ScrollArea>
                         </CardContent>
                         <CardFooter>
                             <DropdownMenu>
@@ -211,53 +213,57 @@ export function ExamEditor({ exam, onSave, onClose }: ExamEditorProps) {
                     </Card>
                 </div>
                 <div className="lg:col-span-1 space-y-4 overflow-y-auto pr-1">
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>Settings</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="flex items-center justify-between rounded-lg border p-3">
-                                <div>
-                                    <Label htmlFor="proctored-switch">Live Proctoring</Label>
-                                    <p className="text-xs text-muted-foreground">Monitor student via webcam.</p>
-                                </div>
-                                <Switch
-                                    id="proctored-switch"
-                                    checked={editedExam.proctored}
-                                    onCheckedChange={(checked) => handleFieldChange('proctored', checked)}
-                                />
-                            </div>
-                        </CardContent>
-                    </Card>
-                    {editedExam.proctored && (
-                         <Card>
-                            <CardHeader>
-                                <CardTitle>Proctoring Preview</CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                {hasCameraPermission === false && (
-                                     <Alert variant="destructive">
-                                        <VideoOff className="h-4 w-4" />
-                                        <AlertTitle>Camera Not Available</AlertTitle>
-                                        <AlertDescription>
-                                            Please grant permission and ensure no other app is using the camera.
-                                        </AlertDescription>
-                                    </Alert>
-                                )}
-                                <div className="relative aspect-video bg-black rounded-lg overflow-hidden border">
-                                    <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                                    {hasCameraPermission !== true && (
-                                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
-                                            <VideoOff className="h-10 w-10 text-white/70" />
+                    <ScrollArea className="h-full">
+                        <div className="space-y-4">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Settings</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="flex items-center justify-between rounded-lg border p-3">
+                                        <div>
+                                            <Label htmlFor="proctored-switch">Live Proctoring</Label>
+                                            <p className="text-xs text-muted-foreground">Monitor student via webcam.</p>
                                         </div>
-                                    )}
-                                </div>
-                                <p className="text-xs text-muted-foreground">
-                                    This is a preview of the proctoring feed. AI-based monitoring for suspicious activity would be active for the student.
-                                </p>
-                            </CardContent>
-                        </Card>
-                    )}
+                                        <Switch
+                                            id="proctored-switch"
+                                            checked={editedExam.proctored}
+                                            onCheckedChange={(checked) => handleFieldChange('proctored', checked)}
+                                        />
+                                    </div>
+                                </CardContent>
+                            </Card>
+                            {editedExam.proctored && (
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle>Proctoring Preview</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        {hasCameraPermission === false && (
+                                            <Alert variant="destructive">
+                                                <VideoOff className="h-4 w-4" />
+                                                <AlertTitle>Camera Not Available</AlertTitle>
+                                                <AlertDescription>
+                                                    Please grant permission and ensure no other app is using the camera.
+                                                </AlertDescription>
+                                            </Alert>
+                                        )}
+                                        <div className="relative aspect-video bg-black rounded-lg overflow-hidden border">
+                                            <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                                            {hasCameraPermission !== true && (
+                                                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
+                                                    <VideoOff className="h-10 w-10 text-white/70" />
+                                                </div>
+                                            )}
+                                        </div>
+                                        <p className="text-xs text-muted-foreground">
+                                            This is a preview of the proctoring feed. AI-based monitoring for suspicious activity would be active for the student.
+                                        </p>
+                                    </CardContent>
+                                </Card>
+                            )}
+                        </div>
+                    </ScrollArea>
                 </div>
             </div>
             <DialogFooter className="border-t pt-4">

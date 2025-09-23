@@ -7,9 +7,9 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Edit, Users, BookCopy, ChevronsUpDown } from 'lucide-react';
+import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Edit, Users, BookCopy } from 'lucide-react';
 import { courses as initialCourses } from '@/lib/data';
-import type { Course, Module as TModule, Lesson as TLesson } from '@/lib/types';
+import type { Course } from '@/lib/types';
 import { CourseCard } from '@/components/course-card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -26,37 +26,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CourseEditor } from '@/components/course-editor';
 import { GenerateIdeaDialog } from '@/components/generate-idea-dialog';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Image from 'next/image';
 
 type ViewType = 'list' | 'grid' | 'table';
-
-const CourseAccordionContent = ({ course }: { course: Course }) => {
-    return (
-        <div className="p-4 bg-muted/30 rounded-b-lg">
-            <h4 className="font-semibold text-base mb-2">Course Overview</h4>
-            <p className="text-sm text-muted-foreground mb-6">{course.description}</p>
-            <h4 className="font-semibold text-base mb-4">Course Structure</h4>
-            {course.modules.length > 0 ? (
-                <div className="space-y-4">
-                    {course.modules.map(module => (
-                        <div key={module.id}>
-                            <p className="font-semibold text-sm mb-2">{module.title}</p>
-                            <ul className="list-disc list-inside pl-2 space-y-1">
-                                {module.lessons.map(lesson => (
-                                    <li key={lesson.id} className="text-sm text-muted-foreground">{lesson.title}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <p className="text-sm text-muted-foreground">No modules or lessons have been created for this course yet.</p>
-            )}
-        </div>
-    );
-};
-
 
 export default function MyCoursesPage() {
   const [view, setView] = useState<ViewType>('list');
@@ -192,46 +164,37 @@ export default function MyCoursesPage() {
         </CardHeader>
         <CardContent>
           {view === 'list' && (
-            <Accordion type="single" collapsible className="w-full space-y-2">
+            <div className="space-y-4">
               {courses.map(course => {
                 const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
                 return (
-                    <AccordionItem value={course.id} key={course.id} className="border rounded-lg data-[state=open]:shadow-md">
-                        <AccordionTrigger className="w-full p-4 hover:no-underline hover:bg-accent/50 transition-colors data-[state=open]:rounded-b-none rounded-lg">
-                            <div className="flex items-center justify-between w-full gap-4">
-                                <div className="flex items-center gap-4 text-left flex-grow">
-                                    <Image
-                                        src={course.imageUrl}
-                                        alt={course.title}
-                                        width={100}
-                                        height={56}
-                                        className="rounded-md object-cover hidden md:block"
-                                        data-ai-hint={course.imageHint}
-                                    />
-                                    <div className="flex-1">
-                                        <Link href={`/courses/${course.id}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-lg hover:underline">{course.title}</Link>
-                                        <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
-                                            <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
-                                            <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
-                                            <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="flex items-center flex-shrink-0">
-                                    <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>
-                                        <Edit className="mr-2 h-4 w-4" /> Edit
-                                    </Button>
-                                    <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200 ml-2" />
+                    <Card key={course.id}>
+                        <div className="flex items-center p-4 gap-4">
+                             <Image
+                                src={course.imageUrl}
+                                alt={course.title}
+                                width={120}
+                                height={68}
+                                className="rounded-md object-cover hidden md:block"
+                                data-ai-hint={course.imageHint}
+                            />
+                            <div className="flex-1">
+                                <Link href={`/courses/${course.id}`} className="font-semibold text-lg hover:underline">{course.title}</Link>
+                                <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{course.description}</p>
+                                <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
+                                    <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
+                                    <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
+                                    <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
                                 </div>
                             </div>
-                        </AccordionTrigger>
-                        <AccordionContent>
-                           <CourseAccordionContent course={course} />
-                        </AccordionContent>
-                    </AccordionItem>
+                            <Button onClick={() => handleManageCourse(course)}>
+                                <Edit className="mr-2 h-4 w-4" /> Edit
+                            </Button>
+                        </div>
+                    </Card>
                 )
               })}
-            </Accordion>
+            </div>
           )}
           {view === 'grid' && (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

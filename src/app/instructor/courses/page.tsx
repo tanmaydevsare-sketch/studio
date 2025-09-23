@@ -182,7 +182,15 @@ export default function MyCoursesPage() {
                                 data-ai-hint={course.imageHint}
                             />
                             <div className="flex-1">
-                                <Link href={`/courses/${course.id}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-lg hover:underline">{course.title}</Link>
+                                <span 
+                                    className="font-semibold text-lg hover:underline" 
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        router.push(`/courses/${course.id}`);
+                                    }}
+                                >
+                                    {course.title}
+                                </span>
                                 <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
                                     <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
                                     <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
@@ -192,7 +200,7 @@ export default function MyCoursesPage() {
                           </div>
                         </AccordionTrigger>
                         <div className="flex items-center gap-2 ml-auto">
-                            <Button onClick={() => handleManageCourse(course)}>
+                            <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>
                                 <Edit className="mr-2 h-4 w-4" /> Edit
                             </Button>
                             <AccordionTrigger className="p-2 rounded-md hover:bg-accent hover:text-accent-foreground">

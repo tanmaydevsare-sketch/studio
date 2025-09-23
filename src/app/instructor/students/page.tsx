@@ -161,24 +161,24 @@ export default function MyStudentsPage() {
           <Accordion type="single" collapsible className="w-full">
             {students.map(student => (
               <AccordionItem value={student.email} key={student.email}>
-                <AccordionTrigger className="hover:no-underline p-4 rounded-lg hover:bg-accent/50">
-                  <div className="flex items-center gap-4 w-full">
-                    <div className="flex items-center gap-4 flex-grow">
-                        <Avatar className="h-10 w-10">
-                            <AvatarImage src={student.avatar} alt={student.name} />
-                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div className="text-left">
-                            <a href="#" onClick={(e) => handleViewProfile(e, student.name)} className="font-medium hover:underline">{student.name}</a>
-                            <p className="text-sm text-muted-foreground">{student.email}</p>
-                        </div>
-                    </div>
-                    <div className="flex gap-2 ml-auto">
+                <div className="flex items-center w-full p-4 rounded-lg hover:bg-accent/50">
+                    <AccordionTrigger className="hover:no-underline flex-grow p-0">
+                      <div className="flex items-center gap-4 text-left">
+                          <Avatar className="h-10 w-10">
+                              <AvatarImage src={student.avatar} alt={student.name} />
+                              <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          <div>
+                              <a href="#" onClick={(e) => handleViewProfile(e, student.name)} className="font-medium hover:underline">{student.name}</a>
+                              <p className="text-sm text-muted-foreground">{student.email}</p>
+                          </div>
+                      </div>
+                    </AccordionTrigger>
+                    <div className="flex gap-2 ml-4">
                         <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleSendMessage(e, student.name)}><Mail className="h-4 w-4" /></Button>
                         <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleCopyLink(e, student.name)}><LinkIcon className="h-4 w-4" /></Button>
                     </div>
-                  </div>
-                </AccordionTrigger>
+                </div>
                 <AccordionContent>
                   <div className="p-4 bg-muted/50 rounded-b-lg space-y-4">
                     <h4 className="font-semibold">Course Progress</h4>

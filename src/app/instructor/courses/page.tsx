@@ -171,7 +171,7 @@ export default function MyCoursesPage() {
                   return (
                     <AccordionItem value={course.id} key={course.id} className="border rounded-lg">
                       <div className="flex items-center p-2 pr-4">
-                        <AccordionTrigger className="flex-1 p-2 hover:no-underline">
+                        <AccordionTrigger className="flex-1 p-2 hover:no-underline [&>svg.lucide-chevron-down]:hidden">
                           <div className="flex items-center gap-4 text-left">
                             <Image
                                 src={course.imageUrl}
@@ -189,12 +189,16 @@ export default function MyCoursesPage() {
                                     <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
                                 </div>
                             </div>
-                            <ChevronsUpDown className="h-4 w-4 ml-4 shrink-0 transition-transform duration-200" />
                           </div>
                         </AccordionTrigger>
-                        <Button onClick={() => handleManageCourse(course)} className="ml-2">
-                            <Edit className="mr-2 h-4 w-4" /> Edit
-                        </Button>
+                        <div className="flex items-center gap-2 ml-4">
+                            <Button onClick={() => handleManageCourse(course)}>
+                                <Edit className="mr-2 h-4 w-4" /> Edit
+                            </Button>
+                            <AccordionTrigger className="p-2 rounded-md hover:bg-accent hover:text-accent-foreground [&>svg.lucide-chevron-down]:hidden">
+                                <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                            </AccordionTrigger>
+                        </div>
                       </div>
                       <AccordionContent>
                         <div className="p-4 border-t">

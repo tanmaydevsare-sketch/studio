@@ -198,8 +198,8 @@ export default function MyCoursesPage() {
                 return (
                     <AccordionItem value={course.id} key={course.id} className="border-0">
                         <div className="w-full border p-4 rounded-lg flex items-center justify-between gap-4 hover:bg-accent/50 transition-colors data-[state=open]:rounded-b-none">
-                            <AccordionTrigger className="flex-grow p-0 hover:no-underline flex justify-between items-center w-full">
-                                <div className="flex items-center gap-4 text-left">
+                            <AccordionTrigger className="flex-grow p-0 hover:no-underline">
+                                <div className="flex items-center gap-4 text-left flex-grow">
                                     <Image
                                         src={course.imageUrl}
                                         alt={course.title}
@@ -217,7 +217,7 @@ export default function MyCoursesPage() {
                                         </div>
                                     </div>
                                 </div>
-                                <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200 ml-4" />
                             </AccordionTrigger>
                              <div className="flex-shrink-0 ml-4">
                                 <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>

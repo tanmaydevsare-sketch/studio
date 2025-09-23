@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -19,13 +20,6 @@ import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/components/ui/use-toast';
 
-
-interface ExamEditorProps {
-    exam: Assessment | null;
-    onSave: (exam: Assessment) => void;
-    onClose: () => void;
-}
-
 const questionTypes = [
     { value: 'multiple-choice', label: 'Multiple Choice', icon: CheckSquare },
     { value: 'true-false', label: 'True/False', icon: Tally2 },
@@ -35,233 +29,6 @@ const questionTypes = [
     { value: 'ordering', label: 'Ordering', icon: ListCollapse },
     { value: 'fill-in-the-blanks', label: 'Fill in the Blanks', icon: Sticker },
 ] as const;
-
-
-export function ExamEditor({ exam, onSave, onClose }: ExamEditorProps) {
-    const [editedExam, setEditedExam] = useState<Assessment>(() => exam || {
-        id: `exam-${Date.now()}`,
-        title: 'New Untitled Exam',
-        questions: [],
-        proctored: false,
-    });
-    
-    const { toast } = useToast();
-    const videoRef = useRef<HTMLVideoElement>(null);
-    const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-
-    // Proctoring related logic, only active if proctored is true
-    useEffect(() => {
-        let stream: MediaStream;
-        
-        const getCameraPermission = async () => {
-            if (typeof window === 'undefined' || !editedExam.proctored) {
-                if (videoRef.current?.srcObject) {
-                    const mediaStream = videoRef.current.srcObject as MediaStream;
-                    mediaStream.getTracks().forEach(track => track.stop());
-                    videoRef.current.srcObject = null;
-                }
-                setHasCameraPermission(null);
-                return;
-            };
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                setHasCameraPermission(false);
-                return;
-            }
-
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                setHasCameraPermission(true);
-                if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
-                }
-            } catch (error) {
-                console.error('Error accessing camera:', error);
-                setHasCameraPermission(false);
-            }
-        };
-
-        getCameraPermission();
-        
-        return () => {
-            if (stream) {
-                stream.getTracks().forEach(track => track.stop());
-            }
-        }
-
-    }, [editedExam.proctored]);
-
-
-    const handleFieldChange = <K extends keyof Assessment>(field: K, value: Assessment[K]) => {
-         setEditedExam(prev => ({...prev, [field]: value}));
-    }
-
-    const handleAddQuestion = (type: AssessmentQuestion['type']) => {
-        const newQuestion: AssessmentQuestion = {
-            id: `q-${Date.now()}`,
-            question: 'Untitled Question',
-            type: type,
-            points: 10,
-        };
-
-        if (type === 'multiple-choice') {
-            const defaultOptionId = `opt-${Date.now()}`;
-            newQuestion.options = [{id: defaultOptionId, text: 'Correct Answer'}, {id: `opt-${Date.now()+1}`, text: 'Wrong Answer'}];
-            newQuestion.correctOptionId = defaultOptionId;
-        }
-        if (type === 'true-false') {
-            newQuestion.answer = true;
-        }
-
-        handleFieldChange('questions', [...editedExam.questions, newQuestion]);
-    };
-
-    const handleQuestionChange = (updatedQuestion: AssessmentQuestion) => {
-        setEditedExam(produce(draft => {
-            const questionIndex = draft.questions.findIndex(q => q.id === updatedQuestion.id);
-            if(questionIndex !== -1) {
-                draft.questions[questionIndex] = updatedQuestion;
-            }
-        }));
-    };
-
-    const handleDeleteQuestion = (questionId: string) => {
-        handleFieldChange('questions', editedExam.questions.filter(q => q.id !== questionId));
-    };
-    
-    const handleSave = () => {
-        if (!editedExam.title.trim()) {
-            toast({
-                variant: 'destructive',
-                title: 'Title Required',
-                description: 'Please enter a title for the exam before saving.',
-            });
-            return;
-        }
-        onSave(editedExam);
-    };
-
-    return (
-        <div className="flex flex-col h-full">
-            <DialogHeader>
-                <DialogTitle className="text-2xl font-bold font-heading tracking-tight">Examination Editor</DialogTitle>
-                <DialogDescription>
-                    Build and configure your exam. Enable proctoring for added security.
-                </DialogDescription>
-            </DialogHeader>
-            <div className="flex-grow grid grid-cols-1 lg:grid-cols-3 gap-6 py-4 overflow-hidden">
-                <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
-                    <Card>
-                        <CardContent className="pt-6">
-                            <Label htmlFor="exam-title" className="text-base font-semibold">Exam Title</Label>
-                            <Input
-                                id="exam-title"
-                                value={editedExam.title}
-                                onChange={(e) => handleFieldChange('title', e.target.value)}
-                                className="text-xl font-bold font-heading h-auto p-2"
-                            />
-                        </CardContent>
-                    </Card>
-                    <Card className="flex-grow flex flex-col overflow-hidden">
-                        <CardHeader>
-                            <CardTitle>Questions</CardTitle>
-                        </CardHeader>
-                        <CardContent className="flex-grow overflow-y-auto space-y-4 pr-3">
-                            <ScrollArea className="h-full">
-                                {editedExam.questions.map(q => (
-                                    <QuestionEditor 
-                                        key={q.id}
-                                        question={q}
-                                        onQuestionChange={handleQuestionChange}
-                                        onDeleteQuestion={() => handleDeleteQuestion(q.id)}
-                                    />
-                                ))}
-                                {editedExam.questions.length === 0 && <p className="text-muted-foreground text-center py-8">No questions yet. Add one below.</p>}
-                            </ScrollArea>
-                        </CardContent>
-                        <CardFooter>
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" className="w-full">
-                                        <PlusCircle className="mr-2 h-4 w-4" /> Add Question
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent className="w-56">
-                                    {questionTypes.map(qt => {
-                                        const Icon = qt.icon;
-                                        return (
-                                            <DropdownMenuItem key={qt.value} onClick={() => handleAddQuestion(qt.value)}>
-                                                <Icon className="mr-2 h-4 w-4" />
-                                                <span>{qt.label}</span>
-                                            </DropdownMenuItem>
-                                        )
-                                    })}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </CardFooter>
-                    </Card>
-                </div>
-                <div className="lg:col-span-1 space-y-4 overflow-y-auto pr-1">
-                    <ScrollArea className="h-full">
-                        <div className="space-y-4">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Settings</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="flex items-center justify-between rounded-lg border p-3">
-                                        <div>
-                                            <Label htmlFor="proctored-switch">Live Proctoring</Label>
-                                            <p className="text-xs text-muted-foreground">Monitor student via webcam.</p>
-                                        </div>
-                                        <Switch
-                                            id="proctored-switch"
-                                            checked={editedExam.proctored}
-                                            onCheckedChange={(checked) => handleFieldChange('proctored', checked)}
-                                        />
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            {editedExam.proctored && (
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle>Proctoring Preview</CardTitle>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4">
-                                        {hasCameraPermission === false && (
-                                            <Alert variant="destructive">
-                                                <VideoOff className="h-4 w-4" />
-                                                <AlertTitle>Camera Not Available</AlertTitle>
-                                                <AlertDescription>
-                                                    Please grant permission and ensure no other app is using the camera.
-                                                </AlertDescription>
-                                            </Alert>
-                                        )}
-                                        <div className="relative aspect-video bg-black rounded-lg overflow-hidden border">
-                                            <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                                            {hasCameraPermission !== true && (
-                                                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
-                                                    <VideoOff className="h-10 w-10 text-white/70" />
-                                                </div>
-                                            )}
-                                        </div>
-                                        <p className="text-xs text-muted-foreground">
-                                            This is a preview of the proctoring feed. AI-based monitoring for suspicious activity would be active for the student.
-                                        </p>
-                                    </CardContent>
-                                </Card>
-                            )}
-                        </div>
-                    </ScrollArea>
-                </div>
-            </div>
-            <DialogFooter className="border-t pt-4">
-                <Button variant="secondary" onClick={onClose}>Cancel</Button>
-                <Button onClick={handleSave}>Save Exam</Button>
-            </DialogFooter>
-        </div>
-    )
-}
 
 const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
     question: AssessmentQuestion;
@@ -433,6 +200,229 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                 {renderAnswerEditor()}
             </CardContent>
         </Card>
+    )
+}
+
+export default function ExamEditor({ exam, onSave, onClose }: {
+    exam: Assessment | null;
+    onSave: (exam: Assessment) => void;
+    onClose: () => void;
+}) {
+    const [editedExam, setEditedExam] = useState<Assessment>(() => exam || {
+        id: `exam-${Date.now()}`,
+        title: 'New Untitled Exam',
+        questions: [],
+        proctored: false,
+    });
+    
+    const { toast } = useToast();
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+
+    useEffect(() => {
+        let stream: MediaStream;
+
+        const getCameraPermission = async () => {
+            if (!editedExam.proctored || typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+                setHasCameraPermission(null);
+                 if (videoRef.current?.srcObject) {
+                    const mediaStream = videoRef.current.srcObject as MediaStream;
+                    mediaStream.getTracks().forEach(track => track.stop());
+                    videoRef.current.srcObject = null;
+                }
+                return;
+            }
+
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                setHasCameraPermission(true);
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                }
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                setHasCameraPermission(false);
+            }
+        };
+
+        getCameraPermission();
+
+        return () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        };
+    }, [editedExam.proctored]);
+
+
+    const handleFieldChange = <K extends keyof Assessment>(field: K, value: Assessment[K]) => {
+         setEditedExam(prev => ({...prev, [field]: value}));
+    }
+
+    const handleAddQuestion = (type: AssessmentQuestion['type']) => {
+        const newQuestion: AssessmentQuestion = {
+            id: `q-${Date.now()}`,
+            question: 'Untitled Question',
+            type: type,
+            points: 10,
+        };
+
+        if (type === 'multiple-choice') {
+            const defaultOptionId = `opt-${Date.now()}`;
+            newQuestion.options = [{id: defaultOptionId, text: 'Correct Answer'}, {id: `opt-${Date.now()+1}`, text: 'Wrong Answer'}];
+            newQuestion.correctOptionId = defaultOptionId;
+        }
+        if (type === 'true-false') {
+            newQuestion.answer = true;
+        }
+
+        handleFieldChange('questions', [...editedExam.questions, newQuestion]);
+    };
+
+    const handleQuestionChange = (updatedQuestion: AssessmentQuestion) => {
+        setEditedExam(produce(draft => {
+            const questionIndex = draft.questions.findIndex(q => q.id === updatedQuestion.id);
+            if(questionIndex !== -1) {
+                draft.questions[questionIndex] = updatedQuestion;
+            }
+        }));
+    };
+
+    const handleDeleteQuestion = (questionId: string) => {
+        handleFieldChange('questions', editedExam.questions.filter(q => q.id !== questionId));
+    };
+    
+    const handleSave = () => {
+        if (!editedExam.title.trim()) {
+            toast({
+                variant: 'destructive',
+                title: 'Title Required',
+                description: 'Please enter a title for the exam before saving.',
+            });
+            return;
+        }
+        onSave(editedExam);
+    };
+
+    return (
+        <div className="flex flex-col h-full">
+            <DialogHeader>
+                <DialogTitle className="text-2xl font-bold font-heading tracking-tight">Examination Editor</DialogTitle>
+                <DialogDescription>
+                    Build and configure your exam. Enable proctoring for added security.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="flex-grow grid grid-cols-1 lg:grid-cols-3 gap-6 py-4 overflow-hidden">
+                <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
+                    <Card>
+                        <CardContent className="pt-6">
+                            <Label htmlFor="exam-title" className="text-base font-semibold">Exam Title</Label>
+                            <Input
+                                id="exam-title"
+                                value={editedExam.title}
+                                onChange={(e) => handleFieldChange('title', e.target.value)}
+                                className="text-xl font-bold font-heading h-auto p-2"
+                            />
+                        </CardContent>
+                    </Card>
+                    <Card className="flex-grow flex flex-col overflow-hidden">
+                        <CardHeader>
+                            <CardTitle>Questions</CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex-grow overflow-y-auto space-y-4 pr-3">
+                            <ScrollArea className="h-full">
+                                {editedExam.questions.map(q => (
+                                    <QuestionEditor 
+                                        key={q.id}
+                                        question={q}
+                                        onQuestionChange={handleQuestionChange}
+                                        onDeleteQuestion={() => handleDeleteQuestion(q.id)}
+                                    />
+                                ))}
+                                {editedExam.questions.length === 0 && <p className="text-muted-foreground text-center py-8">No questions yet. Add one below.</p>}
+                            </ScrollArea>
+                        </CardContent>
+                        <CardFooter>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline" className="w-full">
+                                        <PlusCircle className="mr-2 h-4 w-4" /> Add Question
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent className="w-56">
+                                    {questionTypes.map(qt => {
+                                        const Icon = qt.icon;
+                                        return (
+                                            <DropdownMenuItem key={qt.value} onClick={() => handleAddQuestion(qt.value)}>
+                                                <Icon className="mr-2 h-4 w-4" />
+                                                <span>{qt.label}</span>
+                                            </DropdownMenuItem>
+                                        )
+                                    })}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </CardFooter>
+                    </Card>
+                </div>
+                <div className="lg:col-span-1 space-y-4 overflow-y-auto pr-1">
+                    <ScrollArea className="h-full">
+                        <div className="space-y-4">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Settings</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="flex items-center justify-between rounded-lg border p-3">
+                                        <div>
+                                            <Label htmlFor="proctored-switch">Live Proctoring</Label>
+                                            <p className="text-xs text-muted-foreground">Monitor student via webcam.</p>
+                                        </div>
+                                        <Switch
+                                            id="proctored-switch"
+                                            checked={editedExam.proctored}
+                                            onCheckedChange={(checked) => handleFieldChange('proctored', checked)}
+                                        />
+                                    </div>
+                                </CardContent>
+                            </Card>
+                            {editedExam.proctored && (
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle>Proctoring Preview</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        {hasCameraPermission === false && (
+                                            <Alert variant="destructive">
+                                                <VideoOff className="h-4 w-4" />
+                                                <AlertTitle>Camera Not Available</AlertTitle>
+                                                <AlertDescription>
+                                                    Please grant permission and ensure no other app is using the camera.
+                                                </AlertDescription>
+                                            </Alert>
+                                        )}
+                                        <div className="relative aspect-video bg-black rounded-lg overflow-hidden border">
+                                            <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                                            {hasCameraPermission !== true && (
+                                                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
+                                                    <VideoOff className="h-10 w-10 text-white/70" />
+                                                </div>
+                                            )}
+                                        </div>
+                                        <p className="text-xs text-muted-foreground">
+                                            This is a preview of the proctoring feed. AI-based monitoring for suspicious activity would be active for the student.
+                                        </p>
+                                    </CardContent>
+                                </Card>
+                            )}
+                        </div>
+                    </ScrollArea>
+                </div>
+            </div>
+            <DialogFooter className="border-t pt-4">
+                <Button variant="secondary" onClick={onClose}>Cancel</Button>
+                <Button onClick={handleSave}>Save Exam</Button>
+            </DialogFooter>
+        </div>
     )
 }
     

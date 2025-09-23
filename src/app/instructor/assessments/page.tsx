@@ -14,7 +14,7 @@ import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const ExamEditor = dynamic(
-  () => import('@/components/exam-editor').then((mod) => mod.ExamEditor),
+  () => import('@/components/exam-editor'),
   { 
     ssr: false,
     loading: () => (

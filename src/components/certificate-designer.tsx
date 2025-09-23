@@ -2,7 +2,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
@@ -38,6 +38,7 @@ function CanvaPlaceholder() {
 }
 
 export function SavedTemplatesGallery() {
+    const [isDesignerOpen, setIsDesignerOpen] = useState(false);
     return (
         <div className="space-y-4">
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

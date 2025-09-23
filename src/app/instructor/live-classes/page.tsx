@@ -3,16 +3,15 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Video, PlusCircle, History, BarChart, Upload, Tv, VideoOff, AlertCircle } from 'lucide-react';
+import { Video, PlusCircle, History, BarChart, Upload, Tv, VideoOff } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import React, { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -33,33 +32,32 @@ function LiveVideoDialog({ children, title }: { children: React.ReactNode, title
     const { toast } = useToast();
 
     useEffect(() => {
+        let stream: MediaStream | undefined;
         const getCameraPermission = async () => {
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                setHasCameraPermission(true);
-                if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
+                if (typeof window !== 'undefined' && navigator.mediaDevices) {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    setHasCameraPermission(true);
+                    if (videoRef.current) {
+                        videoRef.current.srcObject = stream;
+                    }
+                } else {
+                    setHasCameraPermission(false);
                 }
             } catch (error) {
                 console.error('Error accessing camera:', error);
                 setHasCameraPermission(false);
-                toast({
-                    variant: 'destructive',
-                    title: 'Camera Access Denied',
-                    description: 'Please enable camera permissions in your browser settings.',
-                });
             }
         };
 
         getCameraPermission();
         
         return () => {
-            if (videoRef.current && videoRef.current.srcObject) {
-                const stream = videoRef.current.srcObject as MediaStream;
+            if (stream) {
                 stream.getTracks().forEach(track => track.stop());
             }
         };
-    }, [toast]);
+    }, []);
 
     return (
         <Dialog>
@@ -91,9 +89,6 @@ export default function LiveClassesPage() {
       <div className="flex justify-between items-start">
         <div>
           <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Live Classes</h2>
-          <p className="mt-2 text-muted-foreground">
-            Schedule, conduct, and manage your live virtual classes.
-          </p>
         </div>
         <div className="flex gap-2">
             <Button>
@@ -108,65 +103,81 @@ export default function LiveClassesPage() {
             </LiveVideoDialog>
         </div>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Video className="h-6 w-6" />
-            Upcoming Classes
-          </CardTitle>
-          <CardDescription>
-            Your schedule of upcoming live events.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-           <div className="space-y-4">
-            {upcomingClasses.map((item, i) => (
-              <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <h3 className="font-semibold text-lg">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    <span className="font-medium">{item.time}</span> | <span className="italic">{item.course}</span>
-                  </p>
-                </div>
-                <LiveVideoDialog title={item.title}>
-                   <Button>Start Class</Button>
-                </LiveVideoDialog>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
       
-       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <History className="h-6 w-6" />
-            Past Sessions
-          </CardTitle>
-          <CardDescription>
-            Manage recordings and view analytics for completed classes.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-           <div className="space-y-4">
-            {pastClasses.map((item, i) => (
-              <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <h3 className="font-semibold text-lg">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Completed: {item.date}
-                  </p>
+      <Tabs defaultValue="upcoming" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="upcoming">
+                <Video className="mr-2 h-4 w-4" />
+                Upcoming Classes
+            </TabsTrigger>
+            <TabsTrigger value="past">
+                <History className="mr-2 h-4 w-4" />
+                Past Sessions
+            </TabsTrigger>
+        </TabsList>
+        <TabsContent value="upcoming" className="mt-6">
+            <Card>
+                <CardHeader>
+                <CardTitle>Upcoming Classes</CardTitle>
+                <CardDescription>
+                    Your schedule of upcoming live events.
+                </CardDescription>
+                </CardHeader>
+                <CardContent>
+                <div className="space-y-4">
+                    {upcomingClasses.map((item, i) => (
+                    <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                        <h3 className="font-semibold text-lg">{item.title}</h3>
+                        <p className="text-sm text-muted-foreground">
+                            <span className="font-medium">{item.time}</span> | <span className="italic">{item.course}</span>
+                        </p>
+                        </div>
+                        <LiveVideoDialog title={item.title}>
+                        <Button>Start Class</Button>
+                        </LiveVideoDialog>
+                    </div>
+                    ))}
+                    {upcomingClasses.length === 0 && (
+                        <p className="text-muted-foreground text-center py-4">No upcoming classes scheduled.</p>
+                    )}
                 </div>
-                 <div className="flex gap-2 flex-wrap">
-                    <Button variant="outline"><BarChart className="mr-2 h-4 w-4" />View Analytics</Button>
-                    <Button variant="outline"><Upload className="mr-2 h-4 w-4" />Manage Recording</Button>
+                </CardContent>
+            </Card>
+        </TabsContent>
+        <TabsContent value="past" className="mt-6">
+            <Card>
+                <CardHeader>
+                <CardTitle>Past Sessions</CardTitle>
+                <CardDescription>
+                    Manage recordings and view analytics for completed classes.
+                </CardDescription>
+                </CardHeader>
+                <CardContent>
+                <div className="space-y-4">
+                    {pastClasses.map((item, i) => (
+                    <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                        <h3 className="font-semibold text-lg">{item.title}</h3>
+                        <p className="text-sm text-muted-foreground">
+                            Completed: {item.date}
+                        </p>
+                        </div>
+                        <div className="flex gap-2 flex-wrap">
+                            <Button variant="outline"><BarChart className="mr-2 h-4 w-4" />View Analytics</Button>
+                            <Button variant="outline"><Upload className="mr-2 h-4 w-4" />Manage Recording</Button>
+                        </div>
+                    </div>
+                    ))}
+                     {pastClasses.length === 0 && (
+                        <p className="text-muted-foreground text-center py-4">No past sessions found.</p>
+                    )}
                 </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+                </CardContent>
+            </Card>
+        </TabsContent>
+      </Tabs>
+
     </div>
   );
 }

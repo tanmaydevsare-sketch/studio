@@ -217,12 +217,12 @@ export default function MyCoursesPage() {
                                 </div>
                             </div>
                             <div className="flex items-center flex-shrink-0">
-                                <AccordionTrigger className="p-2 hover:no-underline rounded-md hover:bg-accent">
-                                    <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                                </AccordionTrigger>
                                 <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>
                                     <Edit className="mr-2 h-4 w-4" /> Edit
                                 </Button>
+                                <AccordionTrigger className="p-2 hover:no-underline rounded-md hover:bg-accent">
+                                    <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                </AccordionTrigger>
                             </div>
                         </div>
                         <AccordionContent>

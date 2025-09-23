@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -66,11 +65,6 @@ export function ExamEditor({ exam, onSave, onClose }: ExamEditorProps) {
             };
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                toast({
-                    variant: 'destructive',
-                    title: 'Media Devices Not Supported',
-                    description: 'Your browser does not support camera access for proctoring.',
-                });
                 setHasCameraPermission(false);
                 return;
             }
@@ -84,11 +78,6 @@ export function ExamEditor({ exam, onSave, onClose }: ExamEditorProps) {
             } catch (error) {
                 console.error('Error accessing camera:', error);
                 setHasCameraPermission(false);
-                toast({
-                    variant: 'destructive',
-                    title: 'Camera Access Denied',
-                    description: 'Please enable camera permissions in your browser settings to use proctoring.',
-                });
             }
         };
 
@@ -100,7 +89,7 @@ export function ExamEditor({ exam, onSave, onClose }: ExamEditorProps) {
             }
         }
 
-    }, [editedExam.proctored, toast]);
+    }, [editedExam.proctored]);
 
 
     const handleFieldChange = <K extends keyof Assessment>(field: K, value: Assessment[K]) => {
@@ -446,5 +435,5 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
         </Card>
     )
 }
-
+    
     

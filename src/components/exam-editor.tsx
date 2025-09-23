@@ -16,9 +16,9 @@ import { produce } from 'immer';
 import { DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Switch } from './ui/switch';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { useToast } from './ui/use-toast';
+import { Switch } from '@/components/ui/switch';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useToast } from '@/components/ui/use-toast';
 
 
 interface ExamEditorProps {

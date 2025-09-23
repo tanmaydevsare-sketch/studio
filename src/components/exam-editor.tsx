@@ -223,8 +223,12 @@ export default function ExamEditor({ exam, onSave, onClose }: {
         let stream: MediaStream;
 
         const getCameraPermission = async () => {
-            if (!editedExam.proctored || typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-                setHasCameraPermission(null);
+            if (typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+                 setHasCameraPermission(false);
+                 return;
+            }
+
+            if (!editedExam.proctored) {
                  if (videoRef.current?.srcObject) {
                     const mediaStream = videoRef.current.srcObject as MediaStream;
                     mediaStream.getTracks().forEach(track => track.stop());
@@ -242,6 +246,11 @@ export default function ExamEditor({ exam, onSave, onClose }: {
             } catch (error) {
                 console.error('Error accessing camera:', error);
                 setHasCameraPermission(false);
+                 toast({
+                    variant: 'destructive',
+                    title: 'Camera Access Denied',
+                    description: 'Please enable camera permissions in your browser settings to use this app.',
+                });
             }
         };
 
@@ -252,7 +261,7 @@ export default function ExamEditor({ exam, onSave, onClose }: {
                 stream.getTracks().forEach(track => track.stop());
             }
         };
-    }, [editedExam.proctored]);
+    }, [editedExam.proctored, toast]);
 
 
     const handleFieldChange = <K extends keyof Assessment>(field: K, value: Assessment[K]) => {

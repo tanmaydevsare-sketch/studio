@@ -172,7 +172,7 @@ export default function MyCoursesPage() {
                     <AccordionItem value={course.id} key={course.id} className="border rounded-lg">
                       <div className="flex items-center p-2 pr-4">
                         <AccordionTrigger className="flex-1 p-2 hover:no-underline [&>[data-lucide=chevron-down]]:hidden">
-                          <div className="flex items-center gap-4 text-left">
+                           <div className="flex items-center gap-4 text-left w-full">
                             <Image
                                 src={course.imageUrl}
                                 alt={course.title}
@@ -186,7 +186,8 @@ export default function MyCoursesPage() {
                                     href={`/courses/${course.id}`}
                                     className="font-semibold text-lg hover:underline"
                                     onClick={(e) => {
-                                        e.stopPropagation();
+                                        // This click should navigate, not toggle the accordion.
+                                        e.stopPropagation(); 
                                     }}
                                 >
                                     {course.title}
@@ -197,9 +198,9 @@ export default function MyCoursesPage() {
                                     <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
                                 </div>
                             </div>
-                          </div>
+                           </div>
                         </AccordionTrigger>
-                        <div className="flex items-center gap-2 ml-auto">
+                        <div className="flex items-center gap-2 ml-auto pl-4">
                             <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>
                                 <Edit className="mr-2 h-4 w-4" /> Edit
                             </Button>

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -14,6 +15,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import React, { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/use-toast';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 
 
 const upcomingClasses = [
@@ -32,32 +34,40 @@ function LiveVideoDialog({ children, title }: { children: React.ReactNode, title
     const { toast } = useToast();
 
     useEffect(() => {
-        let stream: MediaStream | undefined;
+        let stream: MediaStream;
+
         const getCameraPermission = async () => {
+            if (typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+                setHasCameraPermission(false);
+                return;
+            }
+
             try {
-                if (typeof window !== 'undefined' && navigator.mediaDevices) {
-                    stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                    setHasCameraPermission(true);
-                    if (videoRef.current) {
-                        videoRef.current.srcObject = stream;
-                    }
-                } else {
-                    setHasCameraPermission(false);
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                setHasCameraPermission(true);
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
                 }
             } catch (error) {
                 console.error('Error accessing camera:', error);
                 setHasCameraPermission(false);
+                toast({
+                    variant: 'destructive',
+                    title: 'Camera Access Denied',
+                    description: 'Please enable camera permissions in your browser settings to use this app.',
+                });
             }
         };
 
         getCameraPermission();
-        
+
         return () => {
             if (stream) {
                 stream.getTracks().forEach(track => track.stop());
             }
         };
-    }, []);
+    }, [toast]);
+
 
     return (
         <Dialog>
@@ -71,9 +81,14 @@ function LiveVideoDialog({ children, title }: { children: React.ReactNode, title
                 <div className="aspect-video bg-black flex items-center justify-center relative">
                     <video ref={videoRef} className="w-full h-full" autoPlay muted playsInline />
                     {hasCameraPermission === false && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white">
-                            <VideoOff className="h-10 w-10 mb-2" />
-                            <p>Camera permission denied.</p>
+                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
+                            <Alert variant="destructive" className="max-w-md">
+                                <VideoOff className="h-4 w-4" />
+                                <AlertTitle>Camera permission denied</AlertTitle>
+                                <AlertDescription>
+                                    Please enable camera permissions in your browser settings to use the live video feature.
+                                </AlertDescription>
+                            </Alert>
                         </div>
                     )}
                 </div>

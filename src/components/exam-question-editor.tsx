@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { Assessment, AssessmentQuestion } from "@/lib/types";
@@ -403,5 +404,3 @@ const ExamSingleEditor = ({ exam, onSave, onBack }: {
         </div>
     );
 };
-
-    

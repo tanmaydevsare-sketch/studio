@@ -10,13 +10,10 @@ import { FlashcardLessonEditor } from './lesson-editors/flashcard-lesson-editor'
 import { DragDropLessonEditor } from './lesson-editors/drag-drop-lesson-editor';
 import { HtmlPackageEditor } from './lesson-editors/html-package-editor';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
-import { AlertTriangle, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { MatchingLessonEditor } from './lesson-editors/matching-lesson-editor';
 import { OrderingLessonEditor } from './lesson-editors/ordering-lesson-editor';
 import { HotspotLessonEditor } from './lesson-editors/hotspot-lesson-editor';
-import { FillBlanksLessonEditor } from './lesson-editors/fill-blanks-lesson-editor';
-import { WordBankLessonEditor } from './lesson-editors/word-bank-lesson-editor';
-import { NumericEntryLessonEditor } from './lesson-editors/numeric-entry-lesson-editor';
 
 
 interface LessonContentEditorProps {
@@ -37,7 +34,7 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
             case 'text':
                 return <TextLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'quiz':
-                 return <p>This lesson is a Quiz. You can edit its questions in the "Examinations" tab of the course editor.</p>;
+                 return <p>This lesson is a Quiz. You can edit its questions in the "Assessments" tab of the course editor.</p>;
             case 'roleplay':
                  return <RoleplayLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'flashcard':
@@ -52,12 +49,6 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
                 return <MatchingLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'hotspot':
                 return <HotspotLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
-            case 'fill-in-the-blanks':
-                return <FillBlanksLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
-            case 'word-bank':
-                return <WordBankLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
-            case 'numeric-entry':
-                return <NumericEntryLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             default:
                 return (
                     <Card>

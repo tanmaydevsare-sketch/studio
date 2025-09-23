@@ -131,7 +131,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                 <Book className="mr-2 h-4 w-4" />
                                 Structure & Content
                             </TabsTrigger>
-                             <TabsTrigger value="examinations">
+                             <TabsTrigger value="assessments">
                                 <FileCheck className="mr-2 h-4 w-4" />
                                 Assessments
                             </TabsTrigger>
@@ -156,7 +156,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                 onModulesChange={handleModulesChange}
                             />
                         </TabsContent>
-                        <TabsContent value="examinations" className="flex-grow overflow-hidden">
+                        <TabsContent value="assessments" className="flex-grow overflow-hidden">
                              <div className="h-full overflow-y-auto pr-2">
                                 <ExamQuestionEditor 
                                     exams={course.assessments || []}

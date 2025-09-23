@@ -197,9 +197,9 @@ export default function MyCoursesPage() {
                 const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
                 return (
                     <AccordionItem value={course.id} key={course.id} className="border-0">
-                        <div className="w-full border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-accent/50 transition-colors data-[state=open]:rounded-b-none">
-                            <AccordionTrigger className="flex-grow p-0 hover:no-underline">
-                                <div className="flex items-center gap-4 flex-grow text-left">
+                        <div className="w-full border p-4 rounded-lg flex items-center justify-between gap-4 hover:bg-accent/50 transition-colors data-[state=open]:rounded-b-none">
+                            <AccordionTrigger className="flex-grow p-0 hover:no-underline flex justify-between items-center w-full">
+                                <div className="flex items-center gap-4 text-left">
                                     <Image
                                         src={course.imageUrl}
                                         alt={course.title}
@@ -216,10 +216,10 @@ export default function MyCoursesPage() {
                                             <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
                                         </div>
                                     </div>
-                                    <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                                 </div>
+                                <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                             </AccordionTrigger>
-                             <div className="flex gap-2 flex-shrink-0 items-center">
+                             <div className="flex-shrink-0 ml-4">
                                 <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>
                                     <Edit className="mr-2 h-4 w-4" /> Edit
                                 </Button>

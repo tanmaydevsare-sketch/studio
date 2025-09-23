@@ -192,12 +192,12 @@ export default function MyCoursesPage() {
                           </div>
                         </AccordionTrigger>
                         <div className="flex items-center gap-2 ml-4">
-                            <Button onClick={() => handleManageCourse(course)}>
-                                <Edit className="mr-2 h-4 w-4" /> Edit
-                            </Button>
-                            <AccordionTrigger className="p-2 rounded-md hover:bg-accent hover:text-accent-foreground [&>svg.lucide-chevron-down]:hidden">
-                                <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                            </AccordionTrigger>
+                          <Button onClick={() => handleManageCourse(course)}>
+                            <Edit className="mr-2 h-4 w-4" /> Edit
+                          </Button>
+                          <AccordionTrigger className="p-2 rounded-md hover:bg-accent hover:text-accent-foreground">
+                            <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                          </AccordionTrigger>
                         </div>
                       </div>
                       <AccordionContent>

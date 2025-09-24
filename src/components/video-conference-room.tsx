@@ -14,10 +14,10 @@ export function VideoConferenceRoom() {
     return (
         <div className="w-full h-full bg-black text-white flex flex-col">
             <div className="flex-1 flex overflow-hidden">
-                <div className={cn("flex-1 grid grid-cols-4 gap-2 p-2 transition-all duration-300", isChatOpen && "pr-0")}>
+                <div className={cn("flex-1 grid grid-cols-1 md:grid-cols-4 gap-2 p-2 transition-all duration-300", isChatOpen && "md:grid-cols-3")}>
                     
                     {/* Main Speaker View */}
-                    <div className="col-span-4 lg:col-span-3 rounded-lg overflow-hidden relative">
+                    <div className="col-span-1 md:col-span-4 lg:col-span-3 rounded-lg overflow-hidden relative bg-black">
                         <VideoFeed className="w-full h-full" />
                         <div className="absolute bottom-2 left-2 bg-black/50 text-white px-2 py-1 rounded-md text-sm">
                             Jane Doe (Instructor)
@@ -25,7 +25,7 @@ export function VideoConferenceRoom() {
                     </div>
 
                     {/* Participant Grid */}
-                    <div className="hidden lg:flex flex-col gap-2">
+                    <div className={cn("hidden md:flex flex-col gap-2", isChatOpen ? "lg:hidden" : "lg:flex")}>
                         <div className="bg-muted/20 rounded-lg flex items-center justify-center flex-1 relative overflow-hidden">
                             <Users className="h-12 w-12 text-muted-foreground" />
                              <div className="absolute bottom-2 left-2 bg-black/50 text-white px-2 py-1 rounded-md text-sm">

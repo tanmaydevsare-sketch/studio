@@ -169,36 +169,39 @@ export default function MyCoursesPage() {
                 {courses.map(course => {
                   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
                   return (
-                    <AccordionItem value={course.id} key={course.id} className="border rounded-lg">
-                      <div className="flex items-center justify-between p-2 pr-4 hover:bg-accent/50 rounded-t-lg">
-                        <div className="flex items-center gap-4 flex-1">
-                            <Image
-                                src={course.imageUrl}
-                                alt={course.title}
-                                width={120}
-                                height={68}
-                                className="rounded-md object-cover hidden md:block"
-                                data-ai-hint={course.imageHint}
-                            />
-                            <div className="flex-1">
-                                <Link
-                                    href={`/courses/${course.id}`}
-                                    className="font-semibold text-lg hover:underline"
-                                >
-                                    {course.title}
-                                </Link>
-                                <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
-                                    <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
-                                    <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
-                                    <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
+                    <AccordionItem value={course.id} key={course.id} className="border rounded-lg bg-background">
+                      <div className="flex items-center p-2 pr-4 hover:bg-accent/50 rounded-t-lg">
+                        <AccordionTrigger className="flex-1 p-2 text-left hover:no-underline">
+                            <div className="flex items-center gap-4">
+                                <Image
+                                    src={course.imageUrl}
+                                    alt={course.title}
+                                    width={120}
+                                    height={68}
+                                    className="rounded-md object-cover hidden md:block"
+                                    data-ai-hint={course.imageHint}
+                                />
+                                <div className="flex-1">
+                                    <Link
+                                        href={`/courses/${course.id}`}
+                                        className="font-semibold text-lg hover:underline"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        {course.title}
+                                    </Link>
+                                    <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
+                                        <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
+                                        <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
+                                        <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        </AccordionTrigger>
                         <div className="flex items-center gap-2 pl-4">
                             <Button onClick={() => handleManageCourse(course)}>
                                 <Edit className="mr-2 h-4 w-4" /> Edit
                             </Button>
-                            <AccordionTrigger className="p-2"/>
+                            <AccordionTrigger className="p-2" />
                         </div>
                       </div>
                       <AccordionContent>

@@ -69,7 +69,12 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
     };
     
     const handleDeleteModule = (moduleId: string) => {
-        const newModules = modules.filter(m => m.id !== moduleId);
+        const newModules = produce(modules, draft => {
+            const index = draft.findIndex(m => m.id === moduleId);
+            if (index !== -1) {
+                draft.splice(index, 1);
+            }
+        });
         onModulesChange(newModules);
         if (selectedModule?.id === moduleId) {
             setSelectedModule(newModules[0] || null);

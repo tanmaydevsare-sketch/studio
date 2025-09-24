@@ -12,7 +12,7 @@ import { CourseBuilder } from '@/components/course-builder';
 import { Book, Settings, ArrowLeft, FileCheck, Award, Save } from 'lucide-react';
 import { GamificationEditor } from './gamification-editor';
 import { LessonContentEditor } from './lesson-content-editor';
-import { ExamQuestionEditor } from './exam-question-editor';
+import { ExamEditor } from './exam-editor';
 import { produce } from 'immer';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -144,9 +144,13 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                         </TabsContent>
                         <TabsContent value="assessments" className="flex-grow overflow-hidden">
                              <div className="h-full overflow-y-auto pr-2">
-                                <ExamQuestionEditor 
-                                    exams={course.assessments || []}
-                                    onExamsChange={(assessments) => handleCourseChange({assessments})}
+                                <ExamEditor
+                                    exam={null}
+                                    onSave={(assessment) => {
+                                        const assessments = course.assessments ? [...course.assessments, assessment] : [assessment];
+                                        handleCourseChange({ assessments });
+                                    }}
+                                    onClose={() => {}}
                                 />
                             </div>
                         </TabsContent>

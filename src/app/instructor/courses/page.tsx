@@ -75,9 +75,13 @@ export default function MyCoursesPage() {
   }
 
   const handleCourseGenerated = (generatedCourse: Course) => {
-    setCourses(prev => [...prev, generatedCourse]);
+    const newCourseWithId = {
+      ...generatedCourse,
+      id: `course-${Date.now()}`
+    };
+    setCourses(prev => [...prev, newCourseWithId]);
     setGenerateDialogOpen(false);
-    handleEditCourse(generatedCourse);
+    handleEditCourse(newCourseWithId);
   }
 
   return (
@@ -212,7 +216,7 @@ export default function MyCoursesPage() {
                         <TableBody>
                             <TableRow>
                                 <TableCell>
-                                    <AccordionTrigger className="hover:no-underline font-medium p-0">
+                                    <AccordionTrigger className="hover:no-underline font-medium p-0 text-left">
                                         <div className="flex items-center gap-3">
                                             <Image
                                                 src={course.imageUrl}
@@ -223,7 +227,6 @@ export default function MyCoursesPage() {
                                                 data-ai-hint={course.imageHint}
                                             />
                                             <span className="flex-1 text-left">{course.title}</span>
-                                            <ChevronDown className="h-4 w-4 transition-transform duration-200 mr-2 [&[data-state=open]]:rotate-180" />
                                         </div>
                                     </AccordionTrigger>
                                 </TableCell>
@@ -231,9 +234,14 @@ export default function MyCoursesPage() {
                                 <TableCell>{course.modules.reduce((acc, m) => acc + m.lessons.length,0)}</TableCell>
                                 <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
                                 <TableCell className="text-right">
-                                    <Button variant="outline" size="sm" onClick={() => handleEditCourse(course)}>
-                                        <Edit className="mr-2 h-4 w-4" /> Edit
-                                    </Button>
+                                    <div className="flex items-center justify-end">
+                                        <Button variant="outline" size="sm" onClick={() => handleEditCourse(course)}>
+                                            <Edit className="mr-2 h-4 w-4" /> Edit
+                                        </Button>
+                                        <AccordionTrigger className="p-2 ml-1 hover:bg-accent rounded-md [&[data-state=open]>svg]:rotate-180">
+                                            <ChevronDown className="h-4 w-4 transition-transform duration-200" />
+                                        </AccordionTrigger>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                             <TableRow>

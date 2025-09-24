@@ -242,23 +242,21 @@ export default function ExamEditor({ exam, onSave, onClose }: {
     const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
 
     useEffect(() => {
-        let stream: MediaStream;
+        if (!editedExam.proctored) {
+            if (videoRef.current?.srcObject) {
+                const mediaStream = videoRef.current.srcObject as MediaStream;
+                mediaStream.getTracks().forEach(track => track.stop());
+                videoRef.current.srcObject = null;
+            }
+            return;
+        }
 
+        let stream: MediaStream;
         const getCameraPermission = async () => {
-            if (typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+             if (typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
                  setHasCameraPermission(false);
                  return;
             }
-
-            if (!editedExam.proctored) {
-                 if (videoRef.current?.srcObject) {
-                    const mediaStream = videoRef.current.srcObject as MediaStream;
-                    mediaStream.getTracks().forEach(track => track.stop());
-                    videoRef.current.srcObject = null;
-                }
-                return;
-            }
-
             try {
                 stream = await navigator.mediaDevices.getUserMedia({ video: true });
                 setHasCameraPermission(true);
@@ -422,20 +420,17 @@ export default function ExamEditor({ exam, onSave, onClose }: {
                                         <CardTitle>Proctoring Preview</CardTitle>
                                     </CardHeader>
                                     <CardContent className="space-y-4">
-                                        {hasCameraPermission === false && (
-                                            <Alert variant="destructive">
-                                                <VideoOff className="h-4 w-4" />
-                                                <AlertTitle>Camera Not Available</AlertTitle>
-                                                <AlertDescription>
-                                                    Please grant permission and ensure no other app is using the camera.
-                                                </AlertDescription>
-                                            </Alert>
-                                        )}
                                         <div className="relative aspect-video bg-black rounded-lg overflow-hidden border">
                                             <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                                            {hasCameraPermission !== true && (
-                                                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
-                                                    <VideoOff className="h-10 w-10 text-white/70" />
+                                            {hasCameraPermission === false && (
+                                                <div className="absolute inset-0 flex flex-col items-center justify-center p-4">
+                                                    <Alert variant="destructive">
+                                                        <VideoOff className="h-4 w-4" />
+                                                        <AlertTitle>Camera Not Available</AlertTitle>
+                                                        <AlertDescription>
+                                                            Please grant camera permission in your browser.
+                                                        </AlertDescription>
+                                                    </Alert>
                                                 </div>
                                             )}
                                         </div>
@@ -456,4 +451,3 @@ export default function ExamEditor({ exam, onSave, onClose }: {
         </div>
     )
 }
-

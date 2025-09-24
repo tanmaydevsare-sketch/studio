@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -14,6 +15,8 @@ export function LiveVideoDialog({ children, title }: { children: React.ReactNode
     const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
+        if (!isOpen) return;
+
         let stream: MediaStream | null = null;
 
         const getCameraPermission = async () => {
@@ -39,13 +42,14 @@ export function LiveVideoDialog({ children, title }: { children: React.ReactNode
             }
         };
 
-        if (isOpen) {
-            getCameraPermission();
-        }
+        getCameraPermission();
 
         return () => {
             if (stream) {
                 stream.getTracks().forEach(track => track.stop());
+            }
+             if (videoRef.current) {
+                videoRef.current.srcObject = null;
             }
         };
     }, [isOpen, toast]);

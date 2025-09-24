@@ -111,9 +111,9 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
     return (
         <div className="flex flex-col h-full">
             <DialogHeader>
-                <DialogTitle>{isNewCourse ? 'Create New Course' : 'Edit Course'}</DialogTitle>
+                <DialogTitle>{isNewCourse ? 'Create New Course' : `Editing: ${course.title}`}</DialogTitle>
                 <DialogDescription>
-                  {isNewCourse ? 'Give your new course a title to get started. You can change this and other details later.' : 'Modify your course details, structure, and settings.'}
+                  {isNewCourse ? 'Configure your new course. All changes are saved automatically.' : 'Modify your course details, structure, and settings. All changes are saved automatically.'}
                 </DialogDescription>
             </DialogHeader>
             <div className="flex-grow min-h-0 py-4">
@@ -189,8 +189,12 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
             </div>
 
             <DialogFooter className="border-t pt-4">
+                 <div className="flex-1 text-left text-sm text-muted-foreground">
+                    {isSaving && 'Saving...'}
+                </div>
                 <Button variant="secondary" onClick={onClose}>Cancel</Button>
                 <Button onClick={handleSaveAndClose}>
+                    <Save className="mr-2 h-4 w-4" />
                     {isNewCourse ? 'Create Course' : 'Save and Close'}
                 </Button>
             </DialogFooter>

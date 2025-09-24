@@ -12,7 +12,7 @@ import type { Lesson } from '@/lib/types';
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: PlayCircle,
     text: FileText,
-    assessment: FileCheck,
+    quiz: FileCheck,
     roleplay: Bot,
     flashcard: BookCopy,
     'drag-and-drop': Layers,
@@ -20,6 +20,9 @@ const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     ordering: ListOrdered,
     matching: GitCompareArrows,
     hotspot: MousePointerClick,
+    'fill-in-the-blanks': MessageSquareQuote,
+    'word-bank': Pilcrow,
+    'numeric-entry': Hash,
 };
 
 export default function CourseDetailPage({ params }: { params: { courseId: string } }) {

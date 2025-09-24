@@ -14,6 +14,9 @@ import { AlertTriangle } from 'lucide-react';
 import { MatchingLessonEditor } from './lesson-editors/matching-lesson-editor';
 import { OrderingLessonEditor } from './lesson-editors/ordering-lesson-editor';
 import { HotspotLessonEditor } from './lesson-editors/hotspot-lesson-editor';
+import { FillBlanksLessonEditor } from './lesson-editors/fill-blanks-lesson-editor';
+import { WordBankLessonEditor } from './lesson-editors/word-bank-lesson-editor';
+import { NumericEntryLessonEditor } from './lesson-editors/numeric-entry-lesson-editor';
 
 
 interface LessonContentEditorProps {
@@ -49,6 +52,12 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
                 return <MatchingLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'hotspot':
                 return <HotspotLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
+            case 'fill-in-the-blanks':
+                return <FillBlanksLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
+            case 'word-bank':
+                return <WordBankLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
+            case 'numeric-entry':
+                return <NumericEntryLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             default:
                 return (
                     <Card>

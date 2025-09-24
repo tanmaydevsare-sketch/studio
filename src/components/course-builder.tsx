@@ -6,7 +6,7 @@ import type { Course, Module, Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, Layers, BookCopy, Package, ListOrdered, GitCompareArrows, MousePointerClick, FileCheck } from 'lucide-react';
+import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, Layers, BookCopy, Package, ListOrdered, GitCompareArrows, MousePointerClick, FileCheck, MessageSquareQuote, Pilcrow, Hash } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useState, useEffect } from 'react';
 import { ScrollArea } from './ui/scroll-area';
@@ -25,6 +25,9 @@ const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementTyp
     { type: 'flashcard', label: 'Flashcards', icon: BookCopy },
     { type: 'drag-and-drop', label: 'Drag & Drop', icon: Layers },
     { type: 'html-package', label: 'HTML5 Package', icon: Package },
+    { type: 'fill-in-the-blanks', label: 'Fill in the Blanks', icon: MessageSquareQuote },
+    { type: 'word-bank', label: 'Word Bank', icon: Pilcrow },
+    { type: 'numeric-entry', label: 'Numeric Entry', icon: Hash },
 ];
 
 const getLessonTypeDetails = (type: Lesson['type']) => {

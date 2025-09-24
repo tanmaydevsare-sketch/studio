@@ -36,7 +36,7 @@ export function FillBlanksLessonEditor({ content, onContentChange }: FillBlanksL
                         className="min-h-[200px]"
                     />
                 </div>
-                 <p className="text-xs text-muted-foreground pt-2">The editor for this lesson type is a placeholder. The interactive experience is not yet implemented.</p>
+                 <p className="text-xs text-muted-foreground pt-2">The interactive experience for this lesson type is not yet implemented, but this editor saves the structure.</p>
             </CardContent>
         </Card>
     );

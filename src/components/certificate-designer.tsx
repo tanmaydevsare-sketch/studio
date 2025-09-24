@@ -5,16 +5,15 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
-import { PlusCircle, Text, Image as ImageIcon, Square, Trash2, Save, X, Layers, Star, Circle, MousePointer, Undo, Redo, Pilcrow, Ruler, Move } from 'lucide-react';
-import { Separator } from './ui/separator';
-import { Label } from './ui/label';
-import { Input } from './ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { ScrollArea } from './ui/scroll-area';
+import { PlusCircle, Trash2, Save, X, MousePointer, Pilcrow, ImageIcon, Square, Circle, Star, Layers, Undo, Redo, Move, Ruler } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { SavedCertificateTemplate } from '@/lib/types';
 import { DialogHeader, DialogTitle, DialogDescription } from './ui/dialog';
-
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Separator } from './ui/separator';
+import { ScrollArea } from './ui/scroll-area';
 
 const savedTemplates: SavedCertificateTemplate[] = [
   { id: 'template-1', name: 'Modern Completion', imageUrl: 'https://picsum.photos/seed/cert1/600/400', imageHint: 'certificate modern' },
@@ -22,7 +21,7 @@ const savedTemplates: SavedCertificateTemplate[] = [
   { id: 'template-3', name: 'Minimalist Recognition', imageUrl: 'https://picsum.photos/seed/cert3/600/400', imageHint: 'certificate minimal' },
 ];
 
-export function SavedTemplatesGallery({ onSelectTemplate, onBack }: { onSelectTemplate: (template: SavedCertificateTemplate) => void; onBack: () => void; }) {
+export function SavedTemplatesGallery({ onSelectTemplate, onBack }: { onSelectTemplate: (template: SavedCertificateTemplate) => void; onBack?: () => void; }) {
     return (
         <div className="space-y-4">
              <DialogHeader>
@@ -60,9 +59,6 @@ export function SavedTemplatesGallery({ onSelectTemplate, onBack }: { onSelectTe
                     <p className="text-muted-foreground">No templates saved yet.</p>
                 </div>
             )}
-             <div className="text-right">
-                <Button variant="secondary" onClick={onBack}>Cancel</Button>
-            </div>
         </div>
     );
 }
@@ -153,6 +149,14 @@ const PropertiesPanel = ({ selectedLayer }: { selectedLayer: any | null }) => (
                            <div className="grid grid-cols-2 gap-2">
                             <div className="space-y-2"><Label>Width</Label><Input type="number" value={selectedLayer.width} readOnly /></div>
                             <div className="space-y-2"><Label>Height</Label><Input type="number" value={selectedLayer.height} readOnly /></div>
+                          </div>
+                           <div className="grid grid-cols-2 gap-2">
+                            <div className="space-y-2"><Label>Position X</Label><Input type="number" value={selectedLayer.x} readOnly /></div>
+                            <div className="space-y-2"><Label>Position Y</Label><Input type="number" value={selectedLayer.y} readOnly /></div>
+                          </div>
+                           <div className="space-y-2">
+                            <Label>Rotation</Label>
+                            <Input type="number" value={selectedLayer.rotation} readOnly />
                           </div>
                     </div>
                 ) : (
@@ -276,5 +280,3 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
     </div>
   );
 }
-
-    

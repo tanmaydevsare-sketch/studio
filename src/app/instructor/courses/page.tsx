@@ -261,8 +261,8 @@ export default function MyCoursesPage() {
                           <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
                           <TableCell className="text-right">
                              <div className="flex justify-end items-center gap-2">
-                              <Button size="sm" onClick={() => handleManageCourse(course)}>
-                                  <Edit className="mr-2 h-3 w-3" /> Edit
+                              <Button variant="outline" size="sm" onClick={() => handleManageCourse(course)}>
+                                  <Edit className="mr-2 h-4 w-4" /> Edit
                               </Button>
                                <AccordionTrigger className="p-2 hover:bg-accent rounded-md [&[data-state=open]>svg]:rotate-180">
                                  <ChevronDown className="h-5 w-5 transition-transform duration-200" />

@@ -171,8 +171,7 @@ export default function MyCoursesPage() {
                   return (
                     <AccordionItem value={course.id} key={course.id} className="border rounded-lg">
                       <div className="flex items-center justify-between p-2 pr-4 hover:bg-accent/50 rounded-t-lg">
-                        <AccordionTrigger className="flex-1 p-2 hover:no-underline text-left">
-                           <div className="flex items-center gap-4 w-full">
+                        <div className="flex items-center gap-4 flex-1">
                             <Image
                                 src={course.imageUrl}
                                 alt={course.title}
@@ -185,7 +184,6 @@ export default function MyCoursesPage() {
                                 <Link
                                     href={`/courses/${course.id}`}
                                     className="font-semibold text-lg hover:underline"
-                                    onClick={(e) => e.stopPropagation()}
                                 >
                                     {course.title}
                                 </Link>
@@ -195,12 +193,12 @@ export default function MyCoursesPage() {
                                     <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
                                 </div>
                             </div>
-                           </div>
-                        </AccordionTrigger>
+                        </div>
                         <div className="flex items-center gap-2 pl-4">
-                            <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>
+                            <Button onClick={() => handleManageCourse(course)}>
                                 <Edit className="mr-2 h-4 w-4" /> Edit
                             </Button>
+                            <AccordionTrigger className="p-2"/>
                         </div>
                       </div>
                       <AccordionContent>
@@ -280,7 +278,7 @@ export default function MyCoursesPage() {
       }}>
           <DialogContent className="max-w-7xl h-[95vh]">
               <DialogHeader>
-                  <DialogTitle>Course Editor: {selectedCourse?.title}</DialogTitle>
+                <DialogTitle>Course Editor: {selectedCourse?.title}</DialogTitle>
               </DialogHeader>
               {selectedCourse && <CourseEditor course={selectedCourse} onSave={handleSaveCourse} onClose={handleCloseEditor} />}
           </DialogContent>

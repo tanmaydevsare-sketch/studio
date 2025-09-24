@@ -161,9 +161,9 @@ export default function MyStudentsPage() {
           <Accordion type="single" collapsible className="w-full space-y-2">
             {students.map(student => (
               <AccordionItem value={student.email} key={student.email} className="border rounded-lg hover:bg-accent/50">
-                <div className="flex items-center w-full p-2 pr-4">
-                  <AccordionTrigger className="flex-grow p-2 hover:no-underline">
-                    <div className="flex items-center gap-4 text-left">
+                <div className="flex items-center justify-between w-full p-2 pr-4">
+                  <AccordionTrigger className="flex-1 p-2 hover:no-underline text-left">
+                    <div className="flex items-center gap-4">
                         <Avatar className="h-10 w-10">
                             <AvatarImage src={student.avatar} alt={student.name} />
                             <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>

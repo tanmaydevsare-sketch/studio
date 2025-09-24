@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Plus, Trash2, Save, X, Pilcrow, ImageIcon, Square, Circle, Star, Undo, Redo, GripVertical, ChevronsUpDown, AlignCenter, AlignLeft, AlignRight, Italic, Bold, Underline, ZoomIn, ZoomOut, Layers } from 'lucide-react';
@@ -18,6 +18,7 @@ import { Slider } from './ui/slider';
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 import { Textarea } from './ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
+import { produce } from 'immer';
 
 // Mock Data & Types
 export const savedTemplates: SavedCertificateTemplate[] = [
@@ -34,7 +35,7 @@ const initialLayers = [
 
 // Components
 
-export function SavedTemplatesGallery({ onSelectTemplate, onBack }: { onSelectTemplate: (template: SavedCertificateTemplate) => void; onBack: () => void; }) {
+export function SavedTemplatesGallery({ onSelectTemplate, onBack }: { onSelectTemplate: (template: SavedCertificateTemplate) => void; onBack?: () => void; }) {
     return (
         <ScrollArea className="h-full">
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6">
@@ -130,7 +131,7 @@ const LeftToolbar = ({ onAddElement }: { onAddElement: (type: string) => void })
     </div>
 );
 
-const CenterCanvas = ({ layers, selectedLayer, onSelectLayer }: { layers: any[], selectedLayer: any | null, onSelectLayer: (layer: any) => void }) => (
+const CenterCanvas = ({ layers, selectedLayer, onSelectLayer }: { layers: any[], selectedLayer: any | null, onSelectLayer: (layer: any | null) => void }) => (
     <div className="h-full w-full bg-muted flex flex-col items-center justify-center p-4 overflow-auto relative">
          <div className="absolute top-2 left-2 z-20 bg-background rounded-md shadow-md border p-1 flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-8 w-8"><Undo className="h-4 w-4" /></Button>
@@ -286,7 +287,7 @@ const RightPropertiesPanel = ({ selectedLayer }: { selectedLayer: any | null }) 
     );
 };
 
-const LayersPanel = () => {
+const LayersPanel = ({layers}: {layers: any[]}) => {
     return (
         <Card className="flex-1 flex flex-col">
             <CardHeader className="p-3 border-b">
@@ -295,15 +296,11 @@ const LayersPanel = () => {
             <CardContent className="p-0 flex-grow">
                 <ScrollArea className="h-full">
                      <div className="space-y-1 p-2">
-                        <div className="flex items-center gap-2 p-2 rounded-md text-sm bg-primary/10 text-primary">
-                            <GripVertical className="h-4 w-4 text-muted-foreground" /> <span className="truncate">Student Name</span>
-                        </div>
-                         <div className="flex items-center gap-2 p-2 rounded-md text-sm hover:bg-muted">
-                            <GripVertical className="h-4 w-4 text-muted-foreground" /> <span className="truncate">Course Name</span>
-                        </div>
-                          <div className="flex items-center gap-2 p-2 rounded-md text-sm hover:bg-muted">
-                            <GripVertical className="h-4 w-4 text-muted-foreground" /> <span className="truncate">Background Shape</span>
-                        </div>
+                        {layers.map(layer => (
+                            <div key={layer.id} className="flex items-center gap-2 p-2 rounded-md text-sm hover:bg-muted">
+                                <GripVertical className="h-4 w-4 text-muted-foreground" /> <span className="truncate">{layer.name}</span>
+                            </div>
+                        ))}
                      </div>
                 </ScrollArea>
             </CardContent>
@@ -313,36 +310,47 @@ const LayersPanel = () => {
 
 
 export function CertificateDesigner({ onClose, template }: { onClose: () => void, template?: SavedCertificateTemplate | null }) {
-  const [layers, setLayers] = useState<any[]>(initialLayers);
-  const [selectedLayer, setSelectedLayer] = useState<any | null>(layers[0]);
+  const [layers, setLayers] = useState<any[]>(template ? [] : initialLayers);
+  const [selectedLayer, setSelectedLayer] = useState<any | null>(layers[0] || null);
+
+  useEffect(() => {
+      // Here you would fetch the full layer data for a template.
+      // For this mock, we'll just reset to initialLayers if a template is passed.
+      if (template) {
+          setLayers(initialLayers);
+          setSelectedLayer(initialLayers[0] || null);
+      }
+  }, [template]);
 
   const addElement = (type: string) => {
-      const newLayer = {
-          id: `${type}-${Date.now()}`,
-          type,
-          name: `New ${type}`,
-          content: 'New Text',
-          x: 100, y: 100,
-          width: type === 'text' ? 400 : 150,
-          height: type === 'text' ? 50 : 150,
-          rotation: 0,
-          zIndex: layers.length + 1,
-          opacity: 100,
-          font: 'sans-serif',
-          fontSize: 24,
-          color: '#000000',
-          bold: false,
-          italic: false,
-          underline: false,
-          align: 'left',
-          fillColor: '#cccccc',
-          strokeColor: '#000000',
-          strokeWidth: 0,
-          strokeStyle: 'solid',
-          cornerRadius: 0,
-      };
-      setLayers(prev => [...prev, newLayer]);
-      setSelectedLayer(newLayer);
+      setLayers(produce(draft => {
+        const newLayer = {
+            id: `${type}-${Date.now()}`,
+            type,
+            name: `New ${type}`,
+            content: 'New Text',
+            x: 100, y: 100,
+            width: type === 'text' ? 400 : 150,
+            height: type === 'text' ? 50 : 150,
+            rotation: 0,
+            zIndex: draft.length + 1,
+            opacity: 100,
+            font: 'sans-serif',
+            fontSize: 24,
+            color: '#000000',
+            bold: false,
+            italic: false,
+            underline: false,
+            align: 'left',
+            fillColor: '#cccccc',
+            strokeColor: '#000000',
+            strokeWidth: 0,
+            strokeStyle: 'solid',
+            cornerRadius: 0,
+        };
+        draft.push(newLayer);
+        setSelectedLayer(newLayer);
+      }));
   }
   
   return (
@@ -352,12 +360,12 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
         
         <CenterCanvas layers={layers} selectedLayer={selectedLayer} onSelectLayer={setSelectedLayer} />
 
-        <div className="flex flex-col h-full overflow-hidden">
+        <div className="flex flex-col h-full overflow-hidden p-3 gap-3 bg-muted/30 border-l">
             <div className="flex-1 min-h-0">
                 <RightPropertiesPanel selectedLayer={selectedLayer} />
             </div>
-            <div className="min-h-0 p-3 pt-0 border-t">
-                <LayersPanel />
+            <div className="min-h-0 flex flex-col">
+                <LayersPanel layers={layers}/>
             </div>
         </div>
       </div>
@@ -374,5 +382,7 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
     </div>
   );
 }
+
+    
 
     

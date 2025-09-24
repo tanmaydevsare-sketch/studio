@@ -240,36 +240,70 @@ export default function MyCoursesPage() {
             </div>
           )}
           {view === 'table' && (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Course Title</TableHead>
-                  <TableHead>Modules</TableHead>
-                  <TableHead>Lessons</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {courses.map(course => (
-                  <TableRow key={course.id}>
-                    <TableCell className="font-medium">
-                        <Link href={`/courses/${course.id}`} className="hover:underline">{course.title}</Link>
-                    </TableCell>
-                    <TableCell>{course.modules.length}</TableCell>
-                    <TableCell>{course.modules.reduce((acc, m) => acc + m.lessons.length, 0)}</TableCell>
-                    <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
-                    <TableCell className="text-right">
-                       <div className="flex gap-2 justify-end flex-shrink-0">
-                          <Button size="sm" onClick={() => handleManageCourse(course)}>
-                               <Edit className="mr-2 h-3 w-3" /> Edit
-                          </Button>
-                      </div>
-                    </TableCell>
+             <Accordion type="single" collapsible>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Course Title</TableHead>
+                    <TableHead>Modules</TableHead>
+                    <TableHead>Lessons</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {courses.map(course => (
+                    <>
+                      <TableRow key={course.id}>
+                        <TableCell className="font-medium">
+                          <Link href={`/courses/${course.id}`} className="hover:underline">{course.title}</Link>
+                        </TableCell>
+                        <TableCell>{course.modules.length}</TableCell>
+                        <TableCell>{course.modules.reduce((acc, m) => acc + m.lessons.length, 0)}</TableCell>
+                        <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex gap-2 justify-end flex-shrink-0">
+                            <Button size="sm" onClick={() => handleManageCourse(course)}>
+                              <Edit className="mr-2 h-3 w-3" /> Edit
+                            </Button>
+                            <AccordionTrigger asChild>
+                              <Button size="sm" variant="outline">
+                                <ChevronsUpDown className="h-4 w-4" />
+                              </Button>
+                            </AccordionTrigger>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                      <TableRow>
+                         <TableCell colSpan={5} className="p-0">
+                           <AccordionContent>
+                              <div className="p-4 bg-muted/20">
+                                <h4 className="font-semibold text-base mb-2">Course Overview</h4>
+                                <p className="text-sm text-muted-foreground mb-4">{course.description}</p>
+                                <h4 className="font-semibold text-base mb-2">Structure</h4>
+                                <div className="space-y-2">
+                                  {course.modules.map(module => (
+                                    <div key={module.id}>
+                                      <p className="font-medium text-sm">{module.title}</p>
+                                      <ul className="list-disc pl-5 mt-1 space-y-1">
+                                        {module.lessons.map(lesson => (
+                                          <li key={lesson.id} className="text-xs text-muted-foreground">{lesson.title}</li>
+                                        ))}
+                                        {module.lessons.length === 0 && <li className="text-xs text-muted-foreground">No lessons in this module.</li>}
+                                      </ul>
+                                    </div>
+                                  ))}
+                                  {course.modules.length === 0 && <p className="text-sm text-muted-foreground">No modules created yet.</p>}
+                                </div>
+                              </div>
+                            </AccordionContent>
+                         </TableCell>
+                      </TableRow>
+                     </>
+                  ))}
+                </TableBody>
+              </Table>
+            </Accordion>
           )}
         </CardContent>
       </Card>

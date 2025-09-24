@@ -141,6 +141,7 @@ function GradebookTabContent() {
 
 export default function GradingPage() {
   const [isDesignerOpen, setIsDesignerOpen] = React.useState(false);
+  const [isTemplateGalleryOpen, setTemplateGalleryOpen] = React.useState(false);
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
@@ -150,14 +151,6 @@ export default function GradingPage() {
             A unified hub for all grading tasks and certificate management.
           </p>
         </div>
-        <Dialog open={isDesignerOpen} onOpenChange={setIsDesignerOpen}>
-          <DialogTrigger asChild>
-             <Button>Certificate Designer</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-7xl h-[90vh]">
-              <CertificateDesigner onClose={() => setIsDesignerOpen(false)} />
-          </DialogContent>
-        </Dialog>
       </div>
 
       <Tabs defaultValue="queue" className="w-full">
@@ -208,24 +201,52 @@ export default function GradingPage() {
           <GradebookTabContent />
         </TabsContent>
         <TabsContent value="certificates" className="mt-6">
-          <Dialog>
             <Card>
-              <CardHeader>
-                <CardTitle>Certificate Management</CardTitle>
-                 <CardDescription>
-                  Manage your existing certificate templates or create a new one.
-                </CardDescription>
+              <CardHeader className="flex flex-row justify-between items-start">
+                <div>
+                  <CardTitle>Certificate Management</CardTitle>
+                  <CardDescription>
+                    Manage your existing certificate templates or create a new one.
+                  </CardDescription>
+                </div>
+                <div className="flex gap-2">
+                    <Dialog open={isTemplateGalleryOpen} onOpenChange={setTemplateGalleryOpen}>
+                       <DialogTrigger asChild>
+                           <Button variant="secondary">Use a Template</Button>
+                       </DialogTrigger>
+                       <DialogContent className="max-w-4xl">
+                           <DialogHeader>
+                               <DialogTitle>Select a Template</DialogTitle>
+                               <DialogDescription>
+                                   Choose a pre-made template to get started quickly.
+                               </DialogDescription>
+                           </DialogHeader>
+                           <div className="py-4">
+                            <SavedTemplatesGallery />
+                           </div>
+                       </DialogContent>
+                    </Dialog>
+                     <Dialog open={isDesignerOpen} onOpenChange={setIsDesignerOpen}>
+                        <DialogTrigger asChild>
+                           <Button><PlusCircle className="mr-2 h-4 w-4" />Create New</Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-7xl h-[90vh]">
+                            <CertificateDesigner onClose={() => setIsDesignerOpen(false)} />
+                        </DialogContent>
+                     </Dialog>
+                </div>
               </CardHeader>
               <CardContent>
-                <SavedTemplatesGallery />
+                 <div className="text-center py-20 border-dashed border-2 rounded-lg">
+                    <p className="text-muted-foreground">You don't have any templates yet.</p>
+                    <p className="text-sm text-muted-foreground mt-2">Use the buttons above to create or select a template.</p>
+                </div>
               </CardContent>
             </Card>
-            <DialogContent className="max-w-7xl h-[90vh]">
-              <CertificateDesigner onClose={() => {}} />
-            </DialogContent>
-          </Dialog>
         </TabsContent>
       </Tabs>
     </div>
   );
 }
+
+    

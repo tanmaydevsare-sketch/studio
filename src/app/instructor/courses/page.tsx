@@ -201,7 +201,7 @@ export default function MyCoursesPage() {
                             <Button onClick={() => handleManageCourse(course)}>
                                 <Edit className="mr-2 h-4 w-4" /> Edit
                             </Button>
-                             <AccordionTrigger className="p-2" />
+                            <AccordionTrigger className="p-2 [&_svg]:h-5 [&_svg]:w-5" />
                         </div>
                       </div>
                       <AccordionContent>

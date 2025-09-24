@@ -104,21 +104,6 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
 
     return (
         <div className="flex flex-col h-full">
-            <DialogHeader className="flex-row justify-between items-center">
-                <div>
-                    <DialogTitle className="text-2xl font-bold font-heading tracking-tight">{course.title}</DialogTitle>
-                    <DialogDescription>
-                        {activeView === 'tabs' ? 'Use the tabs below to build and configure your course.' : `Editing Lesson: ${selectedLesson?.title}`}
-                    </DialogDescription>
-                </div>
-                 {isSaving && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground mr-4">
-                        <Save className="h-4 w-4 animate-pulse" />
-                        <span>Saving...</span>
-                    </div>
-                )}
-            </DialogHeader>
-
             <div className="flex-grow min-h-0 py-4">
                 {activeView === 'tabs' ? (
                     <Tabs defaultValue="structure" className="h-full flex flex-col">

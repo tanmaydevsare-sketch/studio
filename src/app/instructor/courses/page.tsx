@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Edit, Users, BookCopy } from 'lucide-react';
+import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Edit, Users, BookCopy, ChevronDown } from 'lucide-react';
 import { courses as initialCourses } from '@/lib/data';
 import type { Course } from '@/lib/types';
 import { CourseCard } from '@/components/course-card';
@@ -170,29 +170,37 @@ export default function MyCoursesPage() {
                   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
                   return (
                     <AccordionItem value={course.id} key={course.id} className="border rounded-lg bg-background">
-                      <AccordionTrigger className="p-4 text-left hover:no-underline">
-                        <div className="flex items-center gap-4 flex-1">
-                          <Image
-                            src={course.imageUrl}
-                            alt={course.title}
-                            width={120}
-                            height={68}
-                            className="rounded-md object-cover hidden md:block"
-                            data-ai-hint={course.imageHint}
-                          />
-                          <div className="flex-1">
-                            <h3 className="font-semibold text-lg">{course.title}</h3>
-                            <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
-                                <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
-                                <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
-                                <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
-                            </div>
+                       <div className="flex items-center p-4">
+                          <AccordionTrigger className="flex-1 text-left hover:no-underline p-0">
+                              <div className="flex items-center gap-4 flex-1">
+                                <Image
+                                  src={course.imageUrl}
+                                  alt={course.title}
+                                  width={120}
+                                  height={68}
+                                  className="rounded-md object-cover hidden md:block"
+                                  data-ai-hint={course.imageHint}
+                                />
+                                <div className="flex-1">
+                                  <h3 className="font-semibold text-lg hover:underline" onClick={(e) => { e.stopPropagation(); router.push(`/courses/${course.id}`)}}>{course.title}</h3>
+                                  <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
+                                      <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
+                                      <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
+                                      <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
+                                  </div>
+                                </div>
+                              </div>
+                          </AccordionTrigger>
+
+                          <div className="flex items-center ml-4">
+                            <Button variant="outline" onClick={() => handleManageCourse(course)}>
+                              <Edit className="mr-2 h-4 w-4" /> Edit
+                            </Button>
+                             <AccordionTrigger className="p-2 ml-1 hover:bg-accent rounded-md">
+                                <ChevronDown className="h-5 w-5 transition-transform duration-200" />
+                            </AccordionTrigger>
                           </div>
-                        </div>
-                        <Button className="ml-4" onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>
-                          <Edit className="mr-2 h-4 w-4" /> Manage
-                        </Button>
-                      </AccordionTrigger>
+                       </div>
                       <AccordionContent>
                         <div className="p-4 border-t bg-muted/20">
                           <h4 className="font-semibold text-base mb-2">Course Overview</h4>
@@ -227,34 +235,66 @@ export default function MyCoursesPage() {
             </div>
           )}
           {view === 'table' && (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Course Title</TableHead>
-                  <TableHead>Modules</TableHead>
-                  <TableHead>Lessons</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {courses.map(course => (
-                  <TableRow key={course.id}>
-                    <TableCell className="font-medium">
-                      <Link href={`/courses/${course.id}`} className="hover:underline">{course.title}</Link>
-                    </TableCell>
-                    <TableCell>{course.modules.length}</TableCell>
-                    <TableCell>{course.modules.reduce((acc, m) => acc + m.lessons.length, 0)}</TableCell>
-                    <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
-                    <TableCell className="text-right">
-                      <Button size="sm" onClick={() => handleManageCourse(course)}>
-                        <Edit className="mr-2 h-3 w-3" /> Manage
-                      </Button>
-                    </TableCell>
+             <Accordion type="single" collapsible>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Course Title</TableHead>
+                    <TableHead>Modules</TableHead>
+                    <TableHead>Lessons</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {courses.map(course => (
+                    <>
+                      <TableRow key={course.id}>
+                        <TableCell className="font-medium">
+                          <Link href={`/courses/${course.id}`} className="hover:underline">{course.title}</Link>
+                        </TableCell>
+                        <TableCell>{course.modules.length}</TableCell>
+                        <TableCell>{course.modules.reduce((acc, m) => acc + m.lessons.length, 0)}</TableCell>
+                        <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
+                        <TableCell className="text-right">
+                           <div className="flex justify-end items-center gap-2">
+                            <Button size="sm" onClick={() => handleManageCourse(course)}>
+                                <Edit className="mr-2 h-3 w-3" /> Edit
+                            </Button>
+                             <AccordionTrigger>
+                               <ChevronDown className="h-5 w-5 transition-transform duration-200" />
+                            </AccordionTrigger>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                       <TableRow>
+                          <TableCell colSpan={5} className="p-0">
+                            <AccordionContent>
+                               <div className="p-4 bg-muted/20">
+                                  <h4 className="font-semibold text-base mb-2">Structure</h4>
+                                   <div className="space-y-2">
+                                    {course.modules.map(module => (
+                                      <div key={module.id}>
+                                        <p className="font-medium text-sm">{module.title}</p>
+                                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                                          {module.lessons.map(lesson => (
+                                            <li key={lesson.id} className="text-xs text-muted-foreground">{lesson.title}</li>
+                                          ))}
+                                          {module.lessons.length === 0 && <li className="text-xs text-muted-foreground">No lessons in this module.</li>}
+                                        </ul>
+                                      </div>
+                                    ))}
+                                    {course.modules.length === 0 && <p className="text-sm text-muted-foreground">No modules created yet.</p>}
+                                   </div>
+                                </div>
+                            </AccordionContent>
+                          </TableCell>
+                       </TableRow>
+                    </>
+                  ))}
+                </TableBody>
+              </Table>
+            </Accordion>
           )}
         </CardContent>
       </Card>
@@ -267,12 +307,6 @@ export default function MyCoursesPage() {
         }
       }}>
           <DialogContent className="max-w-7xl h-[95vh]">
-            <DialogHeader>
-                <DialogTitle>Course Editor: {selectedCourse?.title}</DialogTitle>
-                <DialogDescription>
-                    Modify your course settings, structure, and content. Your changes are saved automatically.
-                </DialogDescription>
-            </DialogHeader>
               {selectedCourse && <CourseEditor course={selectedCourse} onSave={handleSaveCourse} onClose={handleCloseEditor} />}
           </DialogContent>
       </Dialog>

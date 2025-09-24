@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { useState } from 'react';
@@ -23,7 +22,7 @@ const savedTemplates: SavedCertificateTemplate[] = [
   { id: 'template-3', name: 'Minimalist Recognition', imageUrl: 'https://picsum.photos/seed/cert3/600/400', imageHint: 'certificate minimal' },
 ];
 
-export function SavedTemplatesGallery({ onSelectTemplate }: { onSelectTemplate: (template: SavedCertificateTemplate) => void }) {
+export function SavedTemplatesGallery({ onSelectTemplate, onBack }: { onSelectTemplate: (template: SavedCertificateTemplate) => void; onBack: () => void; }) {
     return (
         <div className="space-y-4">
              <DialogHeader>
@@ -61,6 +60,9 @@ export function SavedTemplatesGallery({ onSelectTemplate }: { onSelectTemplate: 
                     <p className="text-muted-foreground">No templates saved yet.</p>
                 </div>
             )}
+             <div className="text-right">
+                <Button variant="secondary" onClick={onBack}>Cancel</Button>
+            </div>
         </div>
     );
 }
@@ -173,6 +175,7 @@ const CanvasArea = ({ layers, selectedLayer, onSelectLayer }: { layers: any[], s
             <div className="absolute inset-4 border-2 border-dashed border-red-300/50 pointer-events-none">
                 <span className="absolute -top-5 left-0 text-xs text-red-300/50">Safety Margin</span>
             </div>
+            {/* The scale is to make the large millimeter-based canvas fit the view for the simulation */}
             <div className="w-full h-full relative" style={{ transform: 'scale(0.3)', transformOrigin: 'top left' }}>
                 {layers.map(layer => (
                     <div 
@@ -273,3 +276,5 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
     </div>
   );
 }
+
+    

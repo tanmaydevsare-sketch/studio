@@ -86,3 +86,10 @@ export type Gradebook = {
     completionRate: number;
     students: StudentGrade[];
 }
+
+export type SavedCertificateTemplate = {
+  id: string;
+  name: string;
+  imageUrl: string;
+  imageHint: string;
+}

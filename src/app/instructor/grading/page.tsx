@@ -14,6 +14,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { gradebookData, Gradebook, StudentGrade } from '@/lib/data';
+import type { SavedCertificateTemplate } from '@/lib/types';
+
 
 const submissions = [
   { student: "Alice Johnson", course: "Intro to Web Dev", assignment: "HTML Final Project", submitted: "2 hours ago" },
@@ -142,6 +144,19 @@ function GradebookTabContent() {
 export default function GradingPage() {
   const [isDesignerOpen, setIsDesignerOpen] = React.useState(false);
   const [isTemplateGalleryOpen, setTemplateGalleryOpen] = React.useState(false);
+  const [selectedTemplate, setSelectedTemplate] = React.useState<SavedCertificateTemplate | null>(null);
+  
+  const handleCreateNew = () => {
+    setSelectedTemplate(null);
+    setIsDesignerOpen(true);
+  }
+
+  const handleSelectTemplate = (template: SavedCertificateTemplate) => {
+    setSelectedTemplate(template);
+    setTemplateGalleryOpen(false);
+    setIsDesignerOpen(true);
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
@@ -222,18 +237,11 @@ export default function GradingPage() {
                                </DialogDescription>
                            </DialogHeader>
                            <div className="py-4">
-                            <SavedTemplatesGallery />
+                            <SavedTemplatesGallery onSelectTemplate={handleSelectTemplate} />
                            </div>
                        </DialogContent>
                     </Dialog>
-                     <Dialog open={isDesignerOpen} onOpenChange={setIsDesignerOpen}>
-                        <DialogTrigger asChild>
-                           <Button><PlusCircle className="mr-2 h-4 w-4" />Create New</Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-7xl h-[90vh]">
-                            <CertificateDesigner onClose={() => setIsDesignerOpen(false)} />
-                        </DialogContent>
-                     </Dialog>
+                    <Button onClick={handleCreateNew}><PlusCircle className="mr-2 h-4 w-4" />Create New</Button>
                 </div>
               </CardHeader>
               <CardContent>
@@ -245,8 +253,16 @@ export default function GradingPage() {
             </Card>
         </TabsContent>
       </Tabs>
+      
+      <Dialog open={isDesignerOpen} onOpenChange={setIsDesignerOpen}>
+        <DialogContent className="max-w-7xl h-[90vh]">
+            <CertificateDesigner 
+                key={selectedTemplate?.id || 'new'}
+                template={selectedTemplate}
+                onClose={() => setIsDesignerOpen(false)} 
+            />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
-
-    

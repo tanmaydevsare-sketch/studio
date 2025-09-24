@@ -170,9 +170,9 @@ export default function MyCoursesPage() {
                   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
                   return (
                     <AccordionItem value={course.id} key={course.id} className="border rounded-lg">
-                      <div className="flex items-center p-2 pr-4">
-                        <AccordionTrigger className="flex-1 p-2 hover:no-underline [&>[data-lucide=chevron-down]]:hidden">
-                           <div className="flex items-center gap-4 text-left w-full">
+                      <div className="flex items-center justify-between p-2 pr-4 hover:bg-accent/50 rounded-t-lg">
+                        <AccordionTrigger className="flex-1 p-2 hover:no-underline text-left">
+                           <div className="flex items-center gap-4 w-full">
                             <Image
                                 src={course.imageUrl}
                                 alt={course.title}
@@ -185,10 +185,7 @@ export default function MyCoursesPage() {
                                 <Link
                                     href={`/courses/${course.id}`}
                                     className="font-semibold text-lg hover:underline"
-                                    onClick={(e) => {
-                                        // This click should navigate, not toggle the accordion.
-                                        e.stopPropagation(); 
-                                    }}
+                                    onClick={(e) => e.stopPropagation()}
                                 >
                                     {course.title}
                                 </Link>
@@ -200,17 +197,14 @@ export default function MyCoursesPage() {
                             </div>
                            </div>
                         </AccordionTrigger>
-                        <div className="flex items-center gap-2 ml-auto pl-4">
+                        <div className="flex items-center gap-2 pl-4">
                             <Button onClick={(e) => { e.stopPropagation(); handleManageCourse(course); }}>
                                 <Edit className="mr-2 h-4 w-4" /> Edit
                             </Button>
-                            <AccordionTrigger className="p-2 rounded-md hover:bg-accent hover:text-accent-foreground">
-                                <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                            </AccordionTrigger>
                         </div>
                       </div>
                       <AccordionContent>
-                        <div className="p-4 border-t">
+                        <div className="p-4 border-t bg-muted/20 rounded-b-lg">
                           <h4 className="font-semibold text-base mb-2">Course Overview</h4>
                           <p className="text-sm text-muted-foreground mb-4">{course.description}</p>
                           <h4 className="font-semibold text-base mb-2">Structure</h4>
@@ -222,9 +216,11 @@ export default function MyCoursesPage() {
                                   {module.lessons.map(lesson => (
                                     <li key={lesson.id} className="text-xs text-muted-foreground">{lesson.title}</li>
                                   ))}
+                                  {module.lessons.length === 0 && <li className="text-xs text-muted-foreground">No lessons in this module.</li>}
                                 </ul>
                               </div>
                             ))}
+                            {course.modules.length === 0 && <p className="text-sm text-muted-foreground">No modules created yet.</p>}
                            </div>
                         </div>
                       </AccordionContent>
@@ -275,25 +271,20 @@ export default function MyCoursesPage() {
         </CardContent>
       </Card>
       
-      {selectedCourse && (
-        <Dialog open={isEditDialogOpen} onOpenChange={(open) => {
-          if (!open) {
-            handleCloseEditor();
-          } else {
-            setEditDialogOpen(true);
-          }
-        }}>
-            <DialogContent className="max-w-7xl h-[95vh]">
-                <DialogHeader>
-                    <DialogTitle>Course Editor</DialogTitle>
-                    <DialogDescription>
-                        Editing course: {selectedCourse.title}
-                    </DialogDescription>
-                </DialogHeader>
-                <CourseEditor course={selectedCourse} onSave={handleSaveCourse} onClose={handleCloseEditor} />
-            </DialogContent>
-        </Dialog>
-      )}
+      <Dialog open={isEditDialogOpen} onOpenChange={(open) => {
+        if (!open) {
+          handleCloseEditor();
+        } else {
+          setEditDialogOpen(true);
+        }
+      }}>
+          <DialogContent className="max-w-7xl h-[95vh]">
+              <DialogHeader>
+                  <DialogTitle>Course Editor: {selectedCourse?.title}</DialogTitle>
+              </DialogHeader>
+              {selectedCourse && <CourseEditor course={selectedCourse} onSave={handleSaveCourse} onClose={handleCloseEditor} />}
+          </DialogContent>
+      </Dialog>
 
       <GenerateIdeaDialog 
         open={isGenerateDialogOpen}

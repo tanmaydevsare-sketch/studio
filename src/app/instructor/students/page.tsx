@@ -80,9 +80,7 @@ export default function MyStudentsPage() {
     setAddStudentDialogOpen(false);
   };
 
-  const handleViewProfile = (e: React.MouseEvent, studentName: string) => {
-    e.preventDefault(); 
-    e.stopPropagation();
+  const handleViewProfile = (studentName: string) => {
     alert(`Navigating to profile for ${studentName}.`);
   };
 
@@ -160,10 +158,10 @@ export default function MyStudentsPage() {
             </Dialog>
           </div>
 
-          <Accordion type="single" collapsible className="w-full">
+          <Accordion type="single" collapsible className="w-full space-y-2">
             {students.map(student => (
-              <AccordionItem value={student.email} key={student.email}>
-                <div className="flex items-center w-full p-2 rounded-lg hover:bg-accent/50">
+              <AccordionItem value={student.email} key={student.email} className="border rounded-lg hover:bg-accent/50">
+                <div className="flex items-center w-full p-2 pr-4">
                   <AccordionTrigger className="flex-grow p-2 hover:no-underline">
                     <div className="flex items-center gap-4 text-left">
                         <Avatar className="h-10 w-10">
@@ -171,18 +169,18 @@ export default function MyStudentsPage() {
                             <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div>
-                            <a href="#" onClick={(e) => handleViewProfile(e, student.name)} className="font-medium hover:underline">{student.name}</a>
+                            <span onClick={(e) => { e.stopPropagation(); handleViewProfile(student.name); }} className="font-medium hover:underline cursor-pointer">{student.name}</span>
                             <p className="text-sm text-muted-foreground">{student.email}</p>
                         </div>
                     </div>
                   </AccordionTrigger>
-                  <div className="flex gap-2 ml-4 pr-2">
+                  <div className="flex items-center gap-2 ml-4 flex-shrink-0">
                       <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleSendMessage(e, student.name)}><Mail className="h-4 w-4" /></Button>
                       <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleCopyLink(e, student.name)}><LinkIcon className="h-4 w-4" /></Button>
                   </div>
                 </div>
                 <AccordionContent>
-                  <div className="p-4 bg-muted/50 rounded-b-lg space-y-4 ml-12 border-l-2 border-primary/20">
+                  <div className="p-4 bg-muted/20 rounded-b-lg space-y-4 ml-12 border-l-2 border-primary/20">
                     <h4 className="font-semibold">Course Progress</h4>
                     {student.courses.length > 0 ? student.courses.map(course => (
                         <div key={course.name}>

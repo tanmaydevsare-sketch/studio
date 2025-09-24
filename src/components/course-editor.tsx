@@ -37,32 +37,34 @@ const defaultGamificationSettings = {
 
 
 export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseEditorProps) {
-    const [course, setCourse] = useState<Course>(initialCourse);
+    const [course, setCourse] = useState<Course>(() => produce(initialCourse, draft => {
+        draft.gamification = draft.gamification ?? defaultGamificationSettings;
+        draft.assessments = draft.assessments ?? [];
+    }));
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
     const [activeView, setActiveView] = useState<'tabs' | 'lessonEditor'>('tabs');
     const [isSaving, setIsSaving] = useState(false);
     
     const isNewCourse = initialCourse.id.startsWith('new-');
 
-    useEffect(() => {
-        setCourse(produce(initialCourse, draft => {
-            draft.gamification = draft.gamification || defaultGamificationSettings;
-            draft.assessments = draft.assessments || [];
-        }));
-        setActiveView('tabs');
-        setSelectedLesson(null);
-    }, [initialCourse]);
-
-
-    const debouncedSave = useDebouncedCallback(() => {
+    const debouncedOnSave = useDebouncedCallback(() => {
         setIsSaving(true);
-        setTimeout(() => setIsSaving(false), 1000);
-      }, 300);
+        // Here you would typically call an API to save the course
+        // For now, we just simulate a save with a timeout
+        setTimeout(() => {
+            setIsSaving(false);
+        }, 1000);
+      }, 1000);
 
+
+    useEffect(() => {
+        // Debounce the save function whenever the course state changes
+        debouncedOnSave();
+    }, [course, debouncedOnSave]);
+    
     const handleCourseChange = useCallback((newCourseData: Partial<Course>) => {
         setCourse(prev => ({...prev, ...newCourseData}));
-        debouncedSave();
-    }, [debouncedSave]);
+    }, []);
     
     const handleSaveAndClose = () => {
         onSave(course);
@@ -88,13 +90,11 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                 }
             }
         }));
-        debouncedSave();
-    }, [debouncedSave]);
+    }, []);
 
     const handleModulesChange = useCallback((modules: Module[]) => {
         setCourse(prev => ({...prev, modules}));
-        debouncedSave();
-    }, [debouncedSave]);
+    }, []);
 
 
     return (

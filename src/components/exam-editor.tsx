@@ -113,9 +113,6 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                 };
                 break;
             default:
-                // This will preserve all fields and just change the type,
-                // which might be desired if switching between similar types.
-                // However, the explicit cases above handle cleanup.
                 newQuestion = { ...question, type: newType };
         }
         onQuestionChange(newQuestion);

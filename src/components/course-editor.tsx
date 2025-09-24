@@ -37,43 +37,35 @@ const defaultGamificationSettings = {
 
 
 export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseEditorProps) {
-    const [course, setCourse] = useState<Course>(() => ({
-        ...initialCourse,
-        gamification: initialCourse.gamification || defaultGamificationSettings,
-        assessments: initialCourse.assessments || [],
-    }));
+    const [course, setCourse] = useState<Course>(initialCourse);
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
     const [activeView, setActiveView] = useState<'tabs' | 'lessonEditor'>('tabs');
     const [isSaving, setIsSaving] = useState(false);
-    const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     
     const isNewCourse = initialCourse.id.startsWith('new-');
 
-    // This effect ensures that if a new course is passed in, the editor's state updates.
+    // This effect ensures that if a new course is passed in (e.g. from create to edit), the editor's state updates.
     useEffect(() => {
         setCourse({
             ...initialCourse,
             gamification: initialCourse.gamification || defaultGamificationSettings,
             assessments: initialCourse.assessments || [],
         });
-        // Reset view when the course changes
+        // Reset view when the course prop changes
         setActiveView('tabs');
         setSelectedLesson(null);
     }, [initialCourse]);
 
 
-    const triggerSaveIndicator = useDebouncedCallback(() => {
+    const debouncedSave = useDebouncedCallback(() => {
         setIsSaving(true);
-        if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-        saveTimeoutRef.current = setTimeout(() => {
-            setIsSaving(false);
-        }, 1000);
-    }, 300);
+        setTimeout(() => setIsSaving(false), 1000);
+      }, 300);
 
-    const handleCourseChange = (newCourseData: Partial<Course>) => {
+    const handleCourseChange = useCallback((newCourseData: Partial<Course>) => {
         setCourse(prev => ({...prev, ...newCourseData}));
-        triggerSaveIndicator();
-    }
+        debouncedSave();
+    }, [debouncedSave]);
     
     const handleSaveAndClose = () => {
         onSave(course);
@@ -99,13 +91,13 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                 }
             }
         }));
-        triggerSaveIndicator();
-    }, [triggerSaveIndicator]);
+        debouncedSave();
+    }, [debouncedSave]);
 
     const handleModulesChange = useCallback((modules: Module[]) => {
         setCourse(prev => ({...prev, modules}));
-        triggerSaveIndicator();
-    }, [triggerSaveIndicator]);
+        debouncedSave();
+    }, [debouncedSave]);
 
 
     return (
@@ -142,7 +134,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             <div className="h-full overflow-y-auto pr-2">
                                 <CourseSetup 
                                     course={course} 
-                                    onCourseChange={(data) => handleCourseChange(data)} 
+                                    onCourseChange={handleCourseChange} 
                                 />
                             </div>
                         </TabsContent>

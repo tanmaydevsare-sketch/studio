@@ -158,7 +158,12 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
         if (editingModuleId) {
             const updatedModule = newModules.find(m => m.id === editingModuleId);
             if (updatedModule) setSelectedModule(updatedModule);
+        } else if (selectedModule) {
+            // Ensure the selected module is the updated one if a lesson within it was edited
+            const updatedSelectedModule = newModules.find(m => m.id === selectedModule.id);
+            if (updatedSelectedModule) setSelectedModule(updatedSelectedModule);
         }
+
 
         cancelEditing();
     };

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -112,6 +113,9 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                 };
                 break;
             default:
+                // This will preserve all fields and just change the type,
+                // which might be desired if switching between similar types.
+                // However, the explicit cases above handle cleanup.
                 newQuestion = { ...question, type: newType };
         }
         onQuestionChange(newQuestion);
@@ -148,7 +152,7 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                         <Label>Correct Answer</Label>
                         <RadioGroup
                             value={String(question.answer)}
-                            onValueChange={(val) => onQuestionChange(produce(question, draft => { draft.answer = val === 'true' }))}
+                            onValueChange={(val) => onQuestionChange(produce(question, draft => { if(draft.type === 'true-false') { draft.answer = val === 'true' } }))}
                             className="flex gap-4 mt-2"
                         >
                             <div className="flex items-center space-x-2">
@@ -456,3 +460,4 @@ export default function ExamEditor({ exam, onSave, onClose }: {
     )
 
     
+}

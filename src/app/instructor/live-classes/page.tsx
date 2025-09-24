@@ -4,18 +4,9 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Video, PlusCircle, History, BarChart, Upload, Tv, VideoOff } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import { Video, PlusCircle, History, BarChart, Upload, Tv } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import React, { useEffect, useRef, useState } from 'react';
-import { useToast } from '@/components/ui/use-toast';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { LiveVideoDialog } from '@/components/live-video-dialog';
 
 
 const upcomingClasses = [
@@ -27,79 +18,6 @@ const pastClasses = [
     { title: "Intro to Flexbox", date: "Last Monday" },
     { title: "JavaScript Promises", date: "Last Wednesday" },
 ]
-
-function LiveVideoDialog({ children, title }: { children: React.ReactNode, title: string }) {
-    const videoRef = useRef<HTMLVideoElement>(null);
-    const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-    const { toast } = useToast();
-    const [isOpen, setIsOpen] = useState(false);
-
-    useEffect(() => {
-        let stream: MediaStream;
-
-        const getCameraPermission = async () => {
-            if (typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-                setHasCameraPermission(false);
-                return;
-            }
-
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                setHasCameraPermission(true);
-                if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
-                }
-            } catch (error) {
-                console.error('Error accessing camera:', error);
-                setHasCameraPermission(false);
-                toast({
-                    variant: 'destructive',
-                    title: 'Camera Access Denied',
-                    description: 'Please enable camera permissions in your browser settings to use this app.',
-                });
-            }
-        };
-
-        if (isOpen) {
-          getCameraPermission();
-        }
-
-        return () => {
-            if (stream) {
-                stream.getTracks().forEach(track => track.stop());
-            }
-        };
-    }, [isOpen, toast]);
-
-
-    return (
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogTrigger asChild>
-                {children}
-            </DialogTrigger>
-            <DialogContent className="max-w-4xl p-0">
-                <DialogHeader className="p-4 border-b">
-                    <DialogTitle>{title}</DialogTitle>
-                </DialogHeader>
-                <div className="aspect-video bg-black flex items-center justify-center relative">
-                    <video ref={videoRef} className="w-full h-full" autoPlay muted playsInline />
-                    {hasCameraPermission === false && (
-                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
-                            <Alert variant="destructive" className="max-w-md">
-                                <VideoOff className="h-4 w-4" />
-                                <AlertTitle>Camera permission denied</AlertTitle>
-                                <AlertDescription>
-                                    Please enable camera permissions in your browser settings to use the live video feature.
-                                </AlertDescription>
-                            </Alert>
-                        </div>
-                    )}
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
 
 export default function LiveClassesPage() {
   return (

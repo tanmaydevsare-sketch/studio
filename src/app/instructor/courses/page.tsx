@@ -215,8 +215,8 @@ export default function MyCoursesPage() {
                     <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
-                <TableBody asChild>
-                    <Accordion type="single" collapsible>
+                 <Accordion type="single" collapsible asChild>
+                    <TableBody>
                         {courses.map(course => (
                             <AccordionItem value={course.id} asChild key={course.id}>
                                 <>
@@ -264,8 +264,8 @@ export default function MyCoursesPage() {
                                 </>
                             </AccordionItem>
                         ))}
-                    </Accordion>
-                </TableBody>
+                    </TableBody>
+                </Accordion>
             </Table>
           )}
         </CardContent>
@@ -279,10 +279,10 @@ export default function MyCoursesPage() {
         }
       }}>
         <DialogContent className="max-w-7xl h-[95vh]">
-          <DialogHeader>
+           <DialogHeader>
             <DialogTitle>Course Editor</DialogTitle>
           </DialogHeader>
-          {selectedCourse && (
+          {isEditDialogOpen && selectedCourse && (
             <CourseEditor 
                 key={selectedCourse.id}
                 course={selectedCourse} 

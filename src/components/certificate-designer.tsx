@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
-import { Card, CardContent } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { PlusCircle, Text, Image as ImageIcon, Square, Circle, Star, ArrowUpRight, Minus, MousePointer, Layers, Undo, Redo, BringToFront, SendToBack, AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { Label } from './ui/label';
@@ -284,3 +284,5 @@ export function CertificateDesigner({ onClose }: { onClose: () => void }) {
     </div>
   );
 }
+
+    

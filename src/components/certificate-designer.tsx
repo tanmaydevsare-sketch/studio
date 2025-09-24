@@ -5,9 +5,9 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
-import { PlusCircle, Text, Image as ImageIcon, Square, Circle, Star, ArrowUpRight, Minus, MousePointer, Layers, Undo, Redo, BringToFront, SendToBack, AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
+import { PlusCircle, Text, Image as ImageIcon, Square, Circle, Star, ArrowUpRight, Minus, MousePointer, Layers, Undo, Redo, BringToFront, SendToBack, AlignLeft, AlignCenter, AlignRight, Save, X } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { Label } from './ui/label';
 import { Input } from './ui/input';
@@ -33,7 +33,7 @@ function DesignerToolbar({ onAddElement }: { onAddElement: (type: string) => voi
     return (
         <Card className="flex flex-col h-full">
             <CardHeader className="p-2 border-b">
-                <CardTitle className="text-base text-center">Toolbox</CardTitle>
+                <CardTitle className="text-sm text-center">Toolbox</CardTitle>
             </CardHeader>
             <CardContent className="p-2 grid grid-cols-2 gap-2">
                 {tools.map(tool => (
@@ -47,11 +47,29 @@ function DesignerToolbar({ onAddElement }: { onAddElement: (type: string) => voi
     )
 }
 
-function DesignerPropertiesPanel({ selectedLayer }: { selectedLayer: any | null }) {
+function LayersPanel({ layers, selectedLayer, onSelectLayer }: { layers: any[], selectedLayer: any | null, onSelectLayer: (layer: any) => void }) {
+    return (
+        <Card className="flex-grow">
+            <CardHeader className="p-2 border-b"><CardTitle className="text-sm text-center">Layers</CardTitle></CardHeader>
+            <ScrollArea className="h-48">
+                <CardContent className="p-1 space-y-1">
+                    {layers.map(layer => (
+                        <div key={layer.id} className={cn("p-2 text-xs border-l-2 cursor-pointer", selectedLayer?.id === layer.id ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-muted/50')} onClick={() => onSelectLayer(layer)}>
+                            <span className="capitalize font-medium">{layer.type}</span>
+                        </div>
+                    ))}
+                     {layers.length === 0 && <p className="text-center text-xs text-muted-foreground p-4">No layers yet.</p>}
+                </CardContent>
+            </ScrollArea>
+        </Card>
+    )
+}
+
+function PropertiesPanel({ selectedLayer }: { selectedLayer: any | null }) {
     return (
         <Card className="h-full">
             <CardHeader className="p-2 border-b">
-                <CardTitle className="text-base text-center">Properties</CardTitle>
+                <CardTitle className="text-sm text-center">Properties</CardTitle>
             </CardHeader>
             <CardContent className="p-4">
                 {selectedLayer ? (
@@ -111,14 +129,14 @@ function DesignerPropertiesPanel({ selectedLayer }: { selectedLayer: any | null 
     );
 }
 
-function CanvaPlaceholder({ layers, selectedLayer, onSelectLayer }: { layers: any[], selectedLayer: any, onSelectLayer: (layer: any) => void }) {
+function CanvasArea({ layers, selectedLayer, onSelectLayer }: { layers: any[], selectedLayer: any, onSelectLayer: (layer: any) => void }) {
     return (
-        <div className="w-full h-full bg-muted/50 flex flex-col items-center justify-center p-4 rounded-lg relative overflow-hidden">
+        <div className="w-full h-full bg-muted/50 flex flex-col items-center justify-center p-4 rounded-lg relative overflow-auto">
             {/* Main Canvas */}
-            <div className="w-[420mm] h-[297mm] max-w-full max-h-full bg-white shadow-lg relative scale-[0.2] sm:scale-[0.3] md:scale-[0.4] lg:scale-[0.5] origin-center">
+            <div className="w-[420mm] h-[297mm] bg-white shadow-lg relative flex-shrink-0 origin-center my-auto">
                  {/* Bleed and Safety Margins */}
-                <div className="absolute inset-[8mm] border border-dashed border-blue-400" />
-                <div className="absolute inset-[12mm] border border-dashed border-green-500" />
+                <div className="absolute inset-[8mm] border border-dashed border-blue-400 pointer-events-none" />
+                <div className="absolute inset-[12mm] border border-dashed border-green-500 pointer-events-none" />
 
                 {/* Render Layers */}
                 {layers.map(layer => (
@@ -150,36 +168,19 @@ function CanvaPlaceholder({ layers, selectedLayer, onSelectLayer }: { layers: an
     )
 }
 
-function DesignerHeader() {
+function DesignerHeader({ onClose }: { onClose: () => void; }) {
     return (
-        <div className="flex items-center justify-between p-1 border-b bg-muted/20">
-            <div className="flex items-center gap-1">
-                <Select defaultValue="a4-landscape">
-                    <SelectTrigger className="h-8 w-auto text-xs"><SelectValue/></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="a4-landscape">A4 Landscape</SelectItem>
-                        <SelectItem value="a4-portrait">A4 Portrait</SelectItem>
-                        <SelectItem value="us-letter-landscape">US Letter Landscape</SelectItem>
-                         <SelectItem value="us-letter-portrait">US Letter Portrait</SelectItem>
-                    </SelectContent>
-                </Select>
-                <span className="text-xs text-muted-foreground">420 x 297 mm</span>
+        <div className="flex items-center justify-between p-2 border-b bg-muted/20">
+             <div className="flex items-center gap-2">
+                <h3 className="font-semibold text-lg">Certificate Designer</h3>
             </div>
             <div className="flex items-center gap-1">
                 <Button variant="ghost" size="icon" className="h-8 w-8"><Undo /></Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8"><Redo /></Button>
             </div>
             <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">Zoom:</span>
-                 <Select defaultValue="50">
-                    <SelectTrigger className="h-8 w-[80px] text-xs"><SelectValue/></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="25">25%</SelectItem>
-                        <SelectItem value="50">50%</SelectItem>
-                        <SelectItem value="75">75%</SelectItem>
-                        <SelectItem value="100">100%</SelectItem>
-                    </SelectContent>
-                </Select>
+                <Button variant="secondary" onClick={onClose}>Cancel</Button>
+                <Button onClick={onClose}><Save className="mr-2 h-4 w-4" />Save Template</Button>
             </div>
         </div>
     )
@@ -245,44 +246,28 @@ export function CertificateDesigner({ onClose }: { onClose: () => void }) {
   
   return (
     <div className="flex flex-col h-full bg-background">
-        <DialogHeader className="p-4">
-            <DialogTitle>Certificate Designer</DialogTitle>
-        </DialogHeader>
-        <DesignerHeader />
-        <div className="flex-grow grid grid-cols-[80px_1fr_280px] gap-2 p-2 overflow-hidden">
-            {/* Left Toolbar */}
+        <DesignerHeader onClose={onClose} />
+        <div className="flex-grow grid grid-cols-[240px_1fr_280px] gap-2 p-2 overflow-hidden">
+            {/* Left Panels */}
             <div className="flex flex-col gap-2">
                 <DesignerToolbar onAddElement={addElement} />
-                <Card className="flex-grow">
-                    <CardHeader className="p-2 border-b"><CardTitle className="text-base text-center">Layers</CardTitle></CardHeader>
-                    <ScrollArea className="h-48">
-                        <CardContent className="p-1 space-y-1">
-                            {layers.map(layer => (
-                                <div key={layer.id} className={cn("p-2 text-xs border-l-2 cursor-pointer", selectedLayer?.id === layer.id ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-muted/50')} onClick={() => setSelectedLayer(layer)}>
-                                    <span className="capitalize font-medium">{layer.type}</span>
-                                </div>
-                            ))}
-                        </CardContent>
-                    </ScrollArea>
-                </Card>
+                <LayersPanel layers={layers} selectedLayer={selectedLayer} onSelectLayer={setSelectedLayer} />
             </div>
 
             {/* Center Canvas */}
             <div className="bg-muted rounded-lg flex items-center justify-center overflow-auto">
-                <CanvaPlaceholder layers={layers} selectedLayer={selectedLayer} onSelectLayer={setSelectedLayer} />
+                <CanvasArea layers={layers} selectedLayer={selectedLayer} onSelectLayer={setSelectedLayer} />
             </div>
 
             {/* Right Properties Panel */}
             <ScrollArea>
-                <DesignerPropertiesPanel selectedLayer={selectedLayer}/>
+                <PropertiesPanel selectedLayer={selectedLayer}/>
             </ScrollArea>
-        </div>
-        <div className="flex-shrink-0 flex justify-end gap-2 p-4 border-t">
-            <Button variant="secondary" onClick={onClose}>Cancel</Button>
-            <Button onClick={onClose}>Save Template</Button>
         </div>
     </div>
   );
 }
+
+    
 
     

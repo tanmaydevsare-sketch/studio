@@ -38,20 +38,22 @@ interface CourseBuilderProps {
 }
 
 export function CourseBuilder({ course, onSelectLesson, onModulesChange }: CourseBuilderProps) {
-    const modules = course.modules;
+    const { modules } = course;
     const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
     const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
     const [editingValue, setEditingValue] = useState('');
     const [selectedModule, setSelectedModule] = useState<Module | null>(null);
 
     useEffect(() => {
-        if (course.modules.length > 0 && !selectedModule) {
-            setSelectedModule(course.modules[0]);
+        if (modules.length > 0 && !selectedModule) {
+            setSelectedModule(modules[0]);
         } else if (selectedModule) {
-            const stillExists = course.modules.find(m => m.id === selectedModule.id);
-            setSelectedModule(stillExists || course.modules[0] || null);
+            const stillExists = modules.find(m => m.id === selectedModule.id);
+            setSelectedModule(stillExists || modules[0] || null);
+        } else {
+            setSelectedModule(modules[0] || null);
         }
-    }, [course.modules, selectedModule]);
+    }, [modules, selectedModule]);
 
 
     const handleAddModule = () => {

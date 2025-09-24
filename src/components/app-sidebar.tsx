@@ -183,7 +183,7 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter className="p-2">
          <Separator className="my-2 bg-sidebar-border" />
-         <div className="flex items-center gap-3 p-2 group-data-[collapsible=icon]:justify-center">
+         <div className="flex items-center gap-3 p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:h-12">
             <Avatar className="h-9 w-9">
               <AvatarImage src="https://picsum.photos/seed/user-avatar/100/100" alt="User" />
               <AvatarFallback>{currentRole ? currentRole.charAt(0) : 'U'}</AvatarFallback>

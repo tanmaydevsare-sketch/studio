@@ -5,7 +5,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookCheck, CircleDotDashed, Verified, LineChart, Users, Percent, MessageSquare, ChevronRight, Download, PlusCircle } from 'lucide-react';
+import { BookCheck, CircleDotDashed, Verified, LineChart, Users, Percent, MessageSquare, Download, PlusCircle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { CertificateDesigner, SavedTemplatesGallery } from '@/components/certificate-designer';
@@ -142,19 +142,25 @@ function GradebookTabContent() {
 }
 
 export default function GradingPage() {
-  const [isDesignerOpen, setIsDesignerOpen] = React.useState(false);
-  const [isTemplateGalleryOpen, setTemplateGalleryOpen] = React.useState(false);
+  const [designerOpen, setDesignerOpen] = React.useState(false);
+  const [designerContent, setDesignerContent] = React.useState<'gallery' | 'designer'>('designer');
   const [selectedTemplate, setSelectedTemplate] = React.useState<SavedCertificateTemplate | null>(null);
-  
+
   const handleCreateNew = () => {
     setSelectedTemplate(null);
-    setIsDesignerOpen(true);
+    setDesignerContent('designer');
+    setDesignerOpen(true);
+  }
+  
+  const handleOpenGallery = () => {
+      setSelectedTemplate(null);
+      setDesignerContent('gallery');
+      setDesignerOpen(true);
   }
 
   const handleSelectTemplate = (template: SavedCertificateTemplate) => {
     setSelectedTemplate(template);
-    setTemplateGalleryOpen(false);
-    setIsDesignerOpen(true);
+    setDesignerContent('designer');
   }
 
   return (
@@ -225,22 +231,7 @@ export default function GradingPage() {
                   </CardDescription>
                 </div>
                 <div className="flex gap-2">
-                    <Dialog open={isTemplateGalleryOpen} onOpenChange={setTemplateGalleryOpen}>
-                       <DialogTrigger asChild>
-                           <Button variant="secondary">Use a Template</Button>
-                       </DialogTrigger>
-                       <DialogContent className="max-w-4xl">
-                           <DialogHeader>
-                               <DialogTitle>Select a Template</DialogTitle>
-                               <DialogDescription>
-                                   Choose a pre-made template to get started quickly.
-                               </DialogDescription>
-                           </DialogHeader>
-                           <div className="py-4">
-                            <SavedTemplatesGallery onSelectTemplate={handleSelectTemplate} />
-                           </div>
-                       </DialogContent>
-                    </Dialog>
+                    <Button variant="secondary" onClick={handleOpenGallery}>Use a Template</Button>
                     <Button onClick={handleCreateNew}><PlusCircle className="mr-2 h-4 w-4" />Create New</Button>
                 </div>
               </CardHeader>
@@ -254,13 +245,17 @@ export default function GradingPage() {
         </TabsContent>
       </Tabs>
       
-      <Dialog open={isDesignerOpen} onOpenChange={setIsDesignerOpen}>
+      <Dialog open={designerOpen} onOpenChange={setDesignerOpen}>
         <DialogContent className="max-w-7xl h-[90vh]">
-            <CertificateDesigner 
-                key={selectedTemplate?.id || 'new'}
-                template={selectedTemplate}
-                onClose={() => setIsDesignerOpen(false)} 
-            />
+            {designerContent === 'gallery' ? (
+                 <SavedTemplatesGallery onSelectTemplate={handleSelectTemplate} />
+            ) : (
+                <CertificateDesigner 
+                    key={selectedTemplate?.id || 'new'}
+                    template={selectedTemplate}
+                    onClose={() => setDesignerOpen(false)} 
+                />
+            )}
         </DialogContent>
       </Dialog>
     </div>

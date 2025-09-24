@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { ScrollArea } from './ui/scroll-area';
 import { cn } from '@/lib/utils';
 import type { SavedCertificateTemplate } from '@/lib/types';
+import { DialogHeader, DialogTitle, DialogDescription } from './ui/dialog';
 
 
 const savedTemplates: SavedCertificateTemplate[] = [
@@ -25,7 +26,13 @@ const savedTemplates: SavedCertificateTemplate[] = [
 export function SavedTemplatesGallery({ onSelectTemplate }: { onSelectTemplate: (template: SavedCertificateTemplate) => void }) {
     return (
         <div className="space-y-4">
-             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+             <DialogHeader>
+               <DialogTitle>Select a Template</DialogTitle>
+               <DialogDescription>
+                   Choose a pre-made template to get started quickly.
+               </DialogDescription>
+            </DialogHeader>
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-4">
                 {savedTemplates.map(template => (
                     <Card key={template.id} className="group cursor-pointer hover:shadow-lg transition-shadow" onClick={() => onSelectTemplate(template)}>
                         <CardContent className="p-0">
@@ -159,10 +166,13 @@ const PropertiesPanel = ({ selectedLayer }: { selectedLayer: any | null }) => (
 const CanvasArea = ({ layers, selectedLayer, onSelectLayer }: { layers: any[], selectedLayer: any | null, onSelectLayer: (layer: any) => void }) => (
     <div className="h-full w-full bg-muted flex items-center justify-center p-8 rounded-lg overflow-auto">
         <div 
-            className="bg-white shadow-lg relative flex-shrink-0" 
-            style={{ width: '210mm', height: '297mm' }} // A4 aspect ratio
+            className="bg-white shadow-lg relative flex-shrink-0"
+            style={{ width: '210mm', height: '297mm', maxWidth: '100%', maxHeight: '100%', aspectRatio: '210/297' }}
             onClick={() => onSelectLayer(null)}
         >
+            <div className="absolute inset-4 border-2 border-dashed border-red-300/50 pointer-events-none">
+                <span className="absolute -top-5 left-0 text-xs text-red-300/50">Safety Margin</span>
+            </div>
             <div className="w-full h-full relative" style={{ transform: 'scale(0.3)', transformOrigin: 'top left' }}>
                 {layers.map(layer => (
                     <div 

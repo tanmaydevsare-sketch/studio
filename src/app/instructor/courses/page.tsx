@@ -204,20 +204,21 @@ export default function MyCoursesPage() {
             </div>
           )}
           {view === 'table' && (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Course Title</TableHead>
-                  <TableHead>Modules</TableHead>
-                  <TableHead>Lessons</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {courses.map(course => (
-                  <Accordion asChild type="single" collapsible key={course.id}>
-                    <AccordionItem value={course.id}>
+             <Accordion type="single" collapsible asChild>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Course Title</TableHead>
+                      <TableHead>Modules</TableHead>
+                      <TableHead>Lessons</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead className="text-right w-[150px]">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  {courses.map(course => (
+                  <TableBody key={course.id}>
+                    <AccordionItem value={course.id} asChild>
+                      <>
                         <TableRow>
                           <TableCell className="font-medium">
                             <Link href={`/courses/${course.id}`} className="hover:underline">{course.title}</Link>
@@ -259,11 +260,12 @@ export default function MyCoursesPage() {
                             </AccordionContent>
                           </TableCell>
                         </TableRow>
+                      </>
                     </AccordionItem>
-                  </Accordion>
-                ))}
-              </TableBody>
-            </Table>
+                  </TableBody>
+                  ))}
+                </Table>
+             </Accordion>
           )}
         </CardContent>
       </Card>

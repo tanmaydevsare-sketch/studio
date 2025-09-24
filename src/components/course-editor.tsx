@@ -5,7 +5,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { Course, Lesson, Module } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CourseSetup } from '@/components/course-setup';
 import { CourseBuilder } from '@/components/course-builder';
@@ -188,16 +188,18 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                 )}
             </div>
 
-            <DialogFooter className="border-t pt-4">
-                 <div className="flex-1 text-left text-sm text-muted-foreground">
+            <div className="flex-shrink-0 border-t pt-4 flex justify-between items-center">
+                 <div className="text-sm text-muted-foreground">
                     {isSaving && 'Saving...'}
                 </div>
-                <Button variant="secondary" onClick={onClose}>Cancel</Button>
-                <Button onClick={handleSaveAndClose}>
-                    <Save className="mr-2 h-4 w-4" />
-                    {isNewCourse ? 'Create Course' : 'Save and Close'}
-                </Button>
-            </DialogFooter>
+                <div className="flex gap-2">
+                    <Button variant="secondary" onClick={onClose}>Cancel</Button>
+                    <Button onClick={handleSaveAndClose}>
+                        <Save className="mr-2 h-4 w-4" />
+                        {isNewCourse ? 'Create Course' : 'Save and Close'}
+                    </Button>
+                </div>
+            </div>
         </div>
     );
 }

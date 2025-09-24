@@ -54,7 +54,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
             const stillExists = course.modules.find(m => m.id === selectedModule.id);
             setSelectedModule(stillExists || course.modules[0] || null);
         }
-    }, [course.modules]);
+    }, [course.modules, selectedModule]);
 
 
     const handleAddModule = () => {

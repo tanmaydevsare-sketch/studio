@@ -13,7 +13,6 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
-import { DialogTrigger } from './ui/dialog';
 
 const savedTemplates: SavedCertificateTemplate[] = [
   { id: 'template-1', name: 'Modern Completion', imageUrl: 'https://picsum.photos/seed/cert1/600/400', imageHint: 'certificate modern' },
@@ -21,7 +20,7 @@ const savedTemplates: SavedCertificateTemplate[] = [
   { id: 'template-3', name: 'Minimalist Recognition', imageUrl: 'https://picsum.photos/seed/cert3/600/400', imageHint: 'certificate minimal' },
 ];
 
-export function SavedTemplatesGallery({ onSelectTemplate }: { onSelectTemplate: (template: SavedCertificateTemplate) => void; onBack?: () => void; }) {
+export function SavedTemplatesGallery({ onSelectTemplate, onBack }: { onSelectTemplate: (template: SavedCertificateTemplate) => void; onBack: () => void; }) {
     return (
         <ScrollArea className="h-full">
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6">
@@ -51,6 +50,7 @@ export function SavedTemplatesGallery({ onSelectTemplate }: { onSelectTemplate: 
             {savedTemplates.length === 0 && (
                 <div className="text-center py-20 border-dashed border-2 rounded-lg m-6">
                     <p className="text-muted-foreground">No templates saved yet.</p>
+                    <Button variant="link" onClick={onBack}>Back to Designer</Button>
                 </div>
             )}
         </ScrollArea>
@@ -249,7 +249,7 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
       </header>
 
       <div className="flex-grow grid grid-cols-[auto_1fr_280px] overflow-hidden">
-        <aside className="flex-shrink-0 border-r bg-muted/30">
+        <aside className="flex-shrink-0 bg-muted/30">
             <DesignerToolbar onAddElement={addElement} />
         </aside>
         

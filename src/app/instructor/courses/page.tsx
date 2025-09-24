@@ -182,7 +182,7 @@ export default function MyCoursesPage() {
                                   data-ai-hint={course.imageHint}
                                 />
                                 <div className="flex-1">
-                                  <h3 className="font-semibold text-lg hover:underline" onClick={(e) => { e.stopPropagation(); router.push(`/courses/${course.id}`)}}>{course.title}</h3>
+                                  <Link href={`/courses/${course.id}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-lg hover:underline">{course.title}</Link>
                                   <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
                                       <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
                                       <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
@@ -306,9 +306,15 @@ export default function MyCoursesPage() {
           setEditDialogOpen(true);
         }
       }}>
-          <DialogContent className="max-w-7xl h-[95vh]">
-              {selectedCourse && <CourseEditor course={selectedCourse} onSave={handleSaveCourse} onClose={handleCloseEditor} />}
-          </DialogContent>
+        <DialogContent className="max-w-7xl h-[95vh]">
+          <DialogHeader>
+            <DialogTitle>Edit Course</DialogTitle>
+            <DialogDescription>
+              Modify your course details, structure, and settings.
+            </DialogDescription>
+          </DialogHeader>
+          {selectedCourse && <CourseEditor course={selectedCourse} onSave={handleSaveCourse} onClose={handleCloseEditor} />}
+        </DialogContent>
       </Dialog>
 
       <GenerateIdeaDialog 

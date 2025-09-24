@@ -1,0 +1,76 @@
+diff --git a/node_modules/react-quill/lib/component.js b/node_modules/react-quill/lib/component.js
+index 4757I45..2de8I21 100644
+--- a/node_modules/react-quill/lib/component.js
++++ b/node_modules/react-quill/lib/component.js
+@@ -2,7 +2,7 @@
+ 'use strict';
+ 
+ var React = require('react');
+-var ReactDOM = require('react-dom');
++// var ReactDOM = require('react-dom');
+ var Quill = require('quill');
+ var PropTypes = require('prop-types');
+ var isEqual = require('lodash/isEqual');
+@@ -291,7 +291,7 @@
+ 	},
+ 
+ 	getEditor: function getEditor() {
+-		return this.editor;
++		return this.editor.current;
+ 	},
+ 
+ 	getEditingArea: function getEditingArea() {
+@@ -321,7 +321,7 @@
+ 	 * a string of HTML, but it can be anything Quill supports.
+ 	 */
+ 	setEditorContents: function setEditorContents(value) {
+-		var editor = this.getEditor();
++		var editor = this.editor;
+ 		var range = this.getEditorSelection();
+ 		var newContents = this.valueToDelta(value);
+ 		var delta = new Delta(editor.getContents());
+@@ -338,7 +338,7 @@
+ 	 * a string of HTML, but it can be anything Quill supports.
+ 	 */
+ 	setEditorSelection: function setEditorSelection(value, source) {
+-		var editor = this.getEditor();
++		var editor = this.editor;
+ 		var range = this.getEditorSelection();
+ 		var newRange = this.valueToRange(value);
+ 		if (!newRange) return;
+@@ -352,7 +352,7 @@
+ 	 * can be `null` to represent no selection.
+ 	 */
+ 	setEditorTabIndex: function setEditorTabIndex(tabIndex) {
+-		var editor = this.getEditor();
++		var editor = this.editor;
+ 		editor.root.setAttribute('tabindex', tabIndex);
+ 	},
+ 
+@@ -363,7 +363,7 @@
+ 	 * the editor is disabled (`this.props.readOnly = true`).
+ 	 */
+ 	setEditorReadOnly: function setEditorReadOnly(value) {
+-		var editor = this.getEditor();
++		var editor = this.editor;
+ 		if (value) {
+ 			editor.disable();
+ 		} else {
+@@ -403,7 +403,7 @@
+ 	/*
+ 	Call focus() on the editor container.
+ 	*/
+-	focus: function focus() {
++	focus: function focus() { // eslint-disable-line react/no-deprecated
+ 		var editor = this.getEditor();
+ 		var editingArea = this.getEditingArea();
+ 		if (editor.hasFocus()) return;
+@@ -414,7 +414,7 @@
+ 	/*
+ 	Call blur() on the editor container.
+ 	*/
+-	blur: function blur() {
++	blur: function blur() { // eslint-disable-line react/no-deprecated
+ 		var editor = this.getEditor();
+ 		if (!editor.hasFocus()) return;
+ 		editor.blur();

@@ -35,7 +35,7 @@ const initialLayers = [
 
 // Components
 
-export function SavedTemplatesGallery({ onSelectTemplate, onBack }: { onSelectTemplate: (template: SavedCertificateTemplate) => void; onBack?: () => void; }) {
+export function SavedTemplatesGallery({ onSelectTemplate }: { onSelectTemplate: (template: SavedCertificateTemplate) => void; }) {
     return (
         <ScrollArea className="h-full">
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6">
@@ -310,7 +310,13 @@ const LayersPanel = ({layers}: {layers: any[]}) => {
 
 
 export function CertificateDesigner({ onClose, template }: { onClose: () => void, template?: SavedCertificateTemplate | null }) {
-  const [layers, setLayers] = useState<any[]>(template ? [] : initialLayers);
+  const [layers, setLayers] = useState<any[]>(() => {
+    if (template) {
+      // In a real app, you would fetch template layers. For now, reset to initial.
+      return initialLayers;
+    }
+    return initialLayers;
+  });
   const [selectedLayer, setSelectedLayer] = useState<any | null>(layers[0] || null);
 
   useEffect(() => {
@@ -323,7 +329,7 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
   }, [template]);
 
   const addElement = (type: string) => {
-      setLayers(produce(draft => {
+      setLayers(produce((draft) => {
         const newLayer = {
             id: `${type}-${Date.now()}`,
             type,
@@ -382,7 +388,5 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
     </div>
   );
 }
-
-    
 
     

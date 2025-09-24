@@ -170,7 +170,7 @@ export default function MyCoursesPage() {
                   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
                   return (
                     <AccordionItem value={course.id} key={course.id} className="border rounded-lg bg-background">
-                       <div className="flex items-center p-4">
+                       <div className="flex items-center justify-between p-4">
                           <AccordionTrigger className="flex-1 text-left hover:no-underline p-0">
                               <div className="flex items-center gap-4 flex-1">
                                 <Image
@@ -196,7 +196,7 @@ export default function MyCoursesPage() {
                             <Button variant="outline" onClick={() => handleManageCourse(course)}>
                               <Edit className="mr-2 h-4 w-4" /> Edit
                             </Button>
-                             <AccordionTrigger className="p-2 ml-1 hover:bg-accent rounded-md">
+                             <AccordionTrigger className="p-2 ml-1 hover:bg-accent rounded-md [&[data-state=open]>svg]:rotate-180">
                                 <ChevronDown className="h-5 w-5 transition-transform duration-200" />
                             </AccordionTrigger>
                           </div>

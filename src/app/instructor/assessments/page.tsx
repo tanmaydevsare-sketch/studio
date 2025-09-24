@@ -9,7 +9,7 @@ import type { Assessment } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -128,8 +128,10 @@ export default function AssessmentsPage() {
                     </TableCell>
                     <TableCell>{exam.questions.length}</TableCell>
                     <TableCell className="text-right">
-                       <Button variant="outline" size="sm" onClick={() => handleEdit(exam)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
-                       <Button variant="ghost" size="icon" onClick={() => handleDelete(exam.id)}><Trash2 className="h-4 w-4" /></Button>
+                       <div className="flex justify-end gap-2">
+                         <Button variant="outline" size="sm" onClick={() => handleEdit(exam)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+                         <Button variant="ghost" size="icon" onClick={() => handleDelete(exam.id)}><Trash2 className="h-4 w-4" /></Button>
+                       </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -146,6 +148,9 @@ export default function AssessmentsPage() {
 
       <Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
         <DialogContent className="max-w-7xl h-[95vh]">
+          <DialogHeader>
+            <DialogTitle>Examination Editor</DialogTitle>
+          </DialogHeader>
           {isEditorOpen && (
             <ExamEditor 
               key={editingExam?.id || 'new'}

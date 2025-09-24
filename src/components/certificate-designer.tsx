@@ -269,5 +269,3 @@ export function CertificateDesigner({ onClose }: { onClose: () => void }) {
 }
 
     
-
-    

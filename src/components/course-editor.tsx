@@ -37,12 +37,18 @@ const defaultGamificationSettings = {
 
 
 export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseEditorProps) {
-    const [course, setCourse] = useState<Course>(initialCourse);
+    const [course, setCourse] = useState<Course>(() => ({
+        ...initialCourse,
+        gamification: initialCourse.gamification || defaultGamificationSettings,
+        assessments: initialCourse.assessments || [],
+    }));
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
     const [activeView, setActiveView] = useState<'tabs' | 'lessonEditor'>('tabs');
     const [isSaving, setIsSaving] = useState(false);
     const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     
+    const isNewCourse = initialCourse.id.startsWith('new-');
+
     // This effect ensures that if a new course is passed in, the editor's state updates.
     useEffect(() => {
         setCourse({
@@ -104,9 +110,15 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
 
     return (
         <div className="flex flex-col h-full">
+            <DialogHeader>
+                <DialogTitle>{isNewCourse ? 'Create New Course' : 'Edit Course'}</DialogTitle>
+                <DialogDescription>
+                  {isNewCourse ? 'Give your new course a title to get started. You can change this and other details later.' : 'Modify your course details, structure, and settings.'}
+                </DialogDescription>
+            </DialogHeader>
             <div className="flex-grow min-h-0 py-4">
                 {activeView === 'tabs' ? (
-                    <Tabs defaultValue="structure" className="h-full flex flex-col">
+                    <Tabs defaultValue="setup" className="h-full flex flex-col">
                         <TabsList className="grid w-full grid-cols-4">
                             <TabsTrigger value="setup">
                                 <Settings className="mr-2 h-4 w-4" />
@@ -178,7 +190,9 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
 
             <DialogFooter className="border-t pt-4">
                 <Button variant="secondary" onClick={onClose}>Cancel</Button>
-                <Button onClick={handleSaveAndClose}>Save and Close</Button>
+                <Button onClick={handleSaveAndClose}>
+                    {isNewCourse ? 'Create Course' : 'Save and Close'}
+                </Button>
             </DialogFooter>
         </div>
     );

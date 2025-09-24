@@ -19,12 +19,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { CourseEditor } from '@/components/course-editor';
 import { GenerateIdeaDialog } from '@/components/generate-idea-dialog';
 import Image from 'next/image';
@@ -33,49 +29,51 @@ type ViewType = 'list' | 'grid' | 'table';
 
 export default function MyCoursesPage() {
   const [view, setView] = useState<ViewType>('list');
-  const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setEditDialogOpen] = useState(false);
   const [isGenerateDialogOpen, setGenerateDialogOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  const [newCourseTitle, setNewCourseTitle] = useState('');
   const [courses, setCourses] = useState<Course[]>(() => 
     initialCourses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith')
   );
   const router = useRouter();
 
 
-  const handleCreateCourse = (title?: string) => {
-    const courseTitle = title || newCourseTitle;
-    if (!courseTitle.trim()) {
-        alert("Title is required. Please enter a title for your new course.");
-        return;
-    }
-
-    const newCourseId = `new-${courseTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30)}-${Date.now()}`;
+  const handleCreateNewCourse = () => {
+    // Create a new blank course structure to pass to the editor
     const newCourse: Course = {
-        id: newCourseId,
-        title: courseTitle,
+        id: `new-${Date.now()}`, // Temporary ID
+        title: 'New Course Title',
         description: 'Start building your new course by adding a description and creating modules and lessons.',
         category: 'Uncategorized',
         instructor: 'Jane Doe', // Assuming the logged in user
-        imageUrl: `https://picsum.photos/seed/${newCourseId}/600/400`,
+        imageUrl: `https://picsum.photos/seed/${Date.now()}/600/400`,
         imageHint: 'abstract illustration',
         modules: [],
     };
-    
-    setCourses(prev => [...prev, newCourse]);
-    setNewCourseTitle('');
-    setCreateDialogOpen(false);
-    handleManageCourse(newCourse);
+    setSelectedCourse(newCourse);
+    setEditDialogOpen(true);
   }
 
-  const handleManageCourse = (course: Course) => {
+  const handleEditCourse = (course: Course) => {
     setSelectedCourse(course);
     setEditDialogOpen(true);
   }
   
   const handleSaveCourse = (updatedCourse: Course) => {
-      setCourses(currentCourses => currentCourses.map(c => c.id === updatedCourse.id ? updatedCourse : c));
+      const isNew = updatedCourse.id.startsWith('new-');
+      
+      if (isNew) {
+        // If it's a new course, create a real ID and add it to the list
+        const newCourseWithId = {
+          ...updatedCourse,
+          id: updatedCourse.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30) + `-${Date.now()}`
+        };
+        setCourses(currentCourses => [...currentCourses, newCourseWithId]);
+      } else {
+        // Otherwise, update the existing course
+        setCourses(currentCourses => currentCourses.map(c => c.id === updatedCourse.id ? updatedCourse : c));
+      }
+      
       setEditDialogOpen(false);
       setSelectedCourse(null);
   }
@@ -88,7 +86,7 @@ export default function MyCoursesPage() {
   const handleCourseGenerated = (generatedCourse: Course) => {
     setCourses(prev => [...prev, generatedCourse]);
     setGenerateDialogOpen(false);
-    handleManageCourse(generatedCourse);
+    handleEditCourse(generatedCourse);
   }
 
   return (
@@ -105,40 +103,10 @@ export default function MyCoursesPage() {
                 <Wand2 className="mr-2 h-4 w-4" />
                 Generate with AI
             </Button>
-            <Dialog open={isCreateDialogOpen} onOpenChange={setCreateDialogOpen}>
-                <DialogTrigger asChild>
-                    <Button variant="secondary">
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Create Course
-                    </Button>
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Create a New Course</DialogTitle>
-                        <DialogDescription>
-                            Give your new course a title to get started. You can change this and other details later.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="course-title" className="text-right">
-                                Title
-                            </Label>
-                            <Input
-                                id="course-title"
-                                value={newCourseTitle}
-                                onChange={(e) => setNewCourseTitle(e.target.value)}
-                                className="col-span-3"
-                                placeholder="e.g., Mastering Next.js"
-                                onKeyDown={(e) => e.key === 'Enter' && handleCreateCourse()}
-                            />
-                        </div>
-                    </div>
-                    <DialogFooter>
-                        <Button onClick={() => handleCreateCourse()}>Create and Edit Course</Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+            <Button variant="secondary" onClick={handleCreateNewCourse}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Create Course
+            </Button>
         </div>
       </div>
 
@@ -195,7 +163,7 @@ export default function MyCoursesPage() {
                           </AccordionTrigger>
 
                           <div className="flex items-center ml-4">
-                            <Button variant="outline" onClick={() => handleManageCourse(course)}>
+                            <Button variant="outline" onClick={() => handleEditCourse(course)}>
                               <Edit className="mr-2 h-4 w-4" /> Edit
                             </Button>
                              <AccordionTrigger className="p-2 ml-1 hover:bg-accent rounded-md [&[data-state=open]>svg]:rotate-180">
@@ -232,7 +200,7 @@ export default function MyCoursesPage() {
           {view === 'grid' && (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {courses.map(course => (
-                <CourseCard key={course.id} course={course} onManage={() => handleManageCourse(course)} />
+                <CourseCard key={course.id} course={course} onManage={() => handleEditCourse(course)} />
               ))}
             </div>
           )}
@@ -261,7 +229,7 @@ export default function MyCoursesPage() {
                           <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
                           <TableCell className="text-right">
                              <div className="flex justify-end items-center gap-2">
-                              <Button variant="outline" size="sm" onClick={() => handleManageCourse(course)}>
+                              <Button variant="outline" size="sm" onClick={() => handleEditCourse(course)}>
                                   <Edit className="mr-2 h-4 w-4" /> Edit
                               </Button>
                                <AccordionTrigger className="p-2 hover:bg-accent rounded-md [&[data-state=open]>svg]:rotate-180">
@@ -311,13 +279,14 @@ export default function MyCoursesPage() {
         }
       }}>
         <DialogContent className="max-w-7xl h-[95vh]">
-          <DialogHeader>
-            <DialogTitle>Edit Course</DialogTitle>
-            <DialogDescription>
-              Modify your course details, structure, and settings.
-            </DialogDescription>
-          </DialogHeader>
-          {selectedCourse && <CourseEditor course={selectedCourse} onSave={handleSaveCourse} onClose={handleCloseEditor} />}
+          {selectedCourse && (
+            <CourseEditor 
+                key={selectedCourse.id}
+                course={selectedCourse} 
+                onSave={handleSaveCourse} 
+                onClose={handleCloseEditor} 
+            />
+          )}
         </DialogContent>
       </Dialog>
 

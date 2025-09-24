@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Plus, Trash2, Save, X, Pilcrow, ImageIcon, Square, Circle, Star, Undo, Redo, GripVertical, ChevronsUpDown, AlignCenter, AlignLeft, AlignRight, Italic, Bold, Underline, ZoomIn, ZoomOut } from 'lucide-react';
+import { Plus, Trash2, Save, X, Pilcrow, ImageIcon, Square, Circle, Star, Undo, Redo, GripVertical, ChevronsUpDown, AlignCenter, AlignLeft, AlignRight, Italic, Bold, Underline, ZoomIn, ZoomOut, Layers } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { SavedCertificateTemplate } from '@/lib/types';
 import { Input } from './ui/input';
@@ -17,10 +17,10 @@ import { Switch } from './ui/switch';
 import { Slider } from './ui/slider';
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 import { Textarea } from './ui/textarea';
-
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 
 // Mock Data & Types
-const savedTemplates: SavedCertificateTemplate[] = [
+export const savedTemplates: SavedCertificateTemplate[] = [
   { id: 'template-1', name: 'Modern Completion', imageUrl: 'https://picsum.photos/seed/cert1/600/400', imageHint: 'certificate modern' },
   { id: 'template-2', name: 'Classic Achievement', imageUrl: 'https://picsum.photos/seed/cert2/600/400', imageHint: 'certificate classic' },
   { id: 'template-3', name: 'Minimalist Recognition', imageUrl: 'https://picsum.photos/seed/cert3/600/400', imageHint: 'certificate minimal' },
@@ -70,52 +70,61 @@ export function SavedTemplatesGallery({ onSelectTemplate, onBack }: { onSelectTe
 
 const LeftToolbar = ({ onAddElement }: { onAddElement: (type: string) => void }) => (
     <div className="bg-muted/30 border-r flex flex-col h-full">
-        <ScrollArea className="flex-grow">
-            {/* Add Elements */}
-            <div className="p-3 space-y-2">
-                <h3 className="text-xs font-semibold text-muted-foreground px-2">ADD ELEMENTS</h3>
-                <Button variant="outline" className="w-full justify-start" onClick={() => onAddElement('text')}><Pilcrow className="mr-2 h-4 w-4" /> Add Text</Button>
-                <Button variant="outline" className="w-full justify-start" onClick={() => onAddElement('image')}><ImageIcon className="mr-2 h-4 w-4" /> Add Image</Button>
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <Button variant="outline" className="w-full justify-start"><Square className="mr-2 h-4 w-4" /> Add Shape <ChevronsUpDown className="ml-auto h-3 w-3" /></Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-48 p-1">
-                        <Button variant="ghost" className="w-full justify-start" onClick={() => onAddElement('square')}><Square className="mr-2 h-4 w-4" /> Rectangle</Button>
-                        <Button variant="ghost" className="w-full justify-start" onClick={() => onAddElement('circle')}><Circle className="mr-2 h-4 w-4" /> Circle</Button>
-                        <Button variant="ghost" className="w-full justify-start" onClick={() => onAddElement('star')}><Star className="mr-2 h-4 w-4" /> Star</Button>
-                    </PopoverContent>
-                </Popover>
-            </div>
-            <Separator />
-            {/* Canvas Controls */}
-            <div className="p-3 space-y-3">
-                <h3 className="text-xs font-semibold text-muted-foreground px-2">CANVAS</h3>
-                <div className="space-y-1 px-2">
-                    <Label className="text-xs">Background</Label>
-                    <Input type="color" defaultValue="#FFFFFF" className="p-1 h-8" />
-                </div>
-                <div className="space-y-1 px-2">
-                    <Label className="text-xs">Size (mm)</Label>
-                    <div className="flex items-center gap-2">
-                        <Input type="number" defaultValue="297" className="h-8" aria-label="Width" />
-                        <X className="h-3 w-3 text-muted-foreground" />
-                        <Input type="number" defaultValue="210" className="h-8" aria-label="Height" />
-                    </div>
-                </div>
-            </div>
-            <Separator />
-            {/* Guides */}
-            <div className="p-3 space-y-3">
-                <h3 className="text-xs font-semibold text-muted-foreground px-2">GUIDES</h3>
-                <div className="flex items-center justify-between px-2">
-                    <Label htmlFor="margin-guide" className="text-sm">Margins</Label>
-                    <Switch id="margin-guide" />
-                </div>
-                <div className="flex items-center justify-between px-2">
-                    <Label htmlFor="bleed-guide" className="text-sm">Print Bleed</Label>
-                    <Switch id="bleed-guide" />
-                </div>
+        <ScrollArea className="flex-grow p-3">
+            <div className="space-y-3">
+                <Card>
+                    <CardHeader className="p-3">
+                        <CardTitle className="text-sm">Add Elements</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-3 space-y-2">
+                        <Button variant="outline" className="w-full justify-start" onClick={() => onAddElement('text')}><Pilcrow className="mr-2 h-4 w-4" /> Text</Button>
+                        <Button variant="outline" className="w-full justify-start" onClick={() => onAddElement('image')}><ImageIcon className="mr-2 h-4 w-4" /> Image</Button>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button variant="outline" className="w-full justify-start"><Square className="mr-2 h-4 w-4" /> Shape <ChevronsUpDown className="ml-auto h-3 w-3" /></Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-48 p-1">
+                                <Button variant="ghost" className="w-full justify-start" onClick={() => onAddElement('square')}><Square className="mr-2 h-4 w-4" /> Rectangle</Button>
+                                <Button variant="ghost" className="w-full justify-start" onClick={() => onAddElement('circle')}><Circle className="mr-2 h-4 w-4" /> Circle</Button>
+                                <Button variant="ghost" className="w-full justify-start" onClick={() => onAddElement('star')}><Star className="mr-2 h-4 w-4" /> Star</Button>
+                            </PopoverContent>
+                        </Popover>
+                    </CardContent>
+                </Card>
+                <Card>
+                     <CardHeader className="p-3">
+                        <CardTitle className="text-sm">Canvas</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-3 space-y-3">
+                        <div className="space-y-1">
+                            <Label className="text-xs">Background</Label>
+                            <Input type="color" defaultValue="#FFFFFF" className="p-1 h-8" />
+                        </div>
+                        <div className="space-y-1">
+                            <Label className="text-xs">Size (mm)</Label>
+                            <div className="flex items-center gap-2">
+                                <Input type="number" defaultValue="297" className="h-8" aria-label="Width" />
+                                <X className="h-3 w-3 text-muted-foreground" />
+                                <Input type="number" defaultValue="210" className="h-8" aria-label="Height" />
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="p-3">
+                        <CardTitle className="text-sm">Guides</CardTitle>
+                    </CardHeader>
+                     <CardContent className="p-3 space-y-3">
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="margin-guide" className="text-sm">Margins</Label>
+                            <Switch id="margin-guide" />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="bleed-guide" className="text-sm">Print Bleed</Label>
+                            <Switch id="bleed-guide" />
+                        </div>
+                    </CardContent>
+                </Card>
             </div>
         </ScrollArea>
     </div>
@@ -123,8 +132,7 @@ const LeftToolbar = ({ onAddElement }: { onAddElement: (type: string) => void })
 
 const CenterCanvas = ({ layers, selectedLayer, onSelectLayer }: { layers: any[], selectedLayer: any | null, onSelectLayer: (layer: any) => void }) => (
     <div className="h-full w-full bg-muted flex flex-col items-center justify-center p-4 overflow-auto relative">
-         {/* Zoom and History Controls */}
-        <div className="absolute top-2 left-2 z-20 bg-background rounded-md shadow-md border p-1 flex items-center gap-1">
+         <div className="absolute top-2 left-2 z-20 bg-background rounded-md shadow-md border p-1 flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-8 w-8"><Undo className="h-4 w-4" /></Button>
             <Button variant="ghost" size="icon" className="h-8 w-8"><Redo className="h-4 w-4" /></Button>
             <Separator orientation="vertical" className="h-6 mx-1" />
@@ -132,14 +140,12 @@ const CenterCanvas = ({ layers, selectedLayer, onSelectLayer }: { layers: any[],
             <Button variant="ghost" size="icon" className="h-8 w-8"><ZoomIn className="h-4 w-4" /></Button>
         </div>
         
-        {/* Canvas */}
         <div 
             className="bg-white shadow-lg relative flex-shrink-0"
             style={{ width: '297mm', height: '210mm', maxWidth: '100%', maxHeight: '100%', aspectRatio: '297/210' }}
             onClick={() => onSelectLayer(null)}
         >
             <div className="absolute inset-4 border border-dashed border-blue-300/50 pointer-events-none"></div>
-             {/* This scale is to make the large millimeter-based canvas fit the view for this simulation */}
             <div className="w-full h-full relative" style={{ transform: 'scale(0.3)', transformOrigin: 'top left' }}>
                 {layers.map(layer => (
                     <div 
@@ -166,7 +172,6 @@ const CenterCanvas = ({ layers, selectedLayer, onSelectLayer }: { layers: any[],
                             {layer.type === 'circle' && <div className="w-full h-full rounded-full" style={{backgroundColor: layer.fillColor}} />}
                             {layer.type === 'star' && <Star className="w-full h-full text-gray-300 fill-current" />}
                         </div>
-                        {/* Resizing handles */}
                          <div className={cn("absolute -top-1 -left-1 h-3 w-3 rounded-full bg-white border border-blue-500 cursor-nwse-resize", selectedLayer?.id === layer.id ? "block" : "hidden")} />
                          <div className={cn("absolute -top-1 -right-1 h-3 w-3 rounded-full bg-white border border-blue-500 cursor-nesw-resize", selectedLayer?.id === layer.id ? "block" : "hidden")} />
                          <div className={cn("absolute -bottom-1 -left-1 h-3 w-3 rounded-full bg-white border border-blue-500 cursor-nesw-resize", selectedLayer?.id === layer.id ? "block" : "hidden")} />
@@ -183,7 +188,9 @@ const RightPropertiesPanel = ({ selectedLayer }: { selectedLayer: any | null }) 
     if (!selectedLayer) {
         return (
              <div className="bg-muted/30 border-l flex flex-col h-full">
-                <h3 className="font-semibold text-sm text-center p-2 border-b flex-shrink-0">PROPERTIES</h3>
+                <CardHeader className="p-3 border-b">
+                    <CardTitle className="text-sm">Properties</CardTitle>
+                </CardHeader>
                 <div className="text-center text-sm text-muted-foreground h-full flex items-center justify-center p-8">
                     Select an element to see its properties.
                 </div>
@@ -193,80 +200,86 @@ const RightPropertiesPanel = ({ selectedLayer }: { selectedLayer: any | null }) 
 
     return (
         <div className="bg-muted/30 border-l flex flex-col h-full">
-             <h3 className="font-semibold text-sm text-center p-2 border-b flex-shrink-0 capitalize">{selectedLayer.name} Properties</h3>
+            <CardHeader className="p-3 border-b">
+                <CardTitle className="text-sm capitalize">{selectedLayer.name} Properties</CardTitle>
+            </CardHeader>
             <ScrollArea className="flex-grow">
-                <div className="p-4 space-y-4">
-                      {/* Text Properties */}
+                <div className="p-3 space-y-4">
                       {selectedLayer.type === 'text' && (
-                          <>
-                            <div className="space-y-2">
-                                <Label className="text-xs">Content</Label>
-                                <Textarea defaultValue={selectedLayer.content} className="text-sm" />
-                            </div>
-                            <div className="space-y-2">
-                                <Label className="text-xs">Font</Label>
-                                <Select defaultValue={selectedLayer.font}>
-                                    <SelectTrigger className="h-8"><SelectValue/></SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="serif">Serif</SelectItem>
-                                        <SelectItem value="sans-serif">Sans-Serif</SelectItem>
-                                        <SelectItem value="monospace">Monospace</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                <div className="space-y-2"><Label className="text-xs">Size</Label><Input className="h-8" type="number" defaultValue={selectedLayer.fontSize} /></div>
-                                <div className="space-y-2"><Label className="text-xs">Color</Label><Input className="h-8 p-1" type="color" defaultValue={selectedLayer.color}/></div>
-                            </div>
-                            <div className="flex items-center justify-between">
-                                <ToggleGroup type="multiple" defaultValue={['bold']} className="gap-0">
-                                    <ToggleGroupItem value="bold" className="p-2 h-8" aria-label="Bold"><Bold className="h-4 w-4" /></ToggleGroupItem>
-                                    <ToggleGroupItem value="italic" className="p-2 h-8" aria-label="Italic"><Italic className="h-4 w-4" /></ToggleGroupItem>
-                                    <ToggleGroupItem value="underline" className="p-2 h-8" aria-label="Underline"><Underline className="h-4 w-4" /></ToggleGroupItem>
-                                </ToggleGroup>
-                                 <ToggleGroup type="single" defaultValue="center" className="gap-0">
-                                    <ToggleGroupItem value="left" className="p-2 h-8" aria-label="Align Left"><AlignLeft className="h-4 w-4" /></ToggleGroupItem>
-                                    <ToggleGroupItem value="center" className="p-2 h-8" aria-label="Align Center"><AlignCenter className="h-4 w-4" /></ToggleGroupItem>
-                                    <ToggleGroupItem value="right" className="p-2 h-8" aria-label="Align Right"><AlignRight className="h-4 w-4" /></ToggleGroupItem>
-                                </ToggleGroup>
-                            </div>
-                          </>
+                          <Card>
+                            <CardHeader className="p-3"><CardTitle className="text-sm">Text</CardTitle></CardHeader>
+                            <CardContent className="p-3 space-y-3">
+                                <div className="space-y-1">
+                                    <Label className="text-xs">Content</Label>
+                                    <Textarea defaultValue={selectedLayer.content} className="text-sm" />
+                                </div>
+                                <div className="space-y-1">
+                                    <Label className="text-xs">Font</Label>
+                                    <Select defaultValue={selectedLayer.font}>
+                                        <SelectTrigger className="h-8"><SelectValue/></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="serif">Serif</SelectItem>
+                                            <SelectItem value="sans-serif">Sans-Serif</SelectItem>
+                                            <SelectItem value="monospace">Monospace</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div className="space-y-1"><Label className="text-xs">Size</Label><Input className="h-8" type="number" defaultValue={selectedLayer.fontSize} /></div>
+                                    <div className="space-y-1"><Label className="text-xs">Color</Label><Input className="h-8 p-1" type="color" defaultValue={selectedLayer.color}/></div>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <ToggleGroup type="multiple" defaultValue={['bold']} className="gap-0">
+                                        <ToggleGroupItem value="bold" className="p-2 h-8" aria-label="Bold"><Bold className="h-4 w-4" /></ToggleGroupItem>
+                                        <ToggleGroupItem value="italic" className="p-2 h-8" aria-label="Italic"><Italic className="h-4 w-4" /></ToggleGroupItem>
+                                        <ToggleGroupItem value="underline" className="p-2 h-8" aria-label="Underline"><Underline className="h-4 w-4" /></ToggleGroupItem>
+                                    </ToggleGroup>
+                                     <ToggleGroup type="single" defaultValue="center" className="gap-0">
+                                        <ToggleGroupItem value="left" className="p-2 h-8" aria-label="Align Left"><AlignLeft className="h-4 w-4" /></ToggleGroupItem>
+                                        <ToggleGroupItem value="center" className="p-2 h-8" aria-label="Align Center"><AlignCenter className="h-4 w-4" /></ToggleGroupItem>
+                                        <ToggleGroupItem value="right" className="p-2 h-8" aria-label="Align Right"><AlignRight className="h-4 w-4" /></ToggleGroupItem>
+                                    </ToggleGroup>
+                                </div>
+                            </CardContent>
+                          </Card>
                       )}
 
-                       {/* Shape Properties */}
                       {(selectedLayer.type === 'square' || selectedLayer.type === 'circle' || selectedLayer.type === 'star') && (
-                          <>
-                            <div className="grid grid-cols-2 gap-2">
-                                <div className="space-y-2"><Label className="text-xs">Fill</Label><Input type="color" defaultValue={selectedLayer.fillColor} className="h-8 p-1"/></div>
-                                <div className="space-y-2"><Label className="text-xs">Stroke</Label><Input type="color" defaultValue={selectedLayer.strokeColor} className="h-8 p-1"/></div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                <div className="space-y-2"><Label className="text-xs">Stroke Width</Label><Input className="h-8" type="number" defaultValue={selectedLayer.strokeWidth} /></div>
-                                <div className="space-y-2"><Label className="text-xs">Corner Radius</Label><Input className="h-8" type="number" defaultValue={selectedLayer.cornerRadius} /></div>
-                            </div>
-                          </>
+                          <Card>
+                            <CardHeader className="p-3"><CardTitle className="text-sm">Appearance</CardTitle></CardHeader>
+                            <CardContent className="p-3 space-y-3">
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div className="space-y-1"><Label className="text-xs">Fill</Label><Input type="color" defaultValue={selectedLayer.fillColor} className="h-8 p-1"/></div>
+                                    <div className="space-y-1"><Label className="text-xs">Stroke</Label><Input type="color" defaultValue={selectedLayer.strokeColor} className="h-8 p-1"/></div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div className="space-y-1"><Label className="text-xs">Stroke Width</Label><Input className="h-8" type="number" defaultValue={selectedLayer.strokeWidth} /></div>
+                                    <div className="space-y-1"><Label className="text-xs">Corner Radius</Label><Input className="h-8" type="number" defaultValue={selectedLayer.cornerRadius} /></div>
+                                </div>
+                            </CardContent>
+                          </Card>
                       )}
-                      <Separator />
-                      {/* Universal Properties */}
-                      <div className="space-y-3">
-                          <h3 className="text-xs font-semibold text-muted-foreground">TRANSFORM</h3>
+                      <Card>
+                        <CardHeader className="p-3"><CardTitle className="text-sm">Transform</CardTitle></CardHeader>
+                        <CardContent className="p-3 space-y-3">
                            <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-2"><Label className="text-xs">Width</Label><Input className="h-8" type="number" defaultValue={selectedLayer.width} /></div>
-                            <div className="space-y-2"><Label className="text-xs">Height</Label><Input className="h-8" type="number" defaultValue={selectedLayer.height} /></div>
-                          </div>
+                                <div className="space-y-1"><Label className="text-xs">Width</Label><Input className="h-8" type="number" defaultValue={selectedLayer.width} /></div>
+                                <div className="space-y-1"><Label className="text-xs">Height</Label><Input className="h-8" type="number" defaultValue={selectedLayer.height} /></div>
+                            </div>
                            <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-2"><Label className="text-xs">Position X</Label><Input className="h-8" type="number" defaultValue={selectedLayer.x} /></div>
-                            <div className="space-y-2"><Label className="text-xs">Position Y</Label><Input className="h-8" type="number" defaultValue={selectedLayer.y} /></div>
-                          </div>
-                           <div className="space-y-2">
-                            <Label className="text-xs">Rotation</Label>
-                            <Input className="h-8" type="number" defaultValue={selectedLayer.rotation} />
-                          </div>
-                          <div className="space-y-2">
-                            <Label className="text-xs">Opacity</Label>
-                            <Slider defaultValue={[selectedLayer.opacity]} max={100} step={1} />
-                          </div>
-                      </div>
+                                <div className="space-y-1"><Label className="text-xs">Position X</Label><Input className="h-8" type="number" defaultValue={selectedLayer.x} /></div>
+                                <div className="space-y-1"><Label className="text-xs">Position Y</Label><Input className="h-8" type="number" defaultValue={selectedLayer.y} /></div>
+                            </div>
+                           <div className="space-y-1">
+                                <Label className="text-xs">Rotation</Label>
+                                <Input className="h-8" type="number" defaultValue={selectedLayer.rotation} />
+                            </div>
+                            <div className="space-y-1">
+                                <Label className="text-xs">Opacity</Label>
+                                <Slider defaultValue={[selectedLayer.opacity]} max={100} step={1} />
+                            </div>
+                        </CardContent>
+                      </Card>
                 </div>
             </ScrollArea>
         </div>
@@ -275,22 +288,26 @@ const RightPropertiesPanel = ({ selectedLayer }: { selectedLayer: any | null }) 
 
 const LayersPanel = () => {
     return (
-        <div className="bg-muted/30 border-l flex flex-col h-full">
-             <h3 className="font-semibold text-sm text-center p-2 border-b flex-shrink-0">LAYERS</h3>
-            <ScrollArea className="flex-grow">
-                 <div className="space-y-1 p-2">
-                    <div className="flex items-center gap-2 p-2 rounded-md text-sm bg-primary/10 text-primary">
-                        <GripVertical className="h-4 w-4 text-muted-foreground" /> <span className="truncate">Student Name</span>
-                    </div>
-                     <div className="flex items-center gap-2 p-2 rounded-md text-sm hover:bg-muted">
-                        <GripVertical className="h-4 w-4 text-muted-foreground" /> <span className="truncate">Course Name</span>
-                    </div>
-                      <div className="flex items-center gap-2 p-2 rounded-md text-sm hover:bg-muted">
-                        <GripVertical className="h-4 w-4 text-muted-foreground" /> <span className="truncate">Background Shape</span>
-                    </div>
-                 </div>
-            </ScrollArea>
-        </div>
+        <Card className="flex-1 flex flex-col">
+            <CardHeader className="p-3 border-b">
+                <CardTitle className="text-sm flex items-center gap-2"><Layers className="h-4 w-4" /> Layers</CardTitle>
+            </CardHeader>
+            <CardContent className="p-0 flex-grow">
+                <ScrollArea className="h-full">
+                     <div className="space-y-1 p-2">
+                        <div className="flex items-center gap-2 p-2 rounded-md text-sm bg-primary/10 text-primary">
+                            <GripVertical className="h-4 w-4 text-muted-foreground" /> <span className="truncate">Student Name</span>
+                        </div>
+                         <div className="flex items-center gap-2 p-2 rounded-md text-sm hover:bg-muted">
+                            <GripVertical className="h-4 w-4 text-muted-foreground" /> <span className="truncate">Course Name</span>
+                        </div>
+                          <div className="flex items-center gap-2 p-2 rounded-md text-sm hover:bg-muted">
+                            <GripVertical className="h-4 w-4 text-muted-foreground" /> <span className="truncate">Background Shape</span>
+                        </div>
+                     </div>
+                </ScrollArea>
+            </CardContent>
+        </Card>
     )
 }
 
@@ -314,7 +331,15 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
           font: 'sans-serif',
           fontSize: 24,
           color: '#000000',
+          bold: false,
+          italic: false,
+          underline: false,
+          align: 'left',
           fillColor: '#cccccc',
+          strokeColor: '#000000',
+          strokeWidth: 0,
+          strokeStyle: 'solid',
+          cornerRadius: 0,
       };
       setLayers(prev => [...prev, newLayer]);
       setSelectedLayer(newLayer);
@@ -322,26 +347,21 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
   
   return (
     <div className="flex flex-col h-full bg-background text-foreground">
-      {/* Main Layout Grid */}
       <div className="flex-grow grid grid-cols-[240px_1fr_280px] overflow-hidden">
-        {/* Left Toolbar */}
         <LeftToolbar onAddElement={addElement} />
         
-        {/* Center Canvas Area */}
         <CenterCanvas layers={layers} selectedLayer={selectedLayer} onSelectLayer={setSelectedLayer} />
 
-        {/* Right Panel */}
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-full overflow-hidden">
             <div className="flex-1 min-h-0">
                 <RightPropertiesPanel selectedLayer={selectedLayer} />
             </div>
-            <div className="flex-1 min-h-0 border-t">
+            <div className="min-h-0 p-3 pt-0 border-t">
                 <LayersPanel />
             </div>
         </div>
       </div>
 
-      {/* Footer */}
       <div className="flex-shrink-0 border-t p-2 px-4 flex justify-between items-center z-10 bg-background">
         <div className="flex-1">
              <Input placeholder="Enter template name..." className="max-w-xs" defaultValue={template ? template.name : 'New Certificate Template'}/>

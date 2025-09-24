@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import type { Course, Lesson, Module } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -44,14 +44,11 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
     
     const isNewCourse = initialCourse.id.startsWith('new-');
 
-    // This effect ensures that if a new course is passed in (e.g. from create to edit), the editor's state updates.
     useEffect(() => {
-        setCourse({
-            ...initialCourse,
-            gamification: initialCourse.gamification || defaultGamificationSettings,
-            assessments: initialCourse.assessments || [],
-        });
-        // Reset view when the course prop changes
+        setCourse(produce(initialCourse, draft => {
+            draft.gamification = draft.gamification || defaultGamificationSettings;
+            draft.assessments = draft.assessments || [];
+        }));
         setActiveView('tabs');
         setSelectedLesson(null);
     }, [initialCourse]);
@@ -171,10 +168,12 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             </Button>
                         </div>
                         <div className="flex-grow overflow-auto pr-2">
-                            <LessonContentEditor 
-                                lesson={selectedLesson!}
-                                onLessonUpdate={handleLessonUpdate}
-                            />
+                            {selectedLesson && (
+                                <LessonContentEditor 
+                                    lesson={selectedLesson}
+                                    onLessonUpdate={handleLessonUpdate}
+                                />
+                            )}
                         </div>
                     </div>
                 )}

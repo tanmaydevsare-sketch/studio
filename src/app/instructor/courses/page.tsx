@@ -3,7 +3,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -32,17 +31,14 @@ export default function MyCoursesPage() {
   const [courses, setCourses] = useState<Course[]>(() => 
     initialCourses.filter(c => c.instructor === 'Jane Doe' || c.instructor === 'John Smith')
   );
-  const router = useRouter();
-
 
   const handleCreateNewCourse = () => {
-    // Create a new blank course structure to pass to the editor
     const newCourse: Course = {
-        id: `new-${Date.now()}`, // Temporary ID
+        id: `new-${Date.now()}`,
         title: 'New Course Title',
         description: 'Start building your new course by adding a description and creating modules and lessons.',
         category: 'Uncategorized',
-        instructor: 'Jane Doe', // Assuming the logged in user
+        instructor: 'Jane Doe',
         imageUrl: `https://picsum.photos/seed/${Date.now()}/600/400`,
         imageHint: 'abstract illustration',
         modules: [],
@@ -60,14 +56,12 @@ export default function MyCoursesPage() {
       const isNew = updatedCourse.id.startsWith('new-');
       
       if (isNew) {
-        // If it's a new course, create a real ID and add it to the list
         const newCourseWithId = {
           ...updatedCourse,
           id: updatedCourse.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30) + `-${Date.now()}`
         };
         setCourses(currentCourses => [...currentCourses, newCourseWithId]);
       } else {
-        // Otherwise, update the existing course
         setCourses(currentCourses => currentCourses.map(c => c.id === updatedCourse.id ? updatedCourse : c));
       }
       
@@ -202,78 +196,75 @@ export default function MyCoursesPage() {
             </div>
           )}
           {view === 'table' && (
-             <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Course Title</TableHead>
-                    <TableHead>Modules</TableHead>
-                    <TableHead>Lessons</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead className="text-right w-[150px]">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody asChild>
-                   <Accordion type="single" collapsible className="w-full">
-                        {courses.map(course => (
-                            <AccordionItem value={course.id} asChild key={course.id}>
-                                <>
-                                    <TableRow>
-                                        <TableCell className="font-medium">
-                                            <Link href={`/courses/${course.id}`} className="hover:underline">{course.title}</Link>
-                                        </TableCell>
-                                        <TableCell>{course.modules.length}</TableCell>
-                                        <TableCell>{course.modules.reduce((acc, m) => acc + m.lessons.length, 0)}</TableCell>
-                                        <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
-                                        <TableCell className="text-right">
-                                            <div className="flex justify-end items-center gap-2">
-                                            <Button variant="outline" size="sm" onClick={() => handleEditCourse(course)}>
-                                                <Edit className="mr-2 h-4 w-4" /> Edit
-                                            </Button>
-                                            <AccordionTrigger className="p-2 hover:bg-accent rounded-md [&[data-state=open]>svg]:rotate-180">
-                                                <ChevronDown className="h-5 w-5 transition-transform duration-200" />
-                                            </AccordionTrigger>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                    <TableRow>
-                                        <TableCell colSpan={5} className="p-0 !border-b-0">
-                                            <AccordionContent>
-                                            <div className="p-4 bg-muted/20">
-                                                <h4 className="font-semibold text-base mb-2">Structure</h4>
-                                                <div className="space-y-2">
-                                                {course.modules.map(module => (
-                                                    <div key={module.id}>
-                                                    <p className="font-medium text-sm">{module.title}</p>
-                                                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                                                        {module.lessons.map(lesson => (
-                                                        <li key={lesson.id} className="text-xs text-muted-foreground">{lesson.title}</li>
-                                                        ))}
-                                                        {module.lessons.length === 0 && <li className="text-xs text-muted-foreground">No lessons in this module.</li>}
-                                                    </ul>
-                                                    </div>
-                                                ))}
-                                                {course.modules.length === 0 && <p className="text-sm text-muted-foreground">No modules created yet.</p>}
-                                                </div>
-                                            </div>
-                                            </AccordionContent>
-                                        </TableCell>
-                                    </TableRow>
-                                </>
-                            </AccordionItem>
-                        ))}
-                    </Accordion>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Course Title</TableHead>
+                  <TableHead>Modules</TableHead>
+                  <TableHead>Lessons</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead className="text-right w-[150px]">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <Accordion type="single" collapsible asChild>
+                <TableBody>
+                  {courses.map(course => (
+                    <AccordionItem value={course.id} asChild key={course.id}>
+                      <>
+                        <TableRow>
+                          <TableCell className="font-medium">
+                            <Link href={`/courses/${course.id}`} className="hover:underline">{course.title}</Link>
+                          </TableCell>
+                          <TableCell>{course.modules.length}</TableCell>
+                          <TableCell>{course.modules.reduce((acc, m) => acc + m.lessons.length, 0)}</TableCell>
+                          <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex justify-end items-center gap-2">
+                              <Button variant="outline" size="sm" onClick={() => handleEditCourse(course)}>
+                                <Edit className="mr-2 h-4 w-4" /> Edit
+                              </Button>
+                              <AccordionTrigger className="p-2 hover:bg-accent rounded-md [&[data-state=open]>svg]:rotate-180">
+                                <ChevronDown className="h-5 w-5 transition-transform duration-200" />
+                              </AccordionTrigger>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell colSpan={5} className="p-0 !border-b-0">
+                            <AccordionContent>
+                              <div className="p-4 bg-muted/20">
+                                <h4 className="font-semibold text-base mb-2">Structure</h4>
+                                <div className="space-y-2">
+                                  {course.modules.map(module => (
+                                    <div key={module.id}>
+                                      <p className="font-medium text-sm">{module.title}</p>
+                                      <ul className="list-disc pl-5 mt-1 space-y-1">
+                                        {module.lessons.map(lesson => (
+                                          <li key={lesson.id} className="text-xs text-muted-foreground">{lesson.title}</li>
+                                        ))}
+                                        {module.lessons.length === 0 && <li className="text-xs text-muted-foreground">No lessons in this module.</li>}
+                                      </ul>
+                                    </div>
+                                  ))}
+                                  {course.modules.length === 0 && <p className="text-sm text-muted-foreground">No modules created yet.</p>}
+                                </div>
+                              </div>
+                            </AccordionContent>
+                          </TableCell>
+                        </TableRow>
+                      </>
+                    </AccordionItem>
+                  ))}
                 </TableBody>
-             </Table>
+              </Accordion>
+            </Table>
           )}
         </CardContent>
       </Card>
       
       <Dialog open={isEditDialogOpen} onOpenChange={(open) => {
-        if (!open) {
-          handleCloseEditor();
-        } else {
-          setEditDialogOpen(true);
-        }
+        if (!open) handleCloseEditor();
+        else setEditDialogOpen(true);
       }}>
         <DialogContent className="max-w-7xl h-[95vh]">
           {isEditDialogOpen && selectedCourse && (

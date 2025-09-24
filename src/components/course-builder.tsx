@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, Layers, BookCopy, Package, ListOrdered, GitCompareArrows, MousePointerClick, FileCheck } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useState, useEffect } from 'react';
 import { ScrollArea } from './ui/scroll-area';
@@ -46,8 +45,6 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
     const [selectedModule, setSelectedModule] = useState<Module | null>(null);
 
     useEffect(() => {
-        // This ensures the selected module is updated if the parent course data changes
-        // For example, after an AI generation.
         if (course.modules.length > 0 && !selectedModule) {
             setSelectedModule(course.modules[0]);
         } else if (selectedModule) {
@@ -159,7 +156,6 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
             const updatedModule = newModules.find(m => m.id === editingModuleId);
             if (updatedModule) setSelectedModule(updatedModule);
         } else if (selectedModule) {
-            // Ensure the selected module is the updated one if a lesson within it was edited
             const updatedSelectedModule = newModules.find(m => m.id === selectedModule.id);
             if (updatedSelectedModule) setSelectedModule(updatedSelectedModule);
         }

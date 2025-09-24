@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { BookCheck, CircleDotDashed, Verified, LineChart, Users, Percent, MessageSquare, Download, PlusCircle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { CertificateDesigner, SavedTemplatesGallery } from '@/components/certificate-designer';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -161,6 +161,7 @@ export default function GradingPage() {
   const handleSelectTemplate = (template: SavedCertificateTemplate) => {
     setSelectedTemplate(template);
     setDesignerContent('designer');
+    // The dialog is already open, we just change its content
   }
 
   return (
@@ -246,9 +247,22 @@ export default function GradingPage() {
       </Tabs>
       
       <Dialog open={designerOpen} onOpenChange={setDesignerOpen}>
-        <DialogContent className="max-w-7xl h-[90vh]">
+        <DialogContent className="max-w-7xl h-[90vh] flex flex-col p-0 gap-0">
+          <DialogHeader className="p-4 border-b">
+            <DialogTitle>
+                {designerContent === 'gallery' ? 'Select a Template' : 'Certificate Designer'}
+            </DialogTitle>
+             <DialogDescription>
+                {designerContent === 'gallery' ? 'Choose a pre-made template to get started quickly.' : 'Design your certificate. Your changes are saved automatically.'}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex-grow min-h-0">
             {designerContent === 'gallery' ? (
-                 <SavedTemplatesGallery onSelectTemplate={handleSelectTemplate} />
+                <SavedTemplatesGallery 
+                    onSelectTemplate={handleSelectTemplate} 
+                    onBack={() => setDesignerContent('designer')}
+                />
             ) : (
                 <CertificateDesigner 
                     key={selectedTemplate?.id || 'new'}
@@ -256,6 +270,7 @@ export default function GradingPage() {
                     onClose={() => setDesignerOpen(false)} 
                 />
             )}
+          </div>
         </DialogContent>
       </Dialog>
     </div>

@@ -4,16 +4,16 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
-import { PlusCircle, Trash2, Save, X, MousePointer, Pilcrow, ImageIcon, Square, Circle, Star, Layers, Undo, Redo, Move, Ruler } from 'lucide-react';
+import { Card, CardContent } from './ui/card';
+import { PlusCircle, Trash2, Save, X, Pilcrow, ImageIcon, Square, Circle, Star, Undo, Redo, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { SavedCertificateTemplate } from '@/lib/types';
-import { DialogHeader, DialogTitle, DialogDescription } from './ui/dialog';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Separator } from './ui/separator';
-import { ScrollArea } from './ui/scroll-area';
+import { ScrollArea }from './ui/scroll-area';
+
 
 const savedTemplates: SavedCertificateTemplate[] = [
   { id: 'template-1', name: 'Modern Completion', imageUrl: 'https://picsum.photos/seed/cert1/600/400', imageHint: 'certificate modern' },
@@ -21,16 +21,10 @@ const savedTemplates: SavedCertificateTemplate[] = [
   { id: 'template-3', name: 'Minimalist Recognition', imageUrl: 'https://picsum.photos/seed/cert3/600/400', imageHint: 'certificate minimal' },
 ];
 
-export function SavedTemplatesGallery({ onSelectTemplate, onBack }: { onSelectTemplate: (template: SavedCertificateTemplate) => void; onBack?: () => void; }) {
+export function SavedTemplatesGallery({ onSelectTemplate }: { onSelectTemplate: (template: SavedCertificateTemplate) => void; onBack?: () => void; }) {
     return (
-        <div className="space-y-4">
-             <DialogHeader>
-               <DialogTitle>Select a Template</DialogTitle>
-               <DialogDescription>
-                   Choose a pre-made template to get started quickly.
-               </DialogDescription>
-            </DialogHeader>
-             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-4">
+        <ScrollArea className="h-full">
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6">
                 {savedTemplates.map(template => (
                     <Card key={template.id} className="group cursor-pointer hover:shadow-lg transition-shadow" onClick={() => onSelectTemplate(template)}>
                         <CardContent className="p-0">
@@ -55,16 +49,15 @@ export function SavedTemplatesGallery({ onSelectTemplate, onBack }: { onSelectTe
             </div>
 
             {savedTemplates.length === 0 && (
-                <div className="text-center py-20 border-dashed border-2 rounded-lg">
+                <div className="text-center py-20 border-dashed border-2 rounded-lg m-6">
                     <p className="text-muted-foreground">No templates saved yet.</p>
                 </div>
             )}
-        </div>
+        </ScrollArea>
     );
 }
 
 const tools = [
-    { type: 'select', icon: MousePointer, label: 'Select' },
     { type: 'text', icon: Pilcrow, label: 'Add Text' },
     { type: 'image', icon: ImageIcon, label: 'Add Image' },
     { type: 'square', icon: Square, label: 'Add Rectangle' },
@@ -88,35 +81,30 @@ const LayersPanel = ({ layers, selectedLayer, onSelectLayer, onDeleteLayer }: {
     onSelectLayer: (layer: any) => void,
     onDeleteLayer: (layerId: string) => void
 }) => (
-    <Card className="flex flex-col flex-grow border-0 rounded-none shadow-none">
-        <CardHeader className="p-2 border-b">
-            <CardTitle className="text-sm text-center font-semibold">Layers</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0 flex-grow">
-            <ScrollArea className="h-full">
-                <div className="space-y-px p-1">
-                    {layers.map(layer => (
-                        <div key={layer.id} className={cn("group flex items-center justify-between p-2 text-sm rounded-md cursor-pointer", selectedLayer?.id === layer.id ? 'bg-primary/10 text-primary' : 'hover:bg-muted')} onClick={() => onSelectLayer(layer)}>
-                            <span className="capitalize font-medium truncate">{layer.name}</span>
-                            <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100" onClick={(e) => { e.stopPropagation(); onDeleteLayer(layer.id); }}>
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    ))}
-                    {layers.length === 0 && <p className="text-center text-xs text-muted-foreground p-4">No layers.</p>}
-                </div>
-            </ScrollArea>
-        </CardContent>
-    </Card>
+    <div className="flex flex-col h-full">
+        <h3 className="font-semibold text-sm text-center p-2 border-b">Layers</h3>
+        <ScrollArea className="flex-grow">
+            <div className="space-y-px p-1">
+                {layers.map(layer => (
+                    <div key={layer.id} className={cn("group flex items-center justify-between p-2 text-sm rounded-md cursor-pointer", selectedLayer?.id === layer.id ? 'bg-primary/10 text-primary' : 'hover:bg-muted')} onClick={() => onSelectLayer(layer)}>
+                        <GripVertical className="h-4 w-4 mr-2 text-muted-foreground" />
+                        <span className="capitalize font-medium truncate flex-1">{layer.name}</span>
+                        <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100" onClick={(e) => { e.stopPropagation(); onDeleteLayer(layer.id); }}>
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </div>
+                ))}
+                {layers.length === 0 && <p className="text-center text-xs text-muted-foreground p-4">No layers.</p>}
+            </div>
+        </ScrollArea>
+    </div>
 );
 
 const PropertiesPanel = ({ selectedLayer }: { selectedLayer: any | null }) => (
-     <Card className="flex flex-col border-0 rounded-none shadow-none">
-         <CardHeader className="p-2 border-b">
-            <CardTitle className="text-sm text-center font-semibold">Properties</CardTitle>
-        </CardHeader>
-        <CardContent className="p-4 flex-grow">
-            <ScrollArea className="h-full pr-2">
+     <div className="flex flex-col h-full">
+         <h3 className="font-semibold text-sm text-center p-2 border-b">Properties</h3>
+        <ScrollArea className="flex-grow">
+            <div className="p-4">
                 {selectedLayer ? (
                     <div className="space-y-4">
                           <h4 className="font-semibold text-center capitalize">{selectedLayer.name}</h4>
@@ -164,22 +152,22 @@ const PropertiesPanel = ({ selectedLayer }: { selectedLayer: any | null }) => (
                         Select an element to see its properties.
                     </div>
                 )}
-            </ScrollArea>
-        </CardContent>
-    </Card>
+            </div>
+        </ScrollArea>
+    </div>
 );
 
 const CanvasArea = ({ layers, selectedLayer, onSelectLayer }: { layers: any[], selectedLayer: any | null, onSelectLayer: (layer: any) => void }) => (
-    <div className="h-full w-full bg-muted flex items-center justify-center p-8 rounded-lg overflow-auto">
+    <div className="h-full w-full bg-muted flex items-center justify-center p-8 overflow-auto">
         <div 
             className="bg-white shadow-lg relative flex-shrink-0"
             style={{ width: '210mm', height: '297mm', maxWidth: '100%', maxHeight: '100%', aspectRatio: '210/297' }}
             onClick={() => onSelectLayer(null)}
         >
-            <div className="absolute inset-4 border-2 border-dashed border-red-300/50 pointer-events-none">
-                <span className="absolute -top-5 left-0 text-xs text-red-300/50">Safety Margin</span>
+            <div className="absolute inset-4 border-2 border-dashed border-blue-300/50 pointer-events-none">
+                <span className="absolute -top-5 left-0 text-xs text-blue-300/50">Safety Margin</span>
             </div>
-            {/* The scale is to make the large millimeter-based canvas fit the view for the simulation */}
+             {/* This scale is to make the large millimeter-based canvas fit the view for this simulation */}
             <div className="w-full h-full relative" style={{ transform: 'scale(0.3)', transformOrigin: 'top left' }}>
                 {layers.map(layer => (
                     <div 
@@ -249,8 +237,8 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
 
   return (
     <div className="flex flex-col h-full bg-background text-foreground">
-      <header className="flex-shrink-0 border-b p-2 px-4 flex justify-between items-center z-10 bg-muted/30">
-        <h2 className="text-lg font-semibold">{template ? template.name : 'New Certificate'}</h2>
+      <header className="flex-shrink-0 border-b p-2 px-4 flex justify-between items-center z-10 bg-background">
+        <h2 className="text-lg font-semibold">{template ? `Editing: ${template.name}` : 'New Certificate'}</h2>
         <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" disabled><Undo className="h-5 w-5"/></Button>
             <Button variant="ghost" size="icon" disabled><Redo className="h-5 w-5"/></Button>
@@ -260,8 +248,8 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
         </div>
       </header>
 
-      <div className="flex-grow grid grid-cols-[auto_1fr_320px] overflow-hidden">
-        <div className="flex flex-col border-r">
+      <div className="flex-grow grid grid-cols-[auto_1fr_280px] overflow-hidden">
+        <div className="flex flex-col border-r bg-muted/30">
             <DesignerToolbar onAddElement={addElement} />
             <Separator />
             <div className="flex-grow min-h-0">
@@ -269,7 +257,7 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
             </div>
         </div>
         
-        <main className="flex-grow flex flex-col min-w-0 bg-muted/30">
+        <main className="flex-grow flex flex-col min-w-0 bg-muted/50">
             <CanvasArea layers={layers} selectedLayer={selectedLayer} onSelectLayer={setSelectedLayer} />
         </main>
 

@@ -86,15 +86,15 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                 const defaultOptionId = `opt-${Date.now()}`;
                 draft.options = [{ id: defaultOptionId, text: 'Correct Answer' }];
                 draft.correctOptionId = defaultOptionId;
-                delete draft.answer;
-            } else if (newType === 'true-false' && typeof draft.answer !== 'boolean') {
-                draft.answer = true;
-                delete draft.options;
-                delete draft.correctOptionId;
+                delete (draft as any).answer;
+            } else if (newType === 'true-false' && typeof (draft as any).answer !== 'boolean') {
+                (draft as any).answer = true;
+                delete (draft as any).options;
+                delete (draft as any).correctOptionId;
             } else if (newType === 'short-answer' || newType === 'essay' || newType === 'matching' || newType === 'ordering' || newType === 'fill-in-the-blanks') {
-                delete draft.options;
-                delete draft.correctOptionId;
-                delete draft.answer;
+                delete (draft as any).options;
+                delete (draft as any).correctOptionId;
+                delete (draft as any).answer;
             }
         }));
     };
@@ -130,7 +130,7 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                         <Label>Correct Answer</Label>
                         <RadioGroup
                             value={String(question.answer)}
-                            onValueChange={(val) => onQuestionChange(produce(question, draft => { draft.answer = val === 'true' }))}
+                            onValueChange={(val) => onQuestionChange(produce(question, draft => { (draft as any).answer = val === 'true' }))}
                             className="flex gap-4 mt-2"
                         >
                             <div className="flex items-center space-x-2">
@@ -322,7 +322,7 @@ const ExamSingleEditor = ({ exam, onSave, onBack }: {
             newQuestion.correctOptionId = defaultOptionId;
         }
         if (type === 'true-false') {
-            newQuestion.answer = true;
+            (newQuestion as any).answer = true;
         }
 
         setEditedExam(produce(draft => {

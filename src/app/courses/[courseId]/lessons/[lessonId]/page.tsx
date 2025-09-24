@@ -5,14 +5,14 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, HelpCircle, MessageSquareQuote, Pilcrow, Hash } from 'lucide-react';
+import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, FileCheck, MessageSquareQuote, Pilcrow, Hash } from 'lucide-react';
 import type { Lesson, Module } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: PlayCircle,
     text: FileText,
-    quiz: HelpCircle,
+    quiz: FileCheck,
     roleplay: Bot,
     flashcard: BookCopy,
     'drag-and-drop': Layers,
@@ -109,7 +109,7 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                         {prev ? (
                             <Button asChild variant="outline">
                                 <Link href={`/courses/${course.id}/lessons/${prev.lesson.id}`}>
-                                    <ArrowLeft className="mr-2 h-4 w-4" />
+                                    <ArrowLeft className="h-4 w-4 mr-2" />
                                     Previous
                                 </Link>
                             </Button>

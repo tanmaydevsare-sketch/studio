@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -77,23 +76,45 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
     };
 
     const handleTypeChange = (newType: AssessmentQuestion['type']) => {
-        onQuestionChange(produce(question, draft => {
-            draft.type = newType;
-            if (newType === 'multiple-choice' && !draft.options) {
+        const baseQuestion = {
+            id: question.id,
+            question: question.question,
+            points: question.points,
+        };
+
+        let newQuestion: AssessmentQuestion;
+
+        switch (newType) {
+            case 'multiple-choice':
                 const defaultOptionId = `opt-${Date.now()}`;
-                draft.options = [{ id: defaultOptionId, text: 'Correct Answer' }];
-                draft.correctOptionId = defaultOptionId;
-                delete draft.answer;
-            } else if (newType === 'true-false' && typeof draft.answer !== 'boolean') {
-                draft.answer = true;
-                delete draft.options;
-                delete draft.correctOptionId;
-            } else if (newType === 'short-answer' || newType === 'essay' || newType === 'matching' || newType === 'ordering' || newType === 'fill-in-the-blanks') {
-                delete draft.options;
-                delete draft.correctOptionId;
-                delete draft.answer;
-            }
-        }));
+                newQuestion = {
+                    ...baseQuestion,
+                    type: newType,
+                    options: [{ id: defaultOptionId, text: 'Correct Answer' }],
+                    correctOptionId: defaultOptionId,
+                };
+                break;
+            case 'true-false':
+                newQuestion = {
+                    ...baseQuestion,
+                    type: newType,
+                    answer: true,
+                };
+                break;
+            case 'short-answer':
+            case 'essay':
+            case 'matching':
+            case 'ordering':
+            case 'fill-in-the-blanks':
+                 newQuestion = {
+                    ...baseQuestion,
+                    type: newType,
+                };
+                break;
+            default:
+                newQuestion = { ...question, type: newType };
+        }
+        onQuestionChange(newQuestion);
     };
 
     const renderAnswerEditor = () => {
@@ -433,6 +454,5 @@ export default function ExamEditor({ exam, onSave, onClose }: {
             </DialogFooter>
         </div>
     )
-}
-    
+
     

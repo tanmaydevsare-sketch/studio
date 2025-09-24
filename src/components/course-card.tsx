@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import type { Course } from '@/lib/types';
 import { Edit } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { Button } from './ui/button';
 
 interface CourseCardProps {
   course: Course;
@@ -17,28 +18,23 @@ interface CourseCardProps {
 export function CourseCard({ course, onManage }: CourseCardProps) {
   const router = useRouter();
 
-  const handleClick = (e: React.MouseEvent) => {
-    if (onManage) {
-      e.preventDefault();
-      onManage();
-    } else {
-      router.push(`/courses/${course.id}`);
+  const handleCardClick = (e: React.MouseEvent) => {
+    // If there's no manage function, the whole card is a link.
+    if (!onManage) {
+        router.push(`/courses/${course.id}`);
     }
   };
   
   const handleTitleClick = (e: React.MouseEvent) => {
-    // If it's a management card, don't let the title click navigate.
-    if(onManage) {
-        e.stopPropagation();
-        e.preventDefault();
-        router.push(`/courses/${course.id}`);
-    }
+    e.stopPropagation(); // Prevent card click if title is clicked
+    router.push(`/courses/${course.id}`);
   };
 
-
   return (
-    <div onClick={handleClick} className="group block h-full cursor-pointer">
-      <Card className="flex flex-col h-full overflow-hidden transition-transform transform-gpu hover:-translate-y-1 hover:shadow-xl">
+    <Card 
+        onClick={handleCardClick} 
+        className={`flex flex-col h-full overflow-hidden transition-shadow hover:shadow-xl ${!onManage ? 'cursor-pointer' : ''}`}
+    >
         <CardHeader className="p-0">
           <div className="relative h-48 w-full">
             <Image
@@ -52,18 +48,21 @@ export function CourseCard({ course, onManage }: CourseCardProps) {
         </CardHeader>
         <CardContent className="p-4 flex-grow">
             <Badge variant="secondary" className="mb-2">{course.category}</Badge>
-            <Link href={`/courses/${course.id}`} onClick={handleTitleClick}>
+             <a onClick={handleTitleClick} className="cursor-pointer">
                 <CardTitle className="text-lg leading-tight font-heading hover:underline">{course.title}</CardTitle>
-            </Link>
+            </a>
             <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{course.description}</p>
         </CardContent>
         <CardFooter className="p-4 pt-0">
-          <div className="flex items-center justify-between w-full text-sm font-semibold text-primary">
-            <span>{onManage ? 'Edit' : 'View Details'}</span>
-            <Edit className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </div>
+          {onManage ? (
+              <Button onClick={(e) => {e.stopPropagation(); onManage();}} className="w-full">
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit Course
+              </Button>
+          ) : (
+             <p className="text-sm text-muted-foreground">By {course.instructor}</p>
+          )}
         </CardFooter>
       </Card>
-    </div>
   );
 }

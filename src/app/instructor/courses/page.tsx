@@ -218,8 +218,7 @@ export default function MyCoursesPage() {
               <Accordion asChild type="single" collapsible>
                 <TableBody>
                   {courses.map(course => (
-                    <AccordionItem value={course.id} asChild key={course.id}>
-                      <>
+                    <AccordionItem value={course.id} key={course.id}>
                         <TableRow>
                           <TableCell className="font-medium">
                             <Link href={`/courses/${course.id}`} className="hover:underline">{course.title}</Link>
@@ -261,7 +260,6 @@ export default function MyCoursesPage() {
                               </AccordionContent>
                             </TableCell>
                          </TableRow>
-                      </>
                     </AccordionItem>
                   ))}
                 </TableBody>

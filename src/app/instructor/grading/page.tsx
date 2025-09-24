@@ -155,6 +155,12 @@ export default function GradingPage() {
              <Button>Certificate Designer</Button>
           </DialogTrigger>
           <DialogContent className="max-w-5xl h-[90vh]">
+              <DialogHeader>
+                <DialogTitle>Certificate Designer</DialogTitle>
+                <DialogDescription>
+                  Design and manage certificate templates for your courses.
+                </DialogDescription>
+              </DialogHeader>
               <CertificateDesigner onClose={() => setIsDesignerOpen(false)} />
           </DialogContent>
         </Dialog>

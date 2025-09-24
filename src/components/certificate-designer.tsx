@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { PlusCircle, Trash2, Save, X, Pilcrow, ImageIcon, Square, Circle, Star, Undo, Redo, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { SavedCertificateTemplate } from '@/lib/types';
@@ -12,8 +12,8 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Separator } from './ui/separator';
-import { ScrollArea }from './ui/scroll-area';
-
+import { ScrollArea } from './ui/scroll-area';
+import { DialogTrigger } from './ui/dialog';
 
 const savedTemplates: SavedCertificateTemplate[] = [
   { id: 'template-1', name: 'Modern Completion', imageUrl: 'https://picsum.photos/seed/cert1/600/400', imageHint: 'certificate modern' },
@@ -26,7 +26,7 @@ export function SavedTemplatesGallery({ onSelectTemplate }: { onSelectTemplate: 
         <ScrollArea className="h-full">
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6">
                 {savedTemplates.map(template => (
-                    <Card key={template.id} className="group cursor-pointer hover:shadow-lg transition-shadow" onClick={() => onSelectTemplate(template)}>
+                     <Card key={template.id} className="group cursor-pointer hover:shadow-lg transition-shadow" onClick={() => onSelectTemplate(template)}>
                         <CardContent className="p-0">
                             <div className="relative aspect-video">
                             <Image
@@ -135,16 +135,16 @@ const PropertiesPanel = ({ selectedLayer }: { selectedLayer: any | null }) => (
                           )}
                           <Separator />
                            <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-2"><Label>Width</Label><Input type="number" value={selectedLayer.width} readOnly /></div>
-                            <div className="space-y-2"><Label>Height</Label><Input type="number" value={selectedLayer.height} readOnly /></div>
+                            <div className="space-y-2"><Label>Width</Label><Input type="number" value={selectedLayer.width} /></div>
+                            <div className="space-y-2"><Label>Height</Label><Input type="number" value={selectedLayer.height} /></div>
                           </div>
                            <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-2"><Label>Position X</Label><Input type="number" value={selectedLayer.x} readOnly /></div>
-                            <div className="space-y-2"><Label>Position Y</Label><Input type="number" value={selectedLayer.y} readOnly /></div>
+                            <div className="space-y-2"><Label>Position X</Label><Input type="number" value={selectedLayer.x} /></div>
+                            <div className="space-y-2"><Label>Position Y</Label><Input type="number" value={selectedLayer.y} /></div>
                           </div>
                            <div className="space-y-2">
                             <Label>Rotation</Label>
-                            <Input type="number" value={selectedLayer.rotation} readOnly />
+                            <Input type="number" value={selectedLayer.rotation} />
                           </div>
                     </div>
                 ) : (
@@ -249,20 +249,22 @@ export function CertificateDesigner({ onClose, template }: { onClose: () => void
       </header>
 
       <div className="flex-grow grid grid-cols-[auto_1fr_280px] overflow-hidden">
-        <div className="flex flex-col border-r bg-muted/30">
+        <aside className="flex-shrink-0 border-r bg-muted/30">
             <DesignerToolbar onAddElement={addElement} />
-            <Separator />
-            <div className="flex-grow min-h-0">
-                 <LayersPanel layers={layers} selectedLayer={selectedLayer} onSelectLayer={setSelectedLayer} onDeleteLayer={deleteLayer} />
-            </div>
-        </div>
+        </aside>
         
         <main className="flex-grow flex flex-col min-w-0 bg-muted/50">
             <CanvasArea layers={layers} selectedLayer={selectedLayer} onSelectLayer={setSelectedLayer} />
         </main>
 
-        <aside className="flex-shrink-0 border-l bg-muted/30">
-            <PropertiesPanel selectedLayer={selectedLayer} />
+        <aside className="flex-shrink-0 border-l bg-muted/30 flex flex-col">
+             <div className="flex-grow min-h-0">
+                 <PropertiesPanel selectedLayer={selectedLayer} />
+            </div>
+            <Separator />
+            <div className="flex-grow min-h-0">
+                 <LayersPanel layers={layers} selectedLayer={selectedLayer} onSelectLayer={setSelectedLayer} onDeleteLayer={deleteLayer} />
+            </div>
         </aside>
       </div>
     </div>

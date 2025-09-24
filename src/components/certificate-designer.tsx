@@ -87,7 +87,7 @@ const LayersPanel = ({ layers, selectedLayer, onSelectLayer, onDeleteLayer }: {
     onSelectLayer: (layer: any) => void,
     onDeleteLayer: (layerId: string) => void
 }) => (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col flex-grow">
         <CardHeader className="p-2"><CardTitle className="text-sm text-center">Layers</CardTitle></CardHeader>
         <CardContent className="p-2 flex-grow">
             <ScrollArea className="h-full">
@@ -165,10 +165,13 @@ const PropertiesPanel = ({ selectedLayer }: { selectedLayer: any | null }) => (
 );
 
 const CanvasArea = ({ layers, selectedLayer, onSelectLayer }: { layers: any[], selectedLayer: any | null, onSelectLayer: (layer: any) => void }) => (
-    <div className="h-full w-full bg-muted flex items-center justify-center overflow-auto p-4 rounded-lg">
-        <div className="w-[842px] h-[595px] bg-white shadow-lg relative flex-shrink-0" onClick={() => onSelectLayer(null)}>
-            {/* A4 paper size at 96 DPI */}
-            <div className="absolute inset-0 border border-gray-200">
+    <div className="h-full w-full bg-muted flex items-center justify-center p-4 rounded-lg overflow-auto">
+        <div 
+            className="bg-white shadow-lg relative flex-shrink-0" 
+            style={{ aspectRatio: '1.414' }} // A4 aspect ratio
+            onClick={() => onSelectLayer(null)}
+        >
+            <div className="w-full h-full relative">
                 {layers.map(layer => (
                     <div 
                         key={layer.id} 
@@ -195,8 +198,8 @@ const CanvasArea = ({ layers, selectedLayer, onSelectLayer }: { layers: any[], s
                         </div>
                     </div>
                 ))}
+                 <p className="text-xs text-muted-foreground absolute bottom-2 left-2">This is a UI simulation. Drag & drop is not implemented.</p>
             </div>
-            <p className="text-xs text-muted-foreground absolute bottom-2 left-2">This is a UI simulation. Drag & drop is not implemented.</p>
         </div>
     </div>
 );
@@ -232,8 +235,8 @@ export function CertificateDesigner({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="flex flex-col h-full bg-muted/30">
-      <header className="flex-shrink-0 bg-background border-b p-2 px-4 flex justify-between items-center z-10">
+    <div className="flex flex-col h-full bg-background">
+      <header className="flex-shrink-0 border-b p-2 px-4 flex justify-between items-center z-10">
         <h2 className="text-lg font-semibold">Certificate Designer</h2>
         <div className="flex items-center gap-2">
             <Button variant="secondary" onClick={onClose}><X className="mr-2 h-4 w-4" />Cancel</Button>
@@ -241,26 +244,21 @@ export function CertificateDesigner({ onClose }: { onClose: () => void }) {
         </div>
       </header>
 
-      <div className="flex-grow flex gap-4 p-4 overflow-hidden">
+      <div className="flex-grow grid grid-cols-1 lg:grid-cols-[250px_1fr_300px] gap-4 p-4 overflow-hidden">
         
-        {/* Left Panel: Tools & Layers */}
-        <aside className="w-60 flex-shrink-0 flex flex-col gap-4">
+        <aside className="flex-shrink-0 flex flex-col gap-4">
             <DesignerToolbar onAddElement={addElement} />
             <LayersPanel layers={layers} selectedLayer={selectedLayer} onSelectLayer={setSelectedLayer} onDeleteLayer={deleteLayer} />
         </aside>
         
-        {/* Center Canvas */}
-        <main className="flex-grow flex flex-col">
+        <main className="flex-grow flex flex-col min-w-0">
             <CanvasArea layers={layers} selectedLayer={selectedLayer} onSelectLayer={setSelectedLayer} />
         </main>
 
-        {/* Right Panel: Properties */}
-        <aside className="w-72 flex-shrink-0">
+        <aside className="flex-shrink-0">
             <PropertiesPanel selectedLayer={selectedLayer} />
         </aside>
       </div>
     </div>
   );
 }
-
-    

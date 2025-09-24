@@ -32,6 +32,7 @@ function LiveVideoDialog({ children, title }: { children: React.ReactNode, title
     const videoRef = useRef<HTMLVideoElement>(null);
     const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
     const { toast } = useToast();
+    const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
         let stream: MediaStream;
@@ -59,18 +60,20 @@ function LiveVideoDialog({ children, title }: { children: React.ReactNode, title
             }
         };
 
-        getCameraPermission();
+        if (isOpen) {
+          getCameraPermission();
+        }
 
         return () => {
             if (stream) {
                 stream.getTracks().forEach(track => track.stop());
             }
         };
-    }, [toast]);
+    }, [isOpen, toast]);
 
 
     return (
-        <Dialog>
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
                 {children}
             </DialogTrigger>

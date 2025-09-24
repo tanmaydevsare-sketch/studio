@@ -284,6 +284,12 @@ export default function MyCoursesPage() {
           }
         }}>
             <DialogContent className="max-w-7xl h-[95vh]">
+                <DialogHeader>
+                    <DialogTitle>Course Editor</DialogTitle>
+                    <DialogDescription>
+                        Editing course: {selectedCourse.title}
+                    </DialogDescription>
+                </DialogHeader>
                 <CourseEditor course={selectedCourse} onSave={handleSaveCourse} onClose={handleCloseEditor} />
             </DialogContent>
         </Dialog>

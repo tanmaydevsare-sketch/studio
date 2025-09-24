@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
-import { PlusCircle, Text, Image as ImageIcon, Square, Circle, Star, Trash2, Save, X } from 'lucide-react';
+import { PlusCircle, Text, Image as ImageIcon, Square, Circle, Star, Trash2, Save, X, Layers, MoveUp, MoveDown, Undo, Redo, Monitor, Smartphone } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { Label } from './ui/label';
 import { Input } from './ui/input';
@@ -27,27 +27,27 @@ export function SavedTemplatesGallery() {
         <div className="space-y-4">
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {savedTemplates.map(template => (
-                    <Card key={template.id} className="group cursor-pointer hover:shadow-lg transition-shadow">
-                    <CardContent className="p-0">
-                        <div className="relative aspect-video">
-                        <Image
-                            src={template.imageUrl}
-                            alt={template.name}
-                            fill
-                            className="object-cover rounded-t-lg"
-                            data-ai-hint={template.imageHint}
-                        />
-                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                            <DialogTrigger asChild>
-                                <Button>Use Template</Button>
-                            </DialogTrigger>
-                        </div>
-                        </div>
-                        <div className="p-4">
-                        <h3 className="font-semibold">{template.name}</h3>
-                        </div>
-                    </CardContent>
-                    </Card>
+                    <DialogTrigger asChild key={template.id}>
+                        <Card className="group cursor-pointer hover:shadow-lg transition-shadow">
+                            <CardContent className="p-0">
+                                <div className="relative aspect-video">
+                                <Image
+                                    src={template.imageUrl}
+                                    alt={template.name}
+                                    fill
+                                    className="object-cover rounded-t-lg"
+                                    data-ai-hint={template.imageHint}
+                                />
+                                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <Button>Use Template</Button>
+                                </div>
+                                </div>
+                                <div className="p-4">
+                                <h3 className="font-semibold">{template.name}</h3>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </DialogTrigger>
                 ))}
             </div>
 
@@ -68,10 +68,11 @@ export function CertificateDesigner({ onClose }: { onClose: () => void }) {
       const newLayer = {
           id: `${type}-${Date.now()}`,
           type,
+          name: `New ${type.charAt(0).toUpperCase() + type.slice(1)}`,
           x: 100,
           y: 80,
-          width: 200,
-          height: 50,
+          width: type === 'text' ? 300 : 150,
+          height: type === 'text' ? 50 : 150,
           rotation: 0,
           content: 'New Text Layer',
           zIndex: layers.length + 1
@@ -96,56 +97,63 @@ export function CertificateDesigner({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <div className="flex flex-col h-full bg-background">
-        <DialogHeader>
-            <DialogTitle>Certificate: Modern Completion</DialogTitle>
-            <DialogDescription>Use the tools to design your certificate. Click on elements to edit their properties.</DialogDescription>
-        </DialogHeader>
-        <div className="flex-grow grid grid-cols-1 lg:grid-cols-4 gap-4 py-4 overflow-hidden">
-            <div className="lg:col-span-1 flex flex-col gap-4">
-                <Card>
-                    <CardHeader className="p-2 border-b"><CardTitle className="text-base text-center">Tools</CardTitle></CardHeader>
-                    <CardContent className="p-2 grid grid-cols-3 gap-2">
-                         {tools.map(tool => (
-                            <Button key={tool.type} variant="outline" className="flex-col h-16" onClick={() => addElement(tool.type)}>
-                                <tool.icon className="h-6 w-6" />
-                                <span className="text-xs mt-1">{tool.label}</span>
+    <div className="flex flex-col h-full bg-muted/20">
+      <DialogHeader className="bg-background border-b p-4">
+        <DialogTitle>Certificate: Modern Completion</DialogTitle>
+        <DialogDescription>Use the tools to design your certificate. All changes are saved automatically.</DialogDescription>
+      </DialogHeader>
+
+      <div className="flex-grow grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 overflow-hidden">
+        
+        {/* Left Panel: Tools & Layers */}
+        <div className="lg:col-span-3 xl:col-span-2 space-y-4 flex flex-col">
+          <Card>
+            <CardHeader className="p-2 border-b"><CardTitle className="text-base text-center">Tools</CardTitle></CardHeader>
+            <CardContent className="p-2 grid grid-cols-3 gap-2">
+                {tools.map(tool => (
+                  <Button key={tool.type} variant="outline" className="flex-col h-16" onClick={() => addElement(tool.type)}>
+                      <tool.icon className="h-6 w-6" />
+                      <span className="text-xs mt-1">{tool.label}</span>
+                  </Button>
+                ))}
+            </CardContent>
+          </Card>
+          <Card className="flex-grow flex flex-col">
+            <CardHeader className="p-2 border-b"><CardTitle className="text-base text-center">Layers</CardTitle></CardHeader>
+            <ScrollArea className="flex-grow">
+                <CardContent className="p-1 space-y-1">
+                    {layers.map(layer => (
+                        <div key={layer.id} className={cn("group flex items-center justify-between p-2 text-sm border-l-2 cursor-pointer", selectedLayer?.id === layer.id ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-muted/50')} onClick={() => setSelectedLayer(layer)}>
+                            <span className="capitalize font-medium truncate">{layer.name}</span>
+                            <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100" onClick={(e) => {e.stopPropagation(); deleteLayer(layer.id)}}>
+                                <Trash2 className="h-4 w-4" />
                             </Button>
-                        ))}
-                    </CardContent>
-                </Card>
-                <Card className="flex-grow flex flex-col">
-                    <CardHeader className="p-2 border-b"><CardTitle className="text-base text-center">Layers</CardTitle></CardHeader>
-                    <ScrollArea className="flex-grow">
-                        <CardContent className="p-1 space-y-1">
-                            {layers.map(layer => (
-                                <div key={layer.id} className={cn("group flex items-center justify-between p-2 text-sm border-l-2 cursor-pointer", selectedLayer?.id === layer.id ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-muted/50')} onClick={() => setSelectedLayer(layer)}>
-                                    <span className="capitalize font-medium truncate">{layer.type}</span>
-                                     <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100" onClick={(e) => {e.stopPropagation(); deleteLayer(layer.id)}}>
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                            ))}
-                             {layers.length === 0 && <p className="text-center text-xs text-muted-foreground p-4">No layers yet.</p>}
-                        </CardContent>
-                    </ScrollArea>
-                </Card>
-            </div>
-            
-            <div className="lg:col-span-2 h-full bg-muted rounded-lg flex items-center justify-center overflow-auto p-4 relative">
-                <div className="w-[840px] h-[594px] bg-white shadow-lg relative flex-shrink-0">
+                        </div>
+                    ))}
+                    {layers.length === 0 && <p className="text-center text-xs text-muted-foreground p-4">No layers yet.</p>}
+                </CardContent>
+            </ScrollArea>
+          </Card>
+        </div>
+        
+        {/* Center Canvas */}
+        <div className="lg:col-span-6 xl:col-span-8 h-full bg-background rounded-lg flex items-center justify-center overflow-auto p-4 relative">
+            <div className="w-[840px] h-[594px] bg-white shadow-lg relative flex-shrink-0">
+                {/* Simulated Canvas Content */}
+                <div className="absolute inset-0 border border-gray-200">
                     {layers.map(layer => (
                         <div 
                             key={layer.id} 
                             className={cn(
                                 "absolute border border-dashed border-transparent hover:border-blue-500 cursor-pointer",
-                                selectedLayer?.id === layer.id && "border-blue-500"
+                                selectedLayer?.id === layer.id && "border-blue-500 bg-blue-500/10"
                             )}
                             style={{
                                 left: `${layer.x}px`,
                                 top: `${layer.y}px`,
                                 width: `${layer.width}px`,
                                 height: `${layer.height}px`,
+                                transform: `rotate(${layer.rotation}deg)`,
                             }}
                             onClick={(e) => { e.stopPropagation(); setSelectedLayer(layer); }}
                         >
@@ -159,61 +167,77 @@ export function CertificateDesigner({ onClose }: { onClose: () => void }) {
                         </div>
                     ))}
                 </div>
-                 <p className="text-xs text-muted-foreground absolute bottom-2">This is a UI simulation. Drag &amp; drop is not implemented.</p>
-            </div>
-
-            <div className="lg:col-span-1">
-                <Card className="h-full flex flex-col">
-                     <CardHeader className="p-2 border-b"><CardTitle className="text-base text-center">Properties</CardTitle></CardHeader>
-                     <ScrollArea className="flex-grow">
-                        <CardContent className="p-4">
-                            {selectedLayer ? (
-                                <div className="space-y-4">
-                                     <h4 className="font-semibold text-center capitalize">{selectedLayer.type} Layer</h4>
-                                     {selectedLayer.type === 'text' && (
-                                         <>
-                                            <div className="space-y-2">
-                                                <Label>Font Family</Label>
-                                                <Select defaultValue="inter">
-                                                    <SelectTrigger><SelectValue/></SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="inter">Inter</SelectItem>
-                                                        <SelectItem value="arial">Arial</SelectItem>
-                                                        <SelectItem value="times">Times New Roman</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-2">
-                                                <div className="space-y-2"><Label>Size</Label><Input type="number" defaultValue="16" /></div>
-                                                <div className="space-y-2"><Label>Color</Label><Input type="color" defaultValue="#000000" className="p-1"/></div>
-                                            </div>
-                                         </>
-                                     )}
-                                     {(selectedLayer.type === 'square' || selectedLayer.type === 'circle' || selectedLayer.type === 'star') && (
-                                         <>
-                                            <div className="space-y-2"><Label>Fill Color</Label><Input type="color" defaultValue="#cccccc" className="p-1"/></div>
-                                         </>
-                                     )}
-                                     <Separator />
-                                     <div className="grid grid-cols-2 gap-2">
-                                        <div className="space-y-2"><Label>X</Label><Input type="number" defaultValue="150" /></div>
-                                        <div className="space-y-2"><Label>Y</Label><Input type="number" defaultValue="100" /></div>
-                                     </div>
-                                </div>
-                            ) : (
-                                <div className="text-center text-sm text-muted-foreground h-full flex items-center justify-center p-8">
-                                    Select a layer to see its properties.
-                                </div>
-                            )}
-                        </CardContent>
-                    </ScrollArea>
-                </Card>
+                <p className="text-xs text-muted-foreground absolute bottom-2">This is a UI simulation. Drag & drop is not implemented.</p>
             </div>
         </div>
-        <DialogFooter className="border-t pt-4">
+
+        {/* Right Panel: Properties */}
+        <div className="lg:col-span-3 xl:col-span-2">
+            <Card className="h-full flex flex-col">
+                  <CardHeader className="p-2 border-b"><CardTitle className="text-base text-center">Properties</CardTitle></CardHeader>
+                  <ScrollArea className="flex-grow">
+                    <CardContent className="p-4">
+                        {selectedLayer ? (
+                            <div className="space-y-4">
+                                  <h4 className="font-semibold text-center capitalize">{selectedLayer.name}</h4>
+                                  {selectedLayer.type === 'text' && (
+                                      <>
+                                        <div className="space-y-2">
+                                            <Label>Font Family</Label>
+                                            <Select defaultValue="inter">
+                                                <SelectTrigger><SelectValue/></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="inter">Inter</SelectItem>
+                                                    <SelectItem value="arial">Arial</SelectItem>
+                                                    <SelectItem value="times">Times New Roman</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div className="space-y-2"><Label>Size</Label><Input type="number" defaultValue="16" /></div>
+                                            <div className="space-y-2"><Label>Color</Label><Input type="color" defaultValue="#000000" className="p-1"/></div>
+                                        </div>
+                                      </>
+                                  )}
+                                  {(selectedLayer.type === 'square' || selectedLayer.type === 'circle' || selectedLayer.type === 'star') && (
+                                      <>
+                                        <div className="space-y-2"><Label>Fill Color</Label><Input type="color" defaultValue="#cccccc" className="p-1"/></div>
+                                      </>
+                                  )}
+                                  <Separator />
+                                  <div className="grid grid-cols-2 gap-2">
+                                    <div className="space-y-2"><Label>X</Label><Input type="number" value={selectedLayer.x} readOnly /></div>
+                                    <div className="space-y-2"><Label>Y</Label><Input type="number" value={selectedLayer.y} readOnly /></div>
+                                  </div>
+                                   <div className="grid grid-cols-2 gap-2">
+                                    <div className="space-y-2"><Label>Width</Label><Input type="number" value={selectedLayer.width} readOnly /></div>
+                                    <div className="space-y-2"><Label>Height</Label><Input type="number" value={selectedLayer.height} readOnly /></div>
+                                  </div>
+                                   <div className="space-y-2">
+                                     <Label>Rotation</Label>
+                                     <Input type="number" value={selectedLayer.rotation} readOnly />
+                                   </div>
+                            </div>
+                        ) : (
+                            <div className="text-center text-sm text-muted-foreground h-full flex items-center justify-center p-8">
+                                Select a layer to see its properties.
+                            </div>
+                        )}
+                    </CardContent>
+                </ScrollArea>
+            </Card>
+        </div>
+      </div>
+      
+      <DialogFooter className="bg-background border-t p-2 px-4 flex justify-between items-center">
+          <p className="text-xs text-muted-foreground">
+              Unsaved changes
+          </p>
+          <div className="flex items-center gap-2">
             <Button variant="secondary" onClick={onClose}>Cancel</Button>
             <Button onClick={onClose}><Save className="mr-2 h-4 w-4" />Save Template</Button>
-        </DialogFooter>
+          </div>
+      </DialogFooter>
     </div>
   );
 }

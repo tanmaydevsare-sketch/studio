@@ -154,13 +154,7 @@ export default function GradingPage() {
           <DialogTrigger asChild>
              <Button>Certificate Designer</Button>
           </DialogTrigger>
-          <DialogContent className="max-w-5xl h-[90vh]">
-              <DialogHeader>
-                <DialogTitle>Certificate Designer</DialogTitle>
-                <DialogDescription>
-                  Design and manage certificate templates for your courses.
-                </DialogDescription>
-              </DialogHeader>
+          <DialogContent className="max-w-7xl h-[90vh]">
               <CertificateDesigner onClose={() => setIsDesignerOpen(false)} />
           </DialogContent>
         </Dialog>
@@ -214,17 +208,22 @@ export default function GradingPage() {
           <GradebookTabContent />
         </TabsContent>
         <TabsContent value="certificates" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Certificate Management</CardTitle>
-               <CardDescription>
-                Manage your existing certificate templates or create a new one.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <SavedTemplatesGallery />
-            </CardContent>
-          </Card>
+          <Dialog>
+            <Card>
+              <CardHeader>
+                <CardTitle>Certificate Management</CardTitle>
+                 <CardDescription>
+                  Manage your existing certificate templates or create a new one.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <SavedTemplatesGallery />
+              </CardContent>
+            </Card>
+            <DialogContent className="max-w-7xl h-[90vh]">
+              <CertificateDesigner onClose={() => {}} />
+            </DialogContent>
+          </Dialog>
         </TabsContent>
       </Tabs>
     </div>

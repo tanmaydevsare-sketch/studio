@@ -335,10 +335,6 @@ export function ExamEditor({ exam, onSave, onClose }: {
     return (
         <div className="flex flex-col h-full">
             <div className="flex-shrink-0">
-                <DialogTitle className="text-2xl font-bold font-heading tracking-tight">Examination Editor</DialogTitle>
-                <DialogDescription>
-                    Build and configure your exam. Enable proctoring for added security.
-                </DialogDescription>
             </div>
             <div className="flex-grow grid grid-cols-1 lg:grid-cols-3 gap-6 py-4 overflow-hidden">
                 <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
@@ -450,5 +446,3 @@ export function ExamEditor({ exam, onSave, onClose }: {
         </div>
     )
 }
-
-    

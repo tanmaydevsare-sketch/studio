@@ -9,27 +9,10 @@ import type { Assessment } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
-
-const ExamEditor = dynamic(
-  () => import('@/components/exam-editor'),
-  { 
-    ssr: false,
-    loading: () => (
-      <div className="p-6">
-        <Skeleton className="h-8 w-1/2 mb-4" />
-        <Skeleton className="h-4 w-3/4 mb-8" />
-        <div className="space-y-4">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-40 w-full" />
-        </div>
-      </div>
-    )
-  }
-);
-
+import { ExamEditor } from '@/components/exam-editor';
 
 const initialExams: Assessment[] = [
   {
@@ -147,9 +130,10 @@ export default function AssessmentsPage() {
       </Card>
 
       <Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
-        <DialogContent className="max-w-7xl h-[95vh]">
+        <DialogContent className="max-w-7xl h-[95vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle>Examination Editor</DialogTitle>
+             <DialogTitle>Examination Editor</DialogTitle>
+             <DialogDescription>Create or edit your exam questions and settings.</DialogDescription>
           </DialogHeader>
           {isEditorOpen && (
             <ExamEditor 

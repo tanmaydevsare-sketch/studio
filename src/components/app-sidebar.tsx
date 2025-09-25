@@ -186,19 +186,6 @@ export function AppSidebar() {
             </SidebarMenu>
          </Accordion>
       </SidebarContent>
-      <SidebarFooter className="p-2">
-         <Separator className="my-2 bg-sidebar-border" />
-         <div className={cn("flex items-center gap-3 p-2", isCollapsed && "justify-center p-0 h-12")}>
-            <Avatar className="h-9 w-9">
-              <AvatarImage src="https://picsum.photos/seed/user-avatar/100/100" alt="User" />
-              <AvatarFallback>{currentRole ? currentRole.charAt(0) : 'U'}</AvatarFallback>
-            </Avatar>
-            <div className={cn("flex flex-col", isCollapsed && "hidden")}>
-                <p className="text-sm font-medium text-sidebar-foreground">{currentRole || 'User'}</p>
-                <p className="text-xs text-sidebar-foreground/70">{currentRole ? `${currentRole.toLowerCase().replace(/\s/g, '.')}@academix.com` : 'user@email.com'}</p>
-            </div>
-         </div>
-      </SidebarFooter>
     </Sidebar>
   );
 }

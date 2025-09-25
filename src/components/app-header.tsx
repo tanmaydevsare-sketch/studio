@@ -34,11 +34,7 @@ export function AppHeader() {
   }
 
   const handleProfileClick = () => {
-    if (currentRole === 'Instructor' || currentRole === 'Independent Instructor') {
-      router.push('/instructor/dashboard');
-    } else {
-      router.push('/dashboard');
-    }
+    router.push('/profile');
   };
 
   return (

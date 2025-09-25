@@ -7,7 +7,7 @@ import {
     Home, BookOpen, PlusSquare, Users, LogOut, Shield, Briefcase, Building, User, UserSquare, 
     GraduationCap, Contact, HeartHandshake, Wrench, BarChart, Globe, Ticket, Server, 
     DollarSign, UserCheck, MessageSquare, LineChart, Edit, Video, Book, Star,
-    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, Wand2, FileCheck
+    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, FileCheck
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
@@ -16,13 +16,13 @@ import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
   SidebarFooter,
+  useSidebar,
 } from '@/components/ui/sidebar';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from './ui/separator';
+import { Button } from './ui/button';
 
 const defaultNavItems = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -124,6 +124,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { state: sidebarState } = useSidebar();
   const [navItems, setNavItems] = useState(defaultNavItems);
   const [currentRole, setCurrentRole] = useState<string | null>(null);
 
@@ -135,76 +136,75 @@ export function AppSidebar() {
     } else {
       setNavItems(defaultNavItems);
     }
-  }, [pathname]); // Rerender on path change to re-check role
+  }, [pathname]);
 
   const isActive = (href: string) => {
     if (href ==='#') return false;
-    // Handle cases where the current path is a sub-path of the nav item href
     if (href !== '/' && pathname.startsWith(href)) {
       return true;
     }
     return pathname === href;
   };
+  
+  const isCollapsed = sidebarState === 'collapsed';
 
   return (
     <Sidebar collapsible="icon" variant="sidebar" side="left" className="border-r">
       <SidebarHeader className="h-16 items-center justify-center p-4">
-        <Link href="/" className="flex items-center gap-2 font-heading font-bold text-lg text-sidebar-primary group-data-[collapsible=icon]:hidden">
+        <Link href="/" className={cn("flex items-center gap-2 font-heading font-bold text-lg text-sidebar-primary", isCollapsed && "hidden")}>
           <Bot className="h-6 w-6 text-primary" />
           Academix
         </Link>
-         <Bot className="h-6 w-6 text-primary hidden group-data-[collapsible=icon]:block" />
+         <Bot className={cn("h-6 w-6 text-primary", !isCollapsed && "hidden")} />
       </SidebarHeader>
       <SidebarContent className="p-2">
-        <SidebarMenu>
-          {navItems.map((item) => (
-            <SidebarMenuItem key={item.label}>
-              <Link href={item.href} passHref>
-                <SidebarMenuButton
-                  asChild
-                  isActive={isActive(item.href)}
-                  tooltip={{
-                    children: item.label,
-                  }}
-                  className={cn(
-                    'justify-start text-sidebar-foreground/80 hover:text-sidebar-foreground',
-                    isActive(item.href) && 'bg-sidebar-accent text-sidebar-accent-foreground'
-                  )}
-                >
-                  <span>
-                    <item.icon className="h-5 w-5" />
-                    <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
-                  </span>
-                </SidebarMenuButton>
+        <Accordion type="single" collapsible className="w-full" defaultValue={isCollapsed ? undefined : navItems.find(item => isActive(item.href))?.href}>
+           {navItems.map((item) => (
+            <AccordionItem value={item.href} key={item.label} className="border-b-0">
+               <Link href={item.href}>
+                <AccordionTrigger className={cn(
+                    "flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50",
+                    isActive(item.href) && "bg-sidebar-accent text-sidebar-accent-foreground",
+                    "data-[state=closed]:px-2 data-[state=closed]:py-2 data-[state=open]:bg-sidebar-accent/50",
+                    isCollapsed ? "justify-center w-12 h-12" : "w-full h-10",
+                )}>
+                    <div className="flex items-center gap-3">
+                        <item.icon className="h-5 w-5 flex-shrink-0" />
+                        <span className={cn("truncate", isCollapsed && "hidden")}>{item.label}</span>
+                    </div>
+                </AccordionTrigger>
               </Link>
-            </SidebarMenuItem>
+              <AccordionContent className={cn("overflow-hidden text-sm transition-all", isCollapsed ? "data-[state=closed]:animate-accordion-right-closed data-[state=open]:animate-accordion-right" : "data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down")}>
+                  {/* Sub-menu items would go here */}
+              </AccordionContent>
+            </AccordionItem>
           ))}
-        </SidebarMenu>
+        </Accordion>
       </SidebarContent>
       <SidebarFooter className="p-2">
          <Separator className="my-2 bg-sidebar-border" />
-         <div className="flex items-center gap-3 p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:h-12">
+         <div className={cn("flex items-center gap-3 p-2", isCollapsed && "justify-center p-0 h-12")}>
             <Avatar className="h-9 w-9">
               <AvatarImage src="https://picsum.photos/seed/user-avatar/100/100" alt="User" />
               <AvatarFallback>{currentRole ? currentRole.charAt(0) : 'U'}</AvatarFallback>
             </Avatar>
-            <div className="flex flex-col group-data-[collapsible=icon]:hidden">
+            <div className={cn("flex flex-col", isCollapsed && "hidden")}>
                 <p className="text-sm font-medium text-sidebar-foreground">{currentRole || 'User'}</p>
                 <p className="text-xs text-sidebar-foreground/70">{currentRole ? `${currentRole.toLowerCase().replace(/\s/g, '.')}@academix.com` : 'user@email.com'}</p>
             </div>
          </div>
-         <Link href="/login" passHref>
-            <SidebarMenuButton
+         <Button
               asChild
               onClick={() => localStorage.removeItem('userRole')}
-              className="justify-start mt-2"
+              className={cn("justify-start mt-2", isCollapsed && "justify-center")}
+              variant="ghost"
+              size={isCollapsed ? "icon" : "default"}
             >
-              <span>
+             <Link href="/login">
                 <LogOut className="h-5 w-5" />
-                <span className="group-data-[collapsible=icon]:hidden">Logout</span>
-              </span>
-            </SidebarMenuButton>
-         </Link>
+                <span className={cn(isCollapsed && "hidden")}>Logout</span>
+              </Link>
+         </Button>
       </SidebarFooter>
     </Sidebar>
   );

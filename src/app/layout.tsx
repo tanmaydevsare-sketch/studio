@@ -8,20 +8,16 @@ import { AppSidebar } from '@/components/app-sidebar';
 import { AppHeader } from '@/components/app-header';
 import { ThemeProvider } from '@/components/theme-provider';
 import { usePathname } from 'next/navigation';
-import { Inter as FontSans } from 'next/font/google';
+import { PT_Sans as FontSans } from 'next/font/google';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 
 const fontSans = FontSans({
   subsets: ['latin'],
   variable: '--font-sans',
+  weight: ['400', '700'],
 });
 
-const fontHeading = FontSans({
-  subsets: ['latin'],
-  variable: '--font-heading',
-  weight: '700',
-});
 
 const metadata: Metadata = {
   title: 'Academix',
@@ -44,8 +40,7 @@ export default function RootLayout({
       <body
         className={cn(
           'min-h-screen bg-background font-sans antialiased',
-          fontSans.variable,
-          fontHeading.variable
+          fontSans.variable
         )}
       >
         <ThemeProvider

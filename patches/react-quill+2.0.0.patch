@@ -1,46 +1,52 @@
 diff --git a/node_modules/react-quill/lib/index.js b/node_modules/react-quill/lib/index.js
-index 927c309..d978a63 100644
+index 9b9a66a..4d59306 100644
 --- a/node_modules/react-quill/lib/index.js
 +++ b/node_modules/react-quill/lib/index.js
-@@ -410,7 +410,7 @@
- 		value: function setEditorSelection(quill, range) {
- 			if (range) {
- 				// Validate bounds. It's possible that the editor's contents have changed
--				var length = this.getEditor().getLength();
-+				var length = quill.getLength();
- 				range.index = Math.max(0, Math.min(range.index, length - 1));
- 				range.length = Math.max(0, Math.min(range.length, length - 1 - range.index));
- 			}
-@@ -420,7 +420,7 @@
- 	}, {
- 		key: 'focus',
- 		value: function focus() {
--			this.getEditor().focus();
-+			this.editor.focus();
- 		}
- 	}, {
- 		key: 'blur',
-@@ -429,23 +429,10 @@
- 		}
- 	}, {
- 		key: 'getEditor',
--		value: function getEditor() {
--			if (!this.editor) throw new Error('Accessing editor before it is mounted');
--			return this.editor;
--		}
--	}, {
--		key: 'getEditingArea',
- 		value: function getEditor() {
--			if (!this.editingArea) throw new Error('Accessing editing area before it is mounted');
--			return this.editingArea;
--		}
--	}, {
--		key: 'getEditorNode',
--		value: function getEditorNode() {
--			return _reactDom2.default.findDOMNode(this.getEditingArea());
-+			return this.editor;
- 		}
- 	}, {
- 		key: 'render',
- 		value: function render() {
- 			var _this2 = this;
+@@ -2,7 +2,6 @@
+ Object.defineProperty(exports, "__esModule", { value: true });
+ const React = require("react");
+ const ReactDOM = require("react-dom");
+-const ReactDOMCom = require("react-dom");
+ const Quill = require("quill");
+ const PropTypes = require("prop-types");
+ const isEqual = require("lodash/isEqual");
+@@ -536,7 +535,7 @@
+     },
+     getEditor: function () {
+         if (!this.quill)
+-            throw new Error('getEditor(): The editor is not mounted.');
++            return;
+         return this.quill;
+     },
+     getEditingArea: function () {
+@@ -551,7 +550,7 @@
+      * and its children.
+      */
+     setEditorSelection: function (quill, range) {
+-        if (range && quill.hasFocus()) {
++        if (range) {
+             quill.setSelection(range, 'silent');
+         }
+     },
+@@ -743,7 +742,7 @@
+      * performance.
+      */
+     getEditingArea: function () {
+-        return ReactDOMCom.findDOMNode(this.editingArea);
++        return this.editingArea.current;
+     },
+     /*
+      * Quill is not a controlled component. This method exists to bridge
+diff --git a/node_modules/react-quill/lib/index.d.ts b/node_modules/react-quill/lib/index.d.ts
+index e234676..7957e8d 100644
+--- a/node_modules/react-quill/lib/index.d-ts
++++ b/node_modules/react-quill/lib/index.d.ts
+@@ -176,7 +176,7 @@
+      * Get the Quill `editor` object.
+      * @returns {Quill}
+      */
+-    getEditor(): Quill;
++    getEditor(): Quill | undefined;
+     /**
+      * Get the DOM `Element` for the editor's editable area.
+      * @returns {Element}

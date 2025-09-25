@@ -12,7 +12,7 @@ import { CourseBuilder } from '@/components/course-builder';
 import { Book, Settings, ArrowLeft, FileCheck, Award, Save } from 'lucide-react';
 import { GamificationEditor } from './gamification-editor';
 import { LessonContentEditor } from './lesson-content-editor';
-import ExamEditor from './exam-editor';
+import { ExamEditor } from './exam-editor';
 import { produce } from 'immer';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -198,3 +198,5 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
         </div>
     );
 }
+
+    

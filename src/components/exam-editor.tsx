@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -225,7 +224,7 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
     )
 }
 
-export default function ExamEditor({ exam, onSave, onClose }: {
+export function ExamEditor({ exam, onSave, onClose }: {
     exam: Assessment | null;
     onSave: (exam: Assessment) => void;
     onClose: () => void;
@@ -451,3 +450,5 @@ export default function ExamEditor({ exam, onSave, onClose }: {
         </div>
     )
 }
+
+    

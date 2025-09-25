@@ -1,11 +1,10 @@
 
-
 'use client';
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookCheck, CircleDotDashed, Verified, LineChart, Users, Percent, MessageSquare, Download, PlusCircle } from 'lucide-react';
+import { BookCheck, CircleDotDashed, Verified, LineChart, Users, Percent, MessageSquare, Download, PlusCircle, Check, Send } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { CertificateDesigner, SavedTemplatesGallery } from '@/components/certificate-designer';
@@ -15,7 +14,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { gradebookData, Gradebook, StudentGrade } from '@/lib/data';
 import type { SavedCertificateTemplate } from '@/lib/types';
-
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/components/ui/use-toast';
+import { Label } from '@/components/ui/label';
 
 const submissions = [
   { student: "Alice Johnson", course: "Intro to Web Dev", assignment: "HTML Final Project", submitted: "2 hours ago" },
@@ -125,7 +127,12 @@ function GradebookTabContent() {
                                     {student.gradedAssignments}
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    <Button variant="outline" size="sm" className="mr-2">View Details</Button>
+                                    <Dialog>
+                                        <DialogTrigger asChild>
+                                            <Button variant="outline" size="sm" className="mr-2">View Details</Button>
+                                        </DialogTrigger>
+                                        <GradingDialog student={student} assignment={{ name: 'Example Submission' }} />
+                                    </Dialog>
                                     <Button variant="ghost" size="sm"><MessageSquare className="mr-2 h-4 w-4" /> Message</Button>
                                 </TableCell>
                             </TableRow>
@@ -140,6 +147,58 @@ function GradebookTabContent() {
         </Card>
     );
 }
+
+const GradingDialog = ({ student, assignment }: { student: any, assignment: any }) => {
+    const { toast } = useToast();
+    const [grade, setGrade] = React.useState('');
+    const [feedback, setFeedback] = React.useState('');
+
+    const handleSubmitGrade = () => {
+        if (!grade) {
+            toast({ variant: 'destructive', title: 'Please enter a grade.' });
+            return;
+        }
+        toast({ title: "Grade Submitted!", description: `${student.name}'s grade for "${assignment.name}" has been saved.` });
+    };
+
+    return (
+        <DialogContent className="max-w-4xl h-[80vh] flex flex-col">
+            <DialogHeader>
+                <DialogTitle>Grade Submission</DialogTitle>
+                <DialogDescription>
+                    Reviewing "{assignment.name}" for {student.name}.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-grow min-h-0">
+                <div className="md:col-span-2 border rounded-lg flex items-center justify-center flex-col p-4 bg-muted/20">
+                     <p className="text-muted-foreground">Student's submission content would be displayed here.</p>
+                     <p className="text-sm text-muted-foreground mt-2">(e.g., uploaded file, text entry, etc.)</p>
+                </div>
+                <div className="space-y-6">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-lg">Grading</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="grade-input">Grade (%)</Label>
+                                <Input id="grade-input" type="number" placeholder="e.g., 95" value={grade} onChange={e => setGrade(e.target.value)} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="feedback-input">Feedback</Label>
+                                <Textarea id="feedback-input" placeholder="Provide constructive feedback..." className="min-h-[150px]" value={feedback} onChange={e => setFeedback(e.target.value)} />
+                            </div>
+                            <Button className="w-full" onClick={handleSubmitGrade}>
+                                <Check className="mr-2 h-4 w-4" />
+                                Submit Grade & Feedback
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </DialogContent>
+    );
+};
 
 export default function GradingPage() {
   const [designerOpen, setDesignerOpen] = React.useState(false);
@@ -209,7 +268,12 @@ export default function GradingPage() {
                       </p>
                        <p className="text-xs text-muted-foreground">Submitted: {sub.submitted}</p>
                     </div>
-                    <Button>Grade Now</Button>
+                    <Dialog>
+                        <DialogTrigger asChild>
+                            <Button>Grade Now</Button>
+                        </DialogTrigger>
+                        <GradingDialog student={{name: sub.student}} assignment={{name: sub.assignment}} />
+                    </Dialog>
                   </div>
                 ))}
                 {submissions.length === 0 && (

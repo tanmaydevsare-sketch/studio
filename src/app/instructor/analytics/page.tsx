@@ -1,4 +1,6 @@
 
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -6,6 +8,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Progress } from '@/components/ui/progress';
 import { LineChart, Users, CheckCircle, Clock, BarChart3, Download, Trophy, Eye, Edit } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useToast } from '@/components/ui/use-toast';
 
 
 const performanceData = {
@@ -36,6 +40,15 @@ const contentEngagementData = {
 
 
 export default function AnalyticsPage() {
+    const { toast } = useToast();
+
+    const handleDownloadReport = (reportType: string) => {
+        toast({
+            title: "Downloading Report",
+            description: `Your "${reportType}" report is being generated and will download shortly.`,
+        });
+    };
+
   return (
     <div className="space-y-8">
       <div>
@@ -59,10 +72,19 @@ export default function AnalyticsPage() {
                     </SelectContent>
                 </Select>
             </div>
-            <Button>
-                <Download className="mr-2 h-4 w-4" />
-                Download Reports
-            </Button>
+             <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button>
+                        <Download className="mr-2 h-4 w-4" />
+                        Download Reports
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => handleDownloadReport('Student Performance Summary')}>Student Performance Summary</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDownloadReport('Course Engagement Data')}>Course Engagement Data</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDownloadReport('Full Gradebook Export')}>Full Gradebook Export (.csv)</DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
        </div>
 
        {/* Performance Dashboard */}

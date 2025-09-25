@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { useState } from 'react';
@@ -17,6 +16,8 @@ import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { useToast } from '@/components/ui/use-toast';
+
 
 const initialUpcomingClasses = [
     { id: 'class-1', title: "Advanced CSS Grid", time: "Tomorrow, 10:00 AM", course: "Web Development", provider: 'zoom', link: 'https://zoom.us/j/1234567890' },
@@ -35,10 +36,15 @@ function ScheduleClassDialog({ onSchedule }: { onSchedule: (newClass: any) => vo
     const [time, setTime] = useState('10:00');
     const [provider, setProvider] = useState('');
     const [link, setLink] = useState('');
+    const { toast } = useToast();
     
     const handleSubmit = () => {
         if (!title || !course || !date || !provider || !link) {
-            alert('Please fill out all fields.');
+            toast({
+                variant: 'destructive',
+                title: 'Missing Information',
+                description: 'Please fill out all fields to schedule the class.',
+            });
             return;
         }
         
@@ -52,6 +58,14 @@ function ScheduleClassDialog({ onSchedule }: { onSchedule: (newClass: any) => vo
             provider,
             link,
         });
+
+        // Reset form
+        setTitle('');
+        setCourse('');
+        setDate(undefined);
+        setTime('10:00');
+        setProvider('');
+        setLink('');
     };
 
     return (
@@ -69,7 +83,7 @@ function ScheduleClassDialog({ onSchedule }: { onSchedule: (newClass: any) => vo
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="course" className="text-right">Course</Label>
-                     <Select onValueChange={setCourse}>
+                     <Select onValueChange={setCourse} value={course}>
                         <SelectTrigger className="col-span-3">
                             <SelectValue placeholder="Select a course" />
                         </SelectTrigger>
@@ -104,7 +118,7 @@ function ScheduleClassDialog({ onSchedule }: { onSchedule: (newClass: any) => vo
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="provider" className="text-right">Provider</Label>
-                    <Select onValueChange={setProvider}>
+                    <Select onValueChange={setProvider} value={provider}>
                         <SelectTrigger className="col-span-3">
                             <SelectValue placeholder="Select provider" />
                         </SelectTrigger>
@@ -133,14 +147,30 @@ function ScheduleClassDialog({ onSchedule }: { onSchedule: (newClass: any) => vo
 export default function LiveClassesPage() {
     const [isScheduleOpen, setScheduleOpen] = useState(false);
     const [upcomingClasses, setUpcomingClasses] = useState(initialUpcomingClasses);
+    const { toast } = useToast();
 
     const handleScheduleClass = (newClass: any) => {
-        setUpcomingClasses(prev => [newClass, ...prev]);
+        setUpcomingClasses(prev => [newClass, ...prev].sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime()));
         setScheduleOpen(false);
+        toast({
+            title: "Class Scheduled!",
+            description: `"${newClass.title}" has been added to your schedule.`,
+        });
     }
     
     const handleDeleteClass = (classId: string) => {
         setUpcomingClasses(prev => prev.filter(c => c.id !== classId));
+        toast({
+            title: "Class Canceled",
+            description: "The live class has been removed from the schedule.",
+        });
+    }
+
+    const handleSimulatedAction = (action: string) => {
+        toast({
+            title: "Action Triggered",
+            description: `This would ${action}. This is a placeholder for now.`,
+        });
     }
 
   return (
@@ -190,7 +220,7 @@ export default function LiveClassesPage() {
                 </CardHeader>
                 <CardContent>
                 <div className="space-y-4">
-                    {upcomingClasses.map((item, i) => (
+                    {upcomingClasses.map((item) => (
                     <div key={item.id} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
                             <h3 className="font-semibold text-lg">{item.title}</h3>
@@ -203,14 +233,16 @@ export default function LiveClassesPage() {
                             </a>
                         </div>
                         <div className="flex items-center gap-2">
-                            <Button asChild>
-                                <a href={item.link} target="_blank" rel="noopener noreferrer" className="flex items-center">
-                                    {item.provider === 'zoom' && <Image src="https://assets.stickpng.com/images/5e8d82146f8e5a00041a681c.png" alt="Zoom" width={20} height={20} className="mr-2" />}
-                                    {item.provider === 'gmeet' && <Image src="https://fonts.gstatic.com/s/i/productlogos/meet_2020q4/v1/web-96dp/logo_meet_2020q4_color_2x_web_96dp.png" alt="Google Meet" width={20} height={20} className="mr-2" />}
-                                    {item.provider === 'teams' && <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Microsoft_Teams_2018.svg/2048px-Microsoft_Teams_2018.svg.png" alt="MS Teams" width={20} height={20} className="mr-2" />}
-                                    Join
-                                </a>
-                            </Button>
+                             <LiveVideoDialog title={item.title}>
+                                <Button asChild>
+                                    <div className="flex items-center">
+                                        {item.provider === 'zoom' && <Image src="https://assets.stickpng.com/images/5e8d82146f8e5a00041a681c.png" alt="Zoom" width={20} height={20} className="mr-2" />}
+                                        {item.provider === 'gmeet' && <Image src="https://fonts.gstatic.com/s/i/productlogos/meet_2020q4/v1/web-96dp/logo_meet_2020q4_color_2x_web_96dp.png" alt="Google Meet" width={20} height={20} className="mr-2" />}
+                                        {item.provider === 'teams' && <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Microsoft_Teams_2018.svg/2048px-Microsoft_Teams_2018.svg.png" alt="MS Teams" width={20} height={20} className="mr-2" />}
+                                        Join
+                                    </div>
+                                </Button>
+                             </LiveVideoDialog>
                             <Button variant="ghost" size="icon" onClick={() => handleDeleteClass(item.id)}>
                                 <Trash2 className="h-4 w-4" />
                             </Button>
@@ -243,8 +275,8 @@ export default function LiveClassesPage() {
                         </p>
                         </div>
                         <div className="flex gap-2 flex-wrap">
-                            <Button variant="outline"><BarChart className="mr-2 h-4 w-4" />View Analytics</Button>
-                            <Button variant="outline"><Upload className="mr-2 h-4 w-4" />Manage Recording</Button>
+                            <Button variant="outline" onClick={() => handleSimulatedAction('view analytics for this session')}><BarChart className="mr-2 h-4 w-4" />View Analytics</Button>
+                            <Button variant="outline" onClick={() => handleSimulatedAction('manage the recording')}><Upload className="mr-2 h-4 w-4" />Manage Recording</Button>
                         </div>
                     </div>
                     ))}
@@ -260,5 +292,3 @@ export default function LiveClassesPage() {
     </div>
   );
 }
-
-    

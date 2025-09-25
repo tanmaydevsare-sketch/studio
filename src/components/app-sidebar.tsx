@@ -28,7 +28,6 @@ import {
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from './ui/separator';
-import { Button } from './ui/button';
 
 const defaultNavItems = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -164,24 +163,28 @@ export function AppSidebar() {
          <Bot className={cn("h-6 w-6 text-primary", !isCollapsed && "hidden")} />
       </SidebarHeader>
       <SidebarContent className="p-2">
-        <SidebarMenu>
-          {navItems.map((item) => (
-            <SidebarMenuItem key={item.label}>
-              <Link href={item.href} className="w-full">
-                <SidebarMenuButton
-                  isActive={isActive(item.href)}
-                  className={cn(
-                    "w-full justify-start",
-                    isCollapsed && "justify-center"
-                  )}
-                >
-                  <item.icon className="h-5 w-5 shrink-0" />
-                  <span className={cn("truncate", isCollapsed && "hidden")}>{item.label}</span>
-                </SidebarMenuButton>
-              </Link>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
+         <Accordion type="single" collapsible asChild>
+            <SidebarMenu>
+            {navItems.map((item) => (
+                <AccordionItem value={item.href} key={item.label} className="border-none">
+                    <SidebarMenuItem>
+                    <Link href={item.href} className="w-full">
+                        <SidebarMenuButton
+                        isActive={isActive(item.href)}
+                        className={cn(
+                            "w-full justify-start",
+                            isCollapsed && "justify-center"
+                        )}
+                        >
+                        <item.icon className="h-5 w-5 shrink-0" />
+                        <span className={cn("truncate", isCollapsed && "hidden")}>{item.label}</span>
+                        </SidebarMenuButton>
+                    </Link>
+                    </SidebarMenuItem>
+                </AccordionItem>
+            ))}
+            </SidebarMenu>
+         </Accordion>
       </SidebarContent>
       <SidebarFooter className="p-2">
          <Separator className="my-2 bg-sidebar-border" />
@@ -195,18 +198,6 @@ export function AppSidebar() {
                 <p className="text-xs text-sidebar-foreground/70">{currentRole ? `${currentRole.toLowerCase().replace(/\s/g, '.')}@academix.com` : 'user@email.com'}</p>
             </div>
          </div>
-         <Button
-              asChild
-              onClick={() => localStorage.removeItem('userRole')}
-              className={cn("justify-start mt-2", isCollapsed && "justify-center")}
-              variant="ghost"
-              size={isCollapsed ? "icon" : "default"}
-            >
-             <Link href="/login">
-                <LogOut className="h-5 w-5" />
-                <span className={cn(isCollapsed && "hidden")}>Logout</span>
-              </Link>
-         </Button>
       </SidebarFooter>
     </Sidebar>
   );

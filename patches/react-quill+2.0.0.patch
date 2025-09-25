@@ -1,82 +1,41 @@
-diff --git a/node_modules/react-quill/lib/component.js b/node_modules/react-quill/lib/component.js
-index 9e53181..5371c6d 100644
---- a/node_modules/react-quill/lib/component.js
-+++ b/node_modules/react-quill/lib/component'js
-@@ -211,7 +211,7 @@
- 	},
- 
- 	getEditor: function(){
--		return this.editor;
-+		return this.editor
- 	},
- 
- 	/**
-@@ -226,7 +226,7 @@
- 	 * a `ref` to the `<ReactQuill>` component.
- 	 */
- 	focus: function() {
--		ReactDOM.findDOMNode(this).querySelector('.ql-editor').focus();
-+		this.editor.focus();
- 	},
- 
- 	/**
-@@ -240,7 +240,7 @@
- 	 * a `ref` to the `<ReactQuill>` component.
- 	 */
- 	blur: function() {
--		ReactDOM.findDOMNode(this).querySelector('.ql-editor').blur();
-+		this.editor.blur();
- 	},
- 
- 	/**
 diff --git a/node_modules/react-quill/lib/index.js b/node_modules/react-quill/lib/index.js
-index 9a5b8de..53a44d8 100644
+index 273b758..e69f8c0 100644
 --- a/node_modules/react-quill/lib/index.js
 +++ b/node_modules/react-quill/lib/index.js
-@@ -10,7 +10,6 @@
- 	'default': 'Quill'
- });
+@@ -1,6 +1,6 @@
+ 'use strict';
  
--var ReactDOM = require('react-dom');
+-var React = require('react');
++var React = require('react');_
+ var ReactDOM = require('react-dom');
  var Quill = require('quill');
- var QuillMixin = require('./mixin');
- var Toolbar = require('./toolbar');
-@@ -26,14 +25,12 @@
+ var PropTypes = require('prop-types');
+@@ -107,7 +107,7 @@
+ 	},
  
- 	displayName: 'React-Quill',
+ 	getEditor: function getEditor() {
+-		return this.editor;
++		return this.editor; 
+ 	},
  
--	propTypes: {
--		id: PropTypes.string,
--		className: PropTypes.string,
--		style: PropTypes.object,
--		value: PropTypes.string,
--		defaultValue: PropTypes.string,
--		placeholder: PropTypes.string,
--		readOnly: PropTypes.bool,
-+	propTypes: Object.assign({
-+		id: PropTypes.string, className: PropTypes.string,
-+		style: PropTypes.object, value: PropTypes.string,
-+		defaultValue: PropTypes.string, placeholder: PropTypes.string,
-+		readOnly: PropTypes.bool,
-+		forwardedRef: PropTypes.any,
- 		modules: PropTypes.object,
- 		toolbar: PropTypes.oneOfType([
- 			PropTypes.bool,
-@@ -82,7 +79,7 @@
- 		var children = [ this.getEditorElement() ];
- 		var { forwardedRef, ...rest } = this.props;
- 		if (this.getToolbarElement()) {
--			children.unshift(this.getToolbarElement());
-+			children.unshift(this.getToolbarElement())
- 		}
- 		return React.createElement('div',
- 			Object.assign({
-@@ -90,7 +87,7 @@
- 				ref: forwardedRef,
- 				id: this.props.id,
- 				style: this.props.style,
--				className: ['quill', this.props.className].join(' ')
-+				className: ['quill', this.props.className].join(' '),
- 			}, rest),
- 			children
- 		);
+ 	getEditingArea: function getEditingArea() {
+diff --git a/node_modules/react-quill/lib/mixin.js b/node_modules/react-quill/lib/mixin.js
+index c740d99..797f74e 100644
+--- a/node_modules/react-quill/lib/mixin.js
++++ b/node_modules/react-quill/lib/mixin.js
+@@ -1,5 +1,5 @@
+ 'use strict';
+-
++ 
+ var ReactDOM = require('react-dom');
+ var Quill = require('quill');
+ var isEqual = require('lodash/isEqual');
+@@ -21,7 +21,7 @@
+ 	},
+ 
+ 	getEditingArea: function getEditingArea() {
+-		return ReactDOM.findDOMNode(this.editingArea);
++		return this.editingArea;
+ 	},
+ 
+ 	getEditor: function getEditor() {

@@ -3,7 +3,7 @@
 
 import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Bell, PanelLeft, LogOut } from 'lucide-react';
+import { Bell, PanelLeft, LogOut, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import {
@@ -32,6 +32,14 @@ export function AppHeader() {
     localStorage.removeItem('userRole');
     router.push('/');
   }
+
+  const handleProfileClick = () => {
+    if (currentRole === 'Instructor' || currentRole === 'Independent Instructor') {
+      router.push('/instructor/dashboard');
+    } else {
+      router.push('/dashboard');
+    }
+  };
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
@@ -67,6 +75,10 @@ export function AppHeader() {
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>{currentRole || 'My Account'}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleProfileClick}>
+                  <User className="mr-2 h-4 w-4" />
+                  Profile
+                </DropdownMenuItem>
                 <DropdownMenuItem>Settings</DropdownMenuItem>
                 <DropdownMenuItem>Support</DropdownMenuItem>
                 <DropdownMenuSeparator />

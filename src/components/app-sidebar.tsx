@@ -7,7 +7,7 @@ import {
     Home, BookOpen, PlusSquare, Users, LogOut, Shield, Briefcase, Building, User, UserSquare, 
     GraduationCap, Contact, HeartHandshake, Wrench, BarChart, Globe, Ticket, Server, 
     DollarSign, UserCheck, MessageSquare, LineChart, Edit, Video, Book, Star,
-    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, FileCheck
+    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, FileCheck, ChevronDown
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
@@ -18,6 +18,12 @@ import {
   SidebarHeader,
   SidebarFooter,
   useSidebar,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
 } from '@/components/ui/sidebar';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -158,28 +164,24 @@ export function AppSidebar() {
          <Bot className={cn("h-6 w-6 text-primary", !isCollapsed && "hidden")} />
       </SidebarHeader>
       <SidebarContent className="p-2">
-        <Accordion type="single" collapsible className="w-full" defaultValue={isCollapsed ? undefined : navItems.find(item => isActive(item.href))?.href}>
-           {navItems.map((item) => (
-            <AccordionItem value={item.href} key={item.label} className="border-b-0">
-               <Link href={item.href}>
-                <AccordionTrigger className={cn(
-                    "flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50",
-                    isActive(item.href) && "bg-sidebar-accent text-sidebar-accent-foreground",
-                    "data-[state=closed]:px-2 data-[state=closed]:py-2 data-[state=open]:bg-sidebar-accent/50",
-                    isCollapsed ? "justify-center w-12 h-12" : "w-full h-10",
-                )}>
-                    <div className="flex items-center gap-3">
-                        <item.icon className="h-5 w-5 flex-shrink-0" />
-                        <span className={cn("truncate", isCollapsed && "hidden")}>{item.label}</span>
-                    </div>
-                </AccordionTrigger>
+        <SidebarMenu>
+          {navItems.map((item) => (
+            <SidebarMenuItem key={item.label}>
+              <Link href={item.href} className="w-full">
+                <SidebarMenuButton
+                  isActive={isActive(item.href)}
+                  className={cn(
+                    "w-full justify-start",
+                    isCollapsed && "justify-center"
+                  )}
+                >
+                  <item.icon className="h-5 w-5 shrink-0" />
+                  <span className={cn("truncate", isCollapsed && "hidden")}>{item.label}</span>
+                </SidebarMenuButton>
               </Link>
-              <AccordionContent className={cn("overflow-hidden text-sm transition-all", isCollapsed ? "data-[state=closed]:animate-accordion-right-closed data-[state=open]:animate-accordion-right" : "data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down")}>
-                  {/* Sub-menu items would go here */}
-              </AccordionContent>
-            </AccordionItem>
+            </SidebarMenuItem>
           ))}
-        </Accordion>
+        </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2">
          <Separator className="my-2 bg-sidebar-border" />

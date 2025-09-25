@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -356,7 +357,7 @@ const LayersPanel = ({ layers, selectedLayer, onSelectLayer, onUpdateLayer, onDe
                                 </div>
                                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => {e.stopPropagation(); onDeleteLayer(layer.id)}}>
                                     <Trash2 className="h-4 w-4" />
-                                </Button>
+                                 </Button>
                             </div>
                         ))}
                      </div>

@@ -18,9 +18,9 @@ import type { SavedCertificateTemplate } from '@/lib/types';
 import { GradingDialog } from '@/components/grading-dialog';
 
 const submissions = [
-  { student: { name: "Alice Johnson" }, course: "Intro to Web Dev", assignment: { name: "HTML Final Project" }, submitted: "2 hours ago" },
-  { student: { name: "Bob Williams" }, course: "Advanced JavaScript", assignment: { name: "Promise Chain Exercise" }, submitted: "Yesterday" },
-  { student: { name: "Charlie Brown" }, course: "Intro to Web Dev", assignment: { name: "CSS Box Model HW" }, submitted: "3 days ago" },
+  { student: { name: "Alice Johnson", id: "s1" }, course: "Intro to Web Dev", assignment: { name: "HTML Final Project" }, submitted: "2 hours ago" },
+  { student: { name: "Bob Williams", id: "s2" }, course: "Advanced JavaScript", assignment: { name: "Promise Chain Exercise" }, submitted: "Yesterday" },
+  { student: { name: "Charlie Brown", id: "s3" }, course: "Intro to Web Dev", assignment: { name: "CSS Box Model HW" }, submitted: "3 days ago" },
 ];
 
 function GradebookTabContent() {
@@ -205,23 +205,28 @@ export default function GradingPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {submissions.map((sub, i) => (
-                  <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                      <h3 className="font-semibold text-lg">{sub.assignment.name}</h3>
-                      <p className="text-sm text-muted-foreground">
-                        <span className="font-medium">{sub.student.name}</span> in <span className="italic">{sub.course}</span>
-                      </p>
-                       <p className="text-xs text-muted-foreground">Submitted: {sub.submitted}</p>
-                    </div>
-                    <Dialog>
-                        <DialogTrigger asChild>
+                {submissions.map((sub, i) => {
+                  const studentData = gradebookData.flatMap(g => g.students).find(s => s.id === sub.student.id);
+                  return (
+                    <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                      <div>
+                        <h3 className="font-semibold text-lg">{sub.assignment.name}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          <span className="font-medium">{sub.student.name}</span> in <span className="italic">{sub.course}</span>
+                        </p>
+                        <p className="text-xs text-muted-foreground">Submitted: {sub.submitted}</p>
+                      </div>
+                      {studentData && (
+                        <Dialog>
+                          <DialogTrigger asChild>
                             <Button>Grade Now</Button>
-                        </DialogTrigger>
-                        <GradingDialog student={sub.student} assignment={sub.assignment} />
-                    </Dialog>
-                  </div>
-                ))}
+                          </DialogTrigger>
+                          <GradingDialog student={studentData} assignment={sub.assignment} />
+                        </Dialog>
+                      )}
+                    </div>
+                  );
+                })}
                 {submissions.length === 0 && (
                     <p className="text-center py-10 text-muted-foreground">No submissions to grade.</p>
                 )}

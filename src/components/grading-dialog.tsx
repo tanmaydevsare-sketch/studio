@@ -13,7 +13,7 @@ import { useToast } from '@/components/ui/use-toast';
 import type { StudentGrade } from '@/lib/types';
 
 interface GradingDialogProps {
-  student: Partial<StudentGrade> & { name: string };
+  student: StudentGrade;
   assignment: { name: string };
 }
 

@@ -2,15 +2,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Edit, User } from 'lucide-react';
+import { Edit, User, ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 
 export default function ProfilePage() {
+    const router = useRouter();
     const [role, setRole] = useState<string | null>(null);
     const [name, setName] = useState('Academix User');
     const [email, setEmail] = useState('');
@@ -25,6 +28,10 @@ export default function ProfilePage() {
 
     return (
         <div className="max-w-4xl mx-auto space-y-8">
+            <Button variant="outline" onClick={() => router.back()} className="mb-4">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back
+            </Button>
             <div>
                 <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">My Profile</h2>
                 <p className="mt-2 text-muted-foreground">

@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, 'useState', useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import type { Course, Lesson, Module } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';

@@ -1,58 +1,22 @@
-diff --git a/node_modules/react-quill/lib/index.js b/node_modules/react-quill/lib/index.js
-index 273b754..0e73b22 100644
---- a/node_modules/react-quill/lib/index.js
-+++ b/node_modules/react-quill/lib/index.js
-@@ -351,7 +351,7 @@
- 		value: function componentDidMount() {
- 			this.instantiateEditor();
- 			this.setEditorContents(this.state.value);
--			this.hookupEditor(this.editor);
-+			//this.hookupEditor(this.editor);
- 		}
- 	}, {
- 		key: 'componentWillUnmount',
-@@ -370,7 +370,7 @@
- 			// The editor has been re-instantiated. We need to detach all event
- 			// handlers from the old editor, and attach them to the new one.
- 			if (this.editor) {
--				this.unhookEditor(this.editor);
-+				//this.unhookEditor(this 'editor);
- 			}
- 			this.instantiateEditor();
- 			this.setEditorContents(this.state.value);
-@@ -420,7 +420,7 @@
+diff --git a/node_modules/react-quill/lib/component.js b/node_modules/react-quill/lib/component.js
+index 279a493..f0a35a2 100644
+--- a/node_modules/react-quill/lib/component.js
++++ b/node_modules/react-quill/lib/component.js
+@@ -326,7 +326,7 @@
+ 	},
  
- 			this.setEditorContents(this.state.value);
- 			this.setEditorSelection(this.editor, this.state.selection);
--			this.hookupEditor(this.editor);
-+			//this.hookupEditor(this.editor);
- 		}
+ 	getEditor: function() {
+-		return this.editor;
++		return this.quill;
+ 	},
  
- 		/*
-@@ -432,7 +432,7 @@
+ 	/**
+@@ -342,7 +342,7 @@
+ 	 * can be used to mount a Quill module.
+ 	 */
+ 	getEditingArea: function() {
+-		return ReactDOM.findDOMNode(this.editingArea);
++		return this.editingArea.current;
+ 	},
  
- 			this.setEditorContents(this.state.value);
- 			this.setEditorSelection(this.editor, this.state.selection);
--			this.hookupEditor(this.editor);
-+			//this.hookupEditor(this.editor);
- 		}
- 	}, {
- 		key_ 'instantiateEditor',
-@@ -449,7 +449,7 @@
- 			}
- 
- 			this.editor = this.createEditor(this.getEditorElement(), editorConfig);
--
-+			this.hookupEditor(this.editor);
- 			if (this.props.onInit) {
- 				this.props.onInit(this.editor);
- 			}
-@@ -516,7 +516,7 @@
- 			// This is required by the parent component to be able to focus the
- 			// editor. See https://github.com/zenoamaro/react-quill/issues/38.
- 			if (this.props.forwardedRef) {
--				(0, _reactDom.findDOMNode)(this.props.forwardedRef.current = this.editor.root);
-+				//(0, _reactDom.findDOMNode)(this.props.forwardedRef.current = this.editor.root);
- 			}
- 		}
- 	}, {
+ 	/**

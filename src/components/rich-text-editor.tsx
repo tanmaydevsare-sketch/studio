@@ -43,6 +43,7 @@ export function RichTextEditor({ id, value, onChange, placeholder, className, ..
             const editor = quillRef.current.getEditor();
             if (editor && editor.getModule('toolbar')) {
                 // This is the key fix: it prevents findDOMNode from being called on the toolbar
+                // by react-quill's dependency, which is not compatible with React 18 Strict Mode.
                 // @ts-ignore
                 editor.getModule('toolbar').container.setAttribute('ref', null);
             }

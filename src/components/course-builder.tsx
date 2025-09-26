@@ -184,13 +184,13 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
                             <Card 
                                 key={module.id} 
                                 className={cn(
-                                    "bg-muted/30 cursor-pointer",
+                                    "bg-muted/30 cursor-pointer relative",
                                     selectedModule?.id === module.id && 'border-primary shadow-lg'
                                 )}
                                 onClick={() => handleModuleSelect(module)}
                             >
-                                <CardHeader className="flex flex-row items-center gap-4 p-4">
-                                   <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
+                                <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab absolute top-1/2 -translate-y-1/2 left-4" />
+                                <CardHeader className="flex flex-row items-center gap-4 p-4 pl-12">
                                    <div className="flex-1">
                                      {editingModuleId === module.id ? (
                                         <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>

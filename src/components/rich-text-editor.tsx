@@ -7,11 +7,7 @@ import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
 import type { ReactQuillProps } from 'react-quill';
 
-const ReactQuill = dynamic(
-    () => import('react-quill'),
-    { ssr: false }
-);
-
+const ReactQuill = dynamic(() => import('react-quill'), { ssr: false });
 
 interface RichTextEditorProps extends ReactQuillProps {
   id?: string;

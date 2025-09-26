@@ -146,9 +146,18 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                              <div className="h-full overflow-y-auto pr-2">
                                 <ExamEditor
                                     exam={null}
-                                    onSave={(assessment) => {
-                                        const assessments = course.assessments ? [...course.assessments, assessment] : [assessment];
-                                        handleCourseChange({ assessments });
+                                    onSave={(newAssessment) => {
+                                        setCourse(prev => produce(prev, draft => {
+                                            if (!draft.assessments) {
+                                                draft.assessments = [];
+                                            }
+                                            const existingIndex = draft.assessments.findIndex(a => a.id === newAssessment.id);
+                                            if (existingIndex > -1) {
+                                                draft.assessments[existingIndex] = newAssessment;
+                                            } else {
+                                                draft.assessments.push(newAssessment);
+                                            }
+                                        }));
                                     }}
                                     onClose={() => {}}
                                 />

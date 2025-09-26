@@ -568,7 +568,7 @@ const SidebarMenuButton = React.forwardRef<
         data-active={isActive}
         className={cn(
           sidebarMenuButtonVariants({ variant, size }),
-          isCollapsed && "!h-12 !w-12 !p-0 !justify-center",
+          isCollapsed && "justify-center h-12 w-12 p-0",
           className
         )}
         {...props}

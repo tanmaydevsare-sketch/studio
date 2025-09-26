@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, 'useState', useEffect, useCallback } from 'react';
 import type { Course, Lesson, Module } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -151,12 +151,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                             if (!draft.assessments) {
                                                 draft.assessments = [];
                                             }
-                                            const existingIndex = draft.assessments.findIndex(a => a.id === newAssessment.id);
-                                            if (existingIndex > -1) {
-                                                draft.assessments[existingIndex] = newAssessment;
-                                            } else {
-                                                draft.assessments.push(newAssessment);
-                                            }
+                                            draft.assessments.push(newAssessment);
                                         }));
                                     }}
                                     onClose={() => {}}
@@ -207,5 +202,3 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
         </div>
     );
 }
-
-    

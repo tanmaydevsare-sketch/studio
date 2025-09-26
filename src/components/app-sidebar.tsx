@@ -7,7 +7,7 @@ import {
     Home, BookOpen, PlusSquare, Users, LogOut, Shield, Briefcase, Building, User, UserSquare, 
     GraduationCap, Contact, HeartHandshake, Wrench, BarChart, Globe, Ticket, Server, 
     DollarSign, UserCheck, MessageSquare, LineChart, Edit, Video, Book, Star,
-    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, FileCheck, ChevronDown
+    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, FileCheck
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
@@ -16,18 +16,11 @@ import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
-  SidebarFooter,
   useSidebar,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
 } from '@/components/ui/sidebar';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Separator } from './ui/separator';
 
 const defaultNavItems = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -163,28 +156,25 @@ export function AppSidebar() {
          <Bot className={cn("h-6 w-6 text-primary", !isCollapsed && "hidden")} />
       </SidebarHeader>
       <SidebarContent className="p-2">
-         <Accordion type="single" collapsible asChild>
             <SidebarMenu>
             {navItems.map((item) => (
-                <AccordionItem value={item.href} key={item.label} className="border-none">
-                    <SidebarMenuItem>
+                <SidebarMenuItem key={item.label}>
                     <Link href={item.href} className="w-full">
                         <SidebarMenuButton
-                        isActive={isActive(item.href)}
-                        className={cn(
-                            "w-full justify-start",
-                            isCollapsed && "justify-center"
-                        )}
+                            isActive={isActive(item.href)}
+                            className={cn(
+                                "w-full justify-start",
+                                isCollapsed && "justify-center"
+                            )}
+                            tooltip={item.label}
                         >
-                        <item.icon className="h-5 w-5 shrink-0" />
-                        <span className={cn("truncate", isCollapsed && "hidden")}>{item.label}</span>
+                            <item.icon className="h-5 w-5 shrink-0" />
+                            <span className={cn("truncate", isCollapsed && "hidden")}>{item.label}</span>
                         </SidebarMenuButton>
                     </Link>
-                    </SidebarMenuItem>
-                </AccordionItem>
+                </SidebarMenuItem>
             ))}
             </SidebarMenu>
-         </Accordion>
       </SidebarContent>
     </Sidebar>
   );

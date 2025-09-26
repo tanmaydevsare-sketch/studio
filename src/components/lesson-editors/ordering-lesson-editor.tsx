@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -21,26 +21,24 @@ interface OrderingLessonEditorProps {
 export function OrderingLessonEditor({ content, onContentChange }: OrderingLessonEditorProps) {
     const [items, setItems] = useState<OrderItem[]>(content?.items || []);
 
-    const updateContent = (newItems: OrderItem[]) => {
-        setItems(newItems);
-        onContentChange({ ...content, items: newItems });
-    };
+    useEffect(() => {
+        onContentChange({ items });
+    }, [items]);
 
     const addItem = () => {
         const newItem: OrderItem = {
             id: `item-${Date.now()}`,
             text: `Item ${items.length + 1}`
         };
-        updateContent([...items, newItem]);
+        setItems([...items, newItem]);
     };
 
     const updateItem = (id: string, text: string) => {
-        const newItems = items.map(item => item.id === id ? { ...item, text } : item);
-        updateContent(newItems);
+        setItems(items.map(item => item.id === id ? { ...item, text } : item));
     };
     
     const deleteItem = (id: string) => {
-        updateContent(items.filter(item => item.id !== id));
+        setItems(items.filter(item => item.id !== id));
     };
 
     return (

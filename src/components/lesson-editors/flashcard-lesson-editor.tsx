@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
@@ -21,11 +21,10 @@ interface FlashcardLessonEditorProps {
 
 export function FlashcardLessonEditor({ content, onContentChange }: FlashcardLessonEditorProps) {
     const [cards, setCards] = useState<Flashcard[]>(content?.cards || []);
-
-    const updateContent = (newCards: Flashcard[]) => {
-        setCards(newCards);
-        onContentChange({ ...content, cards: newCards });
-    };
+    
+    useEffect(() => {
+        onContentChange({ cards });
+    }, [cards]);
 
     const addCard = () => {
         const newCard: Flashcard = {
@@ -33,16 +32,15 @@ export function FlashcardLessonEditor({ content, onContentChange }: FlashcardLes
             front: 'Front of card',
             back: 'Back of card'
         };
-        updateContent([...cards, newCard]);
+        setCards([...cards, newCard]);
     };
 
     const updateCard = (id: string, side: 'front' | 'back', text: string) => {
-        const newCards = cards.map(c => c.id === id ? { ...c, [side]: text } : c);
-        updateContent(newCards);
+        setCards(cards.map(c => c.id === id ? { ...c, [side]: text } : c));
     };
 
     const deleteCard = (id: string) => {
-        updateContent(cards.filter(c => c.id !== id));
+        setCards(cards.filter(c => c.id !== id));
     };
 
     return (

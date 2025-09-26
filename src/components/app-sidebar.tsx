@@ -22,12 +22,6 @@ import {
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
 
-const defaultNavItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: Home },
-  { href: '/courses', label: 'Browse Courses', icon: BookOpen },
-  { href: '/instructor/courses', label: 'Create Course', icon: PlusSquare },
-  { href: '/roles', label: 'User Roles', icon: Users },
-];
 
 const roleNavItems: Record<string, { href: string; label: string; icon: React.ElementType }[]> = {
     Superadmin: [
@@ -70,7 +64,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/instructor/analytics', label: 'Analytics', icon: LineChart },
     ],
     'Independent Instructor': [
-        { href: '/dashboard', label: 'Dashboard', icon: Home },
+        { href: '/instructor/dashboard', label: 'Dashboard', icon: Home },
         { href: '/instructor/courses', label: 'My Courses', icon: BookOpen },
         { href: '/independent-instructor/website', label: 'My Website', icon: Globe },
         { href: '/independent-instructor/marketing', label: 'Marketing Tools', icon: Star },
@@ -119,6 +113,11 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
     ],
 };
 
+const defaultNavItems = [
+    { href: '/dashboard', label: 'Dashboard', icon: Home },
+    { href: '/courses', label: 'Browse Courses', icon: BookOpen },
+];
+
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -138,6 +137,10 @@ export function AppSidebar() {
 
   const isActive = (href: string) => {
     if (href ==='#') return false;
+    // Special case for dashboard to avoid matching all sub-routes
+    if (href === '/dashboard' || href === '/instructor/dashboard') {
+        return pathname === href;
+    }
     if (href !== '/' && pathname.startsWith(href)) {
       return true;
     }

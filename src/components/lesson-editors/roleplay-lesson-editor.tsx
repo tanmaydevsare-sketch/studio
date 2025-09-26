@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -29,9 +29,9 @@ export function RoleplayLessonEditor({ content, onContentChange }: RoleplayLesso
     ]);
     const [initialPrompt, setInitialPrompt] = useState(content?.initialPrompt || "I'm not happy with my purchase. I want a refund.");
 
-    const updateContent = (updates: any) => {
-        onContentChange({ scenario, characters, initialPrompt, ...updates });
-    };
+    useEffect(() => {
+        onContentChange({ scenario, characters, initialPrompt });
+    }, [scenario, characters, initialPrompt]);
 
     const addCharacter = () => {
         const newChar: Character = {
@@ -39,21 +39,15 @@ export function RoleplayLessonEditor({ content, onContentChange }: RoleplayLesso
             name: 'New Character',
             isAI: true
         };
-        const newCharacters = [...characters, newChar];
-        setCharacters(newCharacters);
-        updateContent({ characters: newCharacters });
+        setCharacters([...characters, newChar]);
     };
 
     const updateCharacter = (id: string, name: string) => {
-        const newCharacters = characters.map(c => c.id === id ? { ...c, name } : c);
-        setCharacters(newCharacters);
-        updateContent({ characters: newCharacters });
+        setCharacters(characters.map(c => c.id === id ? { ...c, name } : c));
     };
     
     const deleteCharacter = (id: string) => {
-        const newCharacters = characters.filter(c => c.id !== id);
-        setCharacters(newCharacters);
-        updateContent({ characters: newCharacters });
+        setCharacters(characters.filter(c => c.id !== id));
     }
 
     return (
@@ -69,10 +63,7 @@ export function RoleplayLessonEditor({ content, onContentChange }: RoleplayLesso
                         <Textarea 
                             id="scenario-desc"
                             value={scenario}
-                            onChange={e => {
-                                setScenario(e.target.value);
-                                updateContent({ scenario: e.target.value });
-                            }}
+                            onChange={e => setScenario(e.target.value)}
                             placeholder="Briefly describe the situation for the student."
                         />
                     </div>
@@ -81,10 +72,7 @@ export function RoleplayLessonEditor({ content, onContentChange }: RoleplayLesso
                         <Textarea 
                             id="initial-prompt"
                              value={initialPrompt}
-                            onChange={e => {
-                                setInitialPrompt(e.target.value);
-                                updateContent({ initialPrompt: e.target.value });
-                            }}
+                            onChange={e => setInitialPrompt(e.target.value)}
                             placeholder="What does the bot say to start the conversation?"
                         />
                     </div>

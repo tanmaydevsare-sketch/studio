@@ -13,13 +13,9 @@ interface NumericEntryLessonEditorProps {
 
 export function NumericEntryLessonEditor({ content, onContentChange }: NumericEntryLessonEditorProps) {
 
-    const handleQuestionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        onContentChange({ ...content, question: e.target.value });
-    };
-
-    const handleAnswerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        onContentChange({ ...content, answer: e.target.value });
-    };
+    const handleContentUpdate = (updates: any) => {
+        onContentChange({ ...content, ...updates });
+    }
 
     return (
         <Card>
@@ -33,7 +29,7 @@ export function NumericEntryLessonEditor({ content, onContentChange }: NumericEn
                     <Textarea 
                         id="numeric-question"
                         value={content?.question || ''}
-                        onChange={handleQuestionChange}
+                        onChange={(e) => handleContentUpdate({ question: e.target.value })}
                         placeholder="e.g., What is 2 + 2?"
                     />
                 </div>
@@ -43,7 +39,7 @@ export function NumericEntryLessonEditor({ content, onContentChange }: NumericEn
                         id="numeric-answer"
                         type="number"
                         value={content?.answer || ''}
-                        onChange={handleAnswerChange}
+                        onChange={(e) => handleContentUpdate({ answer: e.target.value })}
                         placeholder="e.g., 4"
                     />
                 </div>

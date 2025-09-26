@@ -12,9 +12,9 @@ interface WordBankLessonEditorProps {
 
 export function WordBankLessonEditor({ content, onContentChange }: WordBankLessonEditorProps) {
     
-    const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        onContentChange({ ...content, text: e.target.value });
-    };
+    const handleContentUpdate = (updates: any) => {
+        onContentChange({ ...content, ...updates });
+    }
 
     return (
         <Card>
@@ -31,7 +31,7 @@ export function WordBankLessonEditor({ content, onContentChange }: WordBankLesso
                     <Textarea 
                         id="word-bank-text"
                         value={content?.text || ''}
-                        onChange={handleTextChange}
+                        onChange={(e) => handleContentUpdate({ text: e.target.value })}
                         placeholder="e.g., The [[animal]] jumped over the moon."
                         className="min-h-[150px]"
                     />
@@ -41,7 +41,7 @@ export function WordBankLessonEditor({ content, onContentChange }: WordBankLesso
                     <Textarea 
                         id="word-bank-words"
                         value={content?.words || ''}
-                        onChange={e => onContentChange({...content, words: e.target.value})}
+                        onChange={(e) => handleContentUpdate({ words: e.target.value })}
                         placeholder="e.g., cow, dog, cat"
                     />
                 </div>

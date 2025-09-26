@@ -19,18 +19,17 @@ export function VideoLessonEditor({ content, onContentChange }: VideoLessonEdito
     const [sourceType, setSourceType] = useState(content?.sourceType || 'url');
 
     const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setVideoSource(e.target.value);
-        onContentChange({ ...content, source: e.target.value, sourceType: 'url' });
+        const newSource = e.target.value;
+        setVideoSource(newSource);
+        onContentChange({ ...content, source: newSource, sourceType: 'url' });
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
-            // In a real app, you would upload the file here and get a URL
-            // For now, we'll just store a local blob URL
             const localUrl = URL.createObjectURL(file);
             setVideoSource(localUrl);
-            onContentChange({ ...content, source: localUrl, sourceType: 'upload' });
+            onContentChange({ ...content, source: localUrl, sourceType: 'upload', fileName: file.name });
         }
     };
 
@@ -74,7 +73,8 @@ export function VideoLessonEditor({ content, onContentChange }: VideoLessonEdito
 
                 {videoSource && (
                     <div className="aspect-video bg-muted rounded-lg border flex items-center justify-center">
-                        <p className="text-muted-foreground text-sm">Video preview would be shown here.</p>
+                        {sourceType === 'upload' && content.fileName && <p className="text-muted-foreground text-sm">File: {content.fileName}</p>}
+                        {sourceType === 'url' && <p className="text-muted-foreground text-sm">URL: {videoSource}</p>}
                     </div>
                 )}
             </CardContent>

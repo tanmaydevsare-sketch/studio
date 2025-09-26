@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -23,10 +23,9 @@ interface MatchingLessonEditorProps {
 export function MatchingLessonEditor({ content, onContentChange }: MatchingLessonEditorProps) {
     const [pairs, setPairs] = useState<MatchPair[]>(content?.pairs || []);
 
-    const updateContent = (newPairs: MatchPair[]) => {
-        setPairs(newPairs);
-        onContentChange({ ...content, pairs: newPairs });
-    };
+    useEffect(() => {
+        onContentChange({ pairs });
+    }, [pairs]);
 
     const addPair = () => {
         const newPair: MatchPair = {
@@ -34,16 +33,15 @@ export function MatchingLessonEditor({ content, onContentChange }: MatchingLesso
             prompt: 'Item A',
             answer: 'Matching Item B'
         };
-        updateContent([...pairs, newPair]);
+        setPairs([...pairs, newPair]);
     };
 
     const updatePair = (id: string, field: 'prompt' | 'answer', text: string) => {
-        const newPairs = pairs.map(p => p.id === id ? { ...p, [field]: text } : p);
-        updateContent(newPairs);
+        setPairs(pairs.map(p => p.id === id ? { ...p, [field]: text } : p));
     };
 
     const deletePair = (id: string) => {
-        updateContent(pairs.filter(p => p.id !== id));
+        setPairs(pairs.filter(p => p.id !== id));
     };
 
 

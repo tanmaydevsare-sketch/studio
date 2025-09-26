@@ -22,7 +22,7 @@ export function FillBlanksLessonEditor({ content, onContentChange }: FillBlanksL
                 <CardTitle>Fill in the Blanks Editor</CardTitle>
                 <CardDescription>
                     Create a sentence or paragraph with blanks for students to fill in. 
-                    Use double square brackets, like [[this]], to denote a blank.
+                    Use double square brackets, like [[this]], to denote a blank. The word inside is the answer.
                 </CardDescription>
             </CardHeader>
             <CardContent>

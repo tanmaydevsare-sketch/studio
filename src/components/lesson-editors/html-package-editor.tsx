@@ -20,11 +20,9 @@ export function HtmlPackageEditor({ content, onContentChange }: HtmlPackageEdito
         const file = e.target.files?.[0];
         if (file) {
             setFileName(file.name);
-            // In a real app, you would upload the file here and get a URL
-            // For now, we'll just store the name and a placeholder URL
             onContentChange({ 
                 fileName: file.name,
-                url: '/placeholder-package.zip' 
+                url: URL.createObjectURL(file) 
             });
         }
     };

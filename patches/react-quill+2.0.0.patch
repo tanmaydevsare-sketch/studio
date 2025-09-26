@@ -1,41 +1,37 @@
 diff --git a/node_modules/react-quill/lib/index.js b/node_modules/react-quill/lib/index.js
-index 273b758..e69f8c0 100644
+index 2749a27..82ca48f 100644
 --- a/node_modules/react-quill/lib/index.js
 +++ b/node_modules/react-quill/lib/index.js
-@@ -1,6 +1,6 @@
- 'use strict';
- 
--var React = require('react');
-+var React = require('react');_
- var ReactDOM = require('react-dom');
- var Quill = require('quill');
- var PropTypes = require('prop-types');
-@@ -107,7 +107,7 @@
+@@ -1090,7 +1090,7 @@
  	},
  
  	getEditor: function getEditor() {
--		return this.editor;
-+		return this.editor; 
+-		return this.quill;
++		return this.quill
  	},
  
  	getEditingArea: function getEditingArea() {
-diff --git a/node_modules/react-quill/lib/mixin.js b/node_modules/react-quill/lib/mixin.js
-index c740d99..797f74e 100644
---- a/node_modules/react-quill/lib/mixin.js
-+++ b/node_modules/react-quill/lib/mixin.js
-@@ -1,5 +1,5 @@
- 'use strict';
--
-+ 
- var ReactDOM = require('react-dom');
- var Quill = require('quill');
- var isEqual = require('lodash/isEqual');
-@@ -21,7 +21,7 @@
+@@ -1098,7 +1098,7 @@
  	},
  
- 	getEditingArea: function getEditingArea() {
+ 	getEditorNode: function getEditorNode() {
 -		return ReactDOM.findDOMNode(this.editingArea);
 +		return this.editingArea;
  	},
  
- 	getEditor: function getEditor() {
+ 	/*
+diff --git a/node_modules/react-quill/lib/component.js b/node_modules/react-quill/lib/component.js
+index 9270b29..4ac1d3f 100644
+--- a/node_modules/react-quill/lib/component.js
++++ b/node_modules/react-quill/lib/component.js
+@@ -282,10 +282,6 @@
+ 	},
+ 
+ 	getEditorNode: function getEditorNode() {
+-		return ReactDOM.findDOMNode(this.editingArea);
+-	},
+-
+-	getEditingArea: function getEditingArea() {
+ 		return this.editingArea;
+ 	},
+ 

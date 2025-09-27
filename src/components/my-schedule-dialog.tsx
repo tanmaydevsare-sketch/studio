@@ -6,10 +6,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { LiveVideoDialog } from '@/components/live-video-dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Video, Link as LinkIcon, Trash2 } from 'lucide-react';
+import { Video, Link as LinkIcon, Trash2, History, Calendar, BarChart, Upload } from 'lucide-react';
+import { useToast } from './ui/use-toast';
 
 
 type UpcomingClass = {
@@ -21,10 +23,16 @@ type UpcomingClass = {
     link: string;
 }
 
+type PastClass = {
+    title: string;
+    date: string;
+};
+
 interface MyScheduleDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     upcomingClasses: UpcomingClass[];
+    pastClasses: PastClass[];
     onDeleteClass: (classId: string) => void;
 }
 
@@ -56,48 +64,93 @@ const renderJoinButton = (item: UpcomingClass) => {
     )
 }
 
-export function MyScheduleDialog({ open, onOpenChange, upcomingClasses, onDeleteClass }: MyScheduleDialogProps) {
+export function MyScheduleDialog({ open, onOpenChange, upcomingClasses, pastClasses, onDeleteClass }: MyScheduleDialogProps) {
+    const { toast } = useToast();
+
+    const handleSimulatedAction = (action: string) => {
+        toast({
+            title: "Action Triggered",
+            description: `This would ${action}. This is a placeholder for now.`,
+        });
+    }
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-xl">
+            <DialogContent className="sm:max-w-2xl">
                  <DialogHeader>
                     <DialogTitle>My Schedule</DialogTitle>
                     <DialogDescription>
-                        A list of your upcoming live classes.
+                        Review your upcoming and past live classes.
                     </DialogDescription>
                 </DialogHeader>
 
-                <ScrollArea className="h-[60vh] -mx-6">
-                    <div className="px-6 space-y-4">
-                        {upcomingClasses.map((item) => (
-                        <div key={item.id} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                            <div>
-                                <h3 className="font-semibold text-lg">{item.title}</h3>
-                                <p className="text-sm text-muted-foreground">
-                                    <span className="font-medium">{item.time}</span>
-                                    {item.course && <> | <span className="italic">{item.course}</span></>}
-                                </p>
-                                {item.provider !== 'inbuilt' && (
-                                    <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-500 hover:underline flex items-center gap-1 mt-1">
-                                        <LinkIcon className="h-3 w-3" />
-                                        {item.link}
-                                    </a>
+                <Tabs defaultValue="upcoming" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="upcoming">
+                        <Calendar className="mr-2 h-4 w-4" />
+                        Upcoming
+                      </TabsTrigger>
+                      <TabsTrigger value="past">
+                        <History className="mr-2 h-4 w-4" />
+                        Past
+                      </TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="upcoming" className="mt-4">
+                        <ScrollArea className="h-[50vh] pr-4 -mr-4">
+                            <div className="space-y-4">
+                                {upcomingClasses.map((item) => (
+                                <div key={item.id} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                    <div>
+                                        <h3 className="font-semibold text-lg">{item.title}</h3>
+                                        <p className="text-sm text-muted-foreground">
+                                            <span className="font-medium">{item.time}</span>
+                                            {item.course && <> | <span className="italic">{item.course}</span></>}
+                                        </p>
+                                        {item.provider !== 'inbuilt' && (
+                                            <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-500 hover:underline flex items-center gap-1 mt-1">
+                                                <LinkIcon className="h-3 w-3" />
+                                                {item.link}
+                                            </a>
+                                        )}
+                                    </div>
+                                    <div className="flex items-center gap-2 flex-shrink-0">
+                                         {renderJoinButton(item)}
+                                        <Button variant="ghost" size="icon" onClick={() => onDeleteClass(item.id)}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                </div>
+                                ))}
+                                {upcomingClasses.length === 0 && (
+                                    <p className="text-muted-foreground text-center py-10">No upcoming classes scheduled.</p>
                                 )}
                             </div>
-                            <div className="flex items-center gap-2">
-                                 {renderJoinButton(item)}
-                                <Button variant="ghost" size="icon" onClick={() => onDeleteClass(item.id)}>
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
+                        </ScrollArea>
+                    </TabsContent>
+                    <TabsContent value="past" className="mt-4">
+                        <ScrollArea className="h-[50vh] pr-4 -mr-4">
+                            <div className="space-y-4">
+                                {pastClasses.map((item, i) => (
+                                <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                    <div>
+                                    <h3 className="font-semibold text-lg">{item.title}</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                        Completed: {item.date}
+                                    </p>
+                                    </div>
+                                    <div className="flex gap-2 flex-wrap">
+                                        <Button variant="outline" size="sm" onClick={() => handleSimulatedAction('view analytics for this session')}><BarChart className="mr-2 h-4 w-4" />Analytics</Button>
+                                        <Button variant="outline" size="sm" onClick={() => handleSimulatedAction('manage the recording')}><Upload className="mr-2 h-4 w-4" />Recording</Button>
+                                    </div>
+                                </div>
+                                ))}
+                                 {pastClasses.length === 0 && (
+                                    <p className="text-muted-foreground text-center py-10">No past sessions found.</p>
+                                )}
                             </div>
-                        </div>
-                        ))}
-                        {upcomingClasses.length === 0 && (
-                            <p className="text-muted-foreground text-center py-4">No upcoming classes scheduled.</p>
-                        )}
-                    </div>
-                </ScrollArea>
+                        </ScrollArea>
+                    </TabsContent>
+                </Tabs>
             </DialogContent>
         </Dialog>
     );

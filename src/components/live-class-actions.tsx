@@ -22,9 +22,14 @@ import { Video, PlusCircle, Tv, Calendar as CalendarIcon, Link as LinkIcon, Tras
 
 
 const initialUpcomingClasses = [
-    { id: 'class-1', title: "Advanced CSS Grid", time: "Tomorrow, 10:00 AM", course: "Web Development", provider: 'zoom', link: 'https://zoom.us/j/1234567890' },
-    { id: 'class-2', title: "React Hooks Deep Dive", time: "Friday, 2:00 PM", course: "Advanced JavaScript", provider: 'gmeet', link: 'https://meet.google.com/abc-def-ghi' },
+    { id: 'class-1', title: "Advanced CSS Grid", time: "Tomorrow, 10:00 AM", course: "Web Development", provider: 'zoom' as const, link: 'https://zoom.us/j/1234567890' },
+    { id: 'class-2', title: "React Hooks Deep Dive", time: "Friday, 2:00 PM", course: "Advanced JavaScript", provider: 'gmeet' as const, link: 'https://meet.google.com/abc-def-ghi' },
 ];
+
+const initialPastClasses = [
+    { title: "Intro to Flexbox", date: "Last Monday" },
+    { title: "JavaScript Promises", date: "Last Wednesday" },
+]
 
 function ScheduleClassDialog({ open, onOpenChange, onSchedule }: { open: boolean, onOpenChange: (open:boolean) => void, onSchedule: (newClass: any) => void }) {
     const [title, setTitle] = useState('');
@@ -149,6 +154,7 @@ export function LiveClassActions() {
     const [isScheduleOpen, setScheduleOpen] = useState(false);
     const [isScheduleViewOpen, setScheduleViewOpen] = useState(false);
     const [upcomingClasses, setUpcomingClasses] = useState(initialUpcomingClasses);
+    const [pastClasses, setPastClasses] = useState(initialPastClasses);
     const { toast } = useToast();
 
     const handleScheduleClass = (newClass: any) => {
@@ -208,6 +214,7 @@ export function LiveClassActions() {
                 open={isScheduleViewOpen}
                 onOpenChange={setScheduleViewOpen}
                 upcomingClasses={upcomingClasses}
+                pastClasses={pastClasses}
                 onDeleteClass={handleDeleteClass}
             />
         </>

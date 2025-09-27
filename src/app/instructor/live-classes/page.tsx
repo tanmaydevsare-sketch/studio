@@ -9,6 +9,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
 import { LiveClassActions } from '@/components/live-class-actions';
 
+const upcomingClasses = [
+    { id: 'class-1', title: "Advanced CSS Grid", time: "Tomorrow, 10:00 AM", course: "Web Development" },
+    { id: 'class-2', title: "React Hooks Deep Dive", time: "Friday, 2:00 PM", course: "Advanced JavaScript" },
+];
+
 const pastClasses = [
     { title: "Intro to Flexbox", date: "Last Monday" },
     { title: "JavaScript Promises", date: "Last Wednesday" },
@@ -30,7 +35,7 @@ export default function LiveClassesPage() {
         <div>
           <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Live Classes</h2>
            <p className="mt-2 text-muted-foreground">
-              Review your past sessions and manage recordings.
+              Schedule new sessions, and review your past sessions and manage recordings.
             </p>
         </div>
         <div className="flex gap-2">
@@ -38,14 +43,47 @@ export default function LiveClassesPage() {
         </div>
       </div>
       
-      <Tabs defaultValue="past" className="w-full">
-        <TabsList className="grid w-full grid-cols-1">
+      <Tabs defaultValue="upcoming" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="upcoming">
+                <Video className="mr-2 h-4 w-4" />
+                Upcoming Sessions
+            </TabsTrigger>
             <TabsTrigger value="past">
                 <History className="mr-2 h-4 w-4" />
                 Past Sessions
             </TabsTrigger>
         </TabsList>
-       
+        <TabsContent value="upcoming" className="mt-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Upcoming Sessions</CardTitle>
+                    <CardDescription>
+                        Your scheduled live classes. You can start them from here.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                        {upcomingClasses.map((item, i) => (
+                        <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <div>
+                            <h3 className="font-semibold text-lg">{item.title}</h3>
+                            <p className="text-sm text-muted-foreground">
+                                {item.time} | <span className="italic">{item.course}</span>
+                            </p>
+                            </div>
+                            <div className="flex gap-2 flex-wrap">
+                                <Button onClick={() => handleSimulatedAction('start this class')}><Video className="mr-2 h-4 w-4" />Start Class</Button>
+                            </div>
+                        </div>
+                        ))}
+                        {upcomingClasses.length === 0 && (
+                            <p className="text-muted-foreground text-center py-4">No upcoming sessions scheduled.</p>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
+        </TabsContent>
         <TabsContent value="past" className="mt-6">
             <Card>
                 <CardHeader>

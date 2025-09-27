@@ -17,6 +17,7 @@ import { HotspotLessonEditor } from './lesson-editors/hotspot-lesson-editor';
 import { FillBlanksLessonEditor } from './lesson-editors/fill-blanks-lesson-editor';
 import { WordBankLessonEditor } from './lesson-editors/word-bank-lesson-editor';
 import { NumericEntryLessonEditor } from './lesson-editors/numeric-entry-lesson-editor';
+import { ExamEditor } from './exam-editor';
 
 
 interface LessonContentEditorProps {
@@ -37,7 +38,17 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
             case 'text':
                 return <TextLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'quiz':
-                 return <p>This lesson is a Quiz. You can edit its questions in the "Assessments" tab of the course editor.</p>;
+                 return (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Quiz Lesson</CardTitle>
+                            <CardDescription>This lesson is a Quiz. Edit its questions and settings below.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <ExamEditor exam={lesson.content?.assessment} onSave={(assessment) => handleContentChange({ assessment })} onClose={() => {}} />
+                        </CardContent>
+                    </Card>
+                 );
             case 'roleplay':
                  return <RoleplayLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'flashcard':

@@ -2,19 +2,14 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Calendar, Edit, Users, Video } from 'lucide-react';
+import { ArrowRight, Book, CheckCircle, LineChart, Award } from 'lucide-react';
 import { CourseProgressCard } from '@/components/course-progress-card';
-import { courses, userProgress } from '@/lib/data';
+import { courses, userProgress, gradebookData } from '@/lib/data';
+import { Video } from 'lucide-react';
 
 const upcomingClasses = [
     { title: "Advanced CSS Grid", time: "Tomorrow, 10:00 AM", course: "Web Development" },
     { title: "React Hooks Deep Dive", time: "Friday, 2:00 PM", course: "Advanced JavaScript" },
-];
-
-const recentSubmissions = [
-    { student: "Alice Johnson", course: "Intro to Web Dev", assignment: "HTML Final Project" },
-    { student: "Bob Williams", course: "Advanced JavaScript", assignment: "Promise Chain Exercise" },
-    { student: "Charlie Brown", course: "Intro to Web Dev", assignment: "CSS Box Model HW" },
 ];
 
 export default function StudentDashboardPage() {
@@ -23,6 +18,22 @@ export default function StudentDashboardPage() {
         return { ...course, ...progress };
     }).filter(item => item.title);
 
+    const coursesInProgress = userCourses.filter(c => (c.completedLessons.length / c.totalLessons) < 1).length;
+    const completedCourses = userCourses.filter(c => (c.completedLessons.length / c.totalLessons) === 1).length;
+    
+    // For demo, assume we are 'Alice Johnson' (student s1)
+    const studentId = 's1';
+    const studentGrades = gradebookData.flatMap(g => g.students).filter(s => s.id === studentId);
+    const averageScore = studentGrades.length > 0 
+        ? Math.round(studentGrades.reduce((acc, s) => acc + s.averageScore, 0) / studentGrades.length) 
+        : 0;
+
+    const stats = [
+        { title: "Courses in Progress", value: coursesInProgress, icon: Book },
+        { title: "Completed Courses", value: completedCourses, icon: CheckCircle },
+        { title: "Average Score", value: `${averageScore}%`, icon: LineChart },
+        { title: "Certificates Earned", value: completedCourses, icon: Award },
+    ];
 
   return (
     <div className="space-y-8">
@@ -31,6 +42,21 @@ export default function StudentDashboardPage() {
         <p className="mt-2 text-muted-foreground">
           Welcome back! Here's a summary of your learning journey.
         </p>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <Card key={stat.title}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+              <stat.icon className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stat.value}</div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
 

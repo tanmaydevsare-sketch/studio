@@ -41,10 +41,10 @@ interface RichTextEditorProps extends ReactQuillProps {
 export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
   ({ id, value, onChange, placeholder, className, ...props }, ref) => {
     
+    // This is a workaround for a known issue in react-quill with React 18's Strict Mode.
+    // The library uses findDOMNode which is deprecated and causes a crash.
+    // This effect runs after render and manually nullifies the ref that causes the problem.
     useEffect(() => {
-      // This is the key fix for the "findDOMNode is not a function" error in React 18.
-      // It finds the toolbar of any Quill editor on the page after it has rendered
-      // and manually unsets the ref that causes the error.
       const toolbars = document.querySelectorAll('.ql-toolbar');
       toolbars.forEach((toolbar) => {
         (toolbar as any)._ref = null;

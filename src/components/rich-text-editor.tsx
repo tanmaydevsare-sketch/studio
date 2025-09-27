@@ -8,16 +8,9 @@ import { cn } from '@/lib/utils';
 import type { ReactQuillProps } from 'react-quill';
 
 // Dynamically import ReactQuill to prevent SSR issues
-const ReactQuill = dynamic(
-  async () => {
-    const { default: RQ } = await import('react-quill');
-    // The wrapper is necessary to forward the ref to the underlying ReactQuill component
-    // eslint-disable-next-line react/display-name
-    return ({ forwardedRef, ...props }: { forwardedRef: React.Ref<any> } & ReactQuillProps) => {
-      return <RQ ref={forwardedRef} {...props} />;
-    };
-  },
-  { ssr: false }
+const QuillEditor = dynamic(
+    () => import('react-quill'), 
+    { ssr: false }
 );
 
 const modules = {
@@ -49,22 +42,21 @@ export function RichTextEditor({ id, value, onChange, placeholder, className, ..
     const quillRef = useRef<any>(null);
 
     useEffect(() => {
-      if (quillRef.current) {
-        const editor = quillillRef.current.getEditor();
-        if (editor && editor.getModule) {
+        if (quillRef.current) {
+            const editor = quillRef.current.getEditor();
             const toolbar = editor.getModule('toolbar');
-            if (toolbar) {
+            if (toolbar && toolbar.container) {
                 // This is the key fix: it prevents findDOMNode from being called on the toolbar
+                // by nullifying the ref after the component has mounted.
                 toolbar.container.ref = null;
             }
         }
-      }
     }, []);
 
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>
-        <ReactQuill
-          forwardedRef={quillRef}
+        <QuillEditor
+          ref={quillRef}
           theme="snow"
           value={value}
           onChange={onChange}

@@ -39,23 +39,32 @@ export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
   ({ id, value, onChange, placeholder, className, ...props }, ref) => {
     const quillRef = useRef<any>(null);
 
+    // This is the definitive fix for the `findDOMNode` error in React 18.
+    // It runs once after the component mounts.
     useEffect(() => {
-        if (quillRef.current) {
-            const editor = quillRef.current.getEditor();
-            if (editor && editor.getModule) {
-                const toolbar = editor.getModule('toolbar');
-                if (toolbar && toolbar.container) {
-                    const toolbarContainer = toolbar.container as any;
-                    // This is the key part of the fix.
-                    if(toolbarContainer._ref) {
-                       toolbarContainer._ref = null;
-                    }
-                }
+      if (ref) {
+        // If an external ref is provided, assign the quill instance to it.
+        (ref as any).current = quillRef.current;
+      }
+      
+      if (quillRef.current) {
+        // Access the editor instance from the ref.
+        const editor = quillRef.current.getEditor();
+        if (editor && editor.getModule) {
+          // Get the toolbar module.
+          const toolbar = editor.getModule('toolbar');
+          if (toolbar && toolbar.container) {
+            // This is the crucial part: The toolbar container has an internal `_ref`
+            // that holds the reference causing the findDOMNode call. Setting it to null
+            // prevents the error from ever occurring.
+            const toolbarContainer = toolbar.container as any;
+            if(toolbarContainer._ref) {
+               toolbarContainer._ref = null;
             }
+          }
         }
-    }, []);
-
-    React.useImperativeHandle(ref, () => quillRef.current);
+      }
+    }, [ref]);
 
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>

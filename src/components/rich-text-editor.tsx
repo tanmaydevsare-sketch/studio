@@ -37,36 +37,41 @@ interface RichTextEditorProps extends ReactQuillProps {
 
 export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
   ({ id, value, onChange, placeholder, className, ...props }, ref) => {
-  const quillRef = useRef<any>(null);
+    const quillRef = useRef<any>(null);
 
-  useEffect(() => {
-    if (quillRef.current) {
-      const editor = quillRef.current.getEditor();
-      if (editor && editor.getModule) {
-        const toolbar = editor.getModule('toolbar');
-        if (toolbar && toolbar.container) {
-          // This is the key fix to prevent the findDOMNode error in React 18 Strict Mode
-          (toolbar.container as any)._ref = null;
+    useEffect(() => {
+        if (quillRef.current) {
+            const editor = quillRef.current.getEditor();
+            if (editor && editor.getModule) {
+                const toolbar = editor.getModule('toolbar');
+                if (toolbar && toolbar.container) {
+                    // This is the key fix to prevent the findDOMNode error in React 18 Strict Mode
+                    // By setting the internal ref to null, we prevent Quill's toolbar from calling findDOMNode
+                    (toolbar.container as any)._ref = null;
+                }
+            }
         }
-      }
-    }
-  }, []);
+    }, []);
 
-  return (
-    <div className={cn("rounded-md border-input bg-background", className)}>
-      <QuillEditor
-        ref={quillRef}
-        theme="snow"
-        value={value}
-        onChange={onChange}
-        modules={modules}
-        formats={formats}
-        placeholder={placeholder}
-        id={id}
-        {...props}
-      />
-    </div>
-  );
-});
+    // Assign the forwarded ref to the QuillEditor component
+    React.useImperativeHandle(ref, () => quillRef.current);
+
+    return (
+      <div className={cn("rounded-md border-input bg-background", className)}>
+        <QuillEditor
+          ref={quillRef}
+          theme="snow"
+          value={value}
+          onChange={onChange}
+          modules={modules}
+          formats={formats}
+          placeholder={placeholder}
+          id={id}
+          {...props}
+        />
+      </div>
+    );
+  }
+);
 
 RichTextEditor.displayName = 'RichTextEditor';

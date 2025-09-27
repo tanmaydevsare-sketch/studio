@@ -124,7 +124,7 @@ function ScheduleClassDialog({ onSchedule }: { onSchedule: (newClass: any) => vo
                             <SelectValue placeholder="Select provider" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="inbuilt">Inbuilt Video Calling</SelectItem>
+                            <SelectItem value="inbuilt">Video Calling</SelectItem>
                             <SelectItem value="zoom">Zoom</SelectItem>
                             <SelectItem value="gmeet">Google Meet</SelectItem>
                             <SelectItem value="teams">Microsoft Teams</SelectItem>

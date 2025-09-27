@@ -39,9 +39,6 @@ export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
   ({ id, value, onChange, placeholder, className, ...props }, ref) => {
     const quillRef = useRef<any>(null);
 
-    // This useEffect hook is the definitive fix for the `findDOMNode` error.
-    // It runs after the component mounts, finds the Quill toolbar, and sets its internal ref to null.
-    // This prevents ReactQuill from calling the deprecated findDOMNode function.
     useEffect(() => {
         if (quillRef.current) {
             const editor = quillRef.current.getEditor();
@@ -50,7 +47,6 @@ export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
                 if (toolbar && toolbar.container) {
                     const toolbarContainer = toolbar.container as any;
                     // This is the key part of the fix.
-                    // By setting the internal _ref to null, we prevent the findDOMNode call.
                     if(toolbarContainer._ref) {
                        toolbarContainer._ref = null;
                     }
@@ -59,7 +55,6 @@ export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
         }
     }, []);
 
-    // Assign the forwarded ref and the local ref to the QuillEditor component
     React.useImperativeHandle(ref, () => quillRef.current);
 
     return (
@@ -81,5 +76,3 @@ export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
 );
 
 RichTextEditor.displayName = 'RichTextEditor';
-
-    

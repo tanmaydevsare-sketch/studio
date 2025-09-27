@@ -6,7 +6,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Edit, Users, BookCopy, ChevronDown, FileCheck } from 'lucide-react';
+import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Edit, Users, BookCopy, ChevronDown, HelpCircle } from 'lucide-react';
 import { courses as initialCourses } from '@/lib/data';
 import type { Course } from '@/lib/types';
 import { CourseCard } from '@/components/course-card';
@@ -150,7 +150,7 @@ export default function MyCoursesPage() {
                                         <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
                                             <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
                                             <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
-                                            <span className="flex items-center gap-1.5"><FileCheck className="h-4 w-4" /> {totalQuizzes} Quizzes</span>
+                                            <span className="flex items-center gap-1.5"><HelpCircle className="h-4 w-4" /> {totalQuizzes} Quizzes</span>
                                             <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
                                         </div>
                                     </div>

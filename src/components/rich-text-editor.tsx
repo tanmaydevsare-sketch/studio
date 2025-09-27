@@ -45,27 +45,6 @@ export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
       }
     }, [ref]);
 
-    // This is the fix for the findDOMNode error
-    useEffect(() => {
-        if (quillRef.current) {
-            const editor = quillRef.current.getEditor();
-            if (editor && editor.getModule) {
-                const toolbar = editor.getModule('toolbar');
-                if (toolbar && toolbar.container) {
-                    const originalGetBoundingClientRect = toolbar.container.getBoundingClientRect;
-                    toolbar.container.getBoundingClientRect = () => {
-                        // Prevent the error by returning a default DOMRect
-                        return new DOMRect(0, 0, 0, 0);
-                    };
-                    // This is another layer of protection to nullify the internal ref if possible
-                    if ((toolbar.container as any)._ref) {
-                        (toolbar.container as any)._ref = null;
-                    }
-                }
-            }
-        }
-    }, []);
-
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>
         <QuillEditor

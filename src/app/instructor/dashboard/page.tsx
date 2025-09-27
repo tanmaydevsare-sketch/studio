@@ -1,12 +1,13 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Calendar, Edit, Users, Video } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, HelpCircle, Users, Video } from 'lucide-react';
 
 const stats = [
   { title: "Enrolled Students", value: "1,250", icon: Users },
   { title: "Active Courses", value: "8", icon: BookOpen },
-  { title: "Assignments to Grade", value: "24", icon: Edit },
+  { title: "Assignments to Grade", value: "24", icon: HelpCircle },
   { title: "Next Live Class", value: "Tomorrow, 10:00 AM", icon: Calendar },
 ];
 

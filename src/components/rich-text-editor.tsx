@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import type { ReactQuillProps } from 'react-quill';
 
 // Dynamically import ReactQuill to prevent SSR issues
-const ReactQuill = dynamic(
+const QuillEditor = dynamic(
     () => import('react-quill'), 
     { ssr: false }
 );
@@ -57,7 +57,7 @@ export function RichTextEditor({ id, value, onChange, placeholder, className, ..
     
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>
-        <ReactQuill
+        <QuillEditor
           ref={quillRef}
           theme="snow"
           value={value}

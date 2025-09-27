@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { PlusCircle, GripVertical, CheckSquare, Type, Tally2, Combine, ListCollapse, Sticker, Trash2, Video, VideoOff, ShieldAlert } from 'lucide-react';
+import { PlusCircle, GripVertical, CheckSquare, Type, Tally2, Combine, ListCollapse, MessageSquareQuote, Trash2, Video, VideoOff, ShieldAlert } from 'lucide-react';
 import { produce } from 'immer';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -27,7 +27,7 @@ const questionTypes = [
     { value: 'essay', label: 'Essay', icon: Type },
     { value: 'matching', label: 'Matching', icon: Combine },
     { value: 'ordering', label: 'Ordering', icon: ListCollapse },
-    { value: 'fill-in-the-blanks', label: 'Fill in the Blanks', icon: Sticker },
+    { value: 'fill-in-the-blanks', label: 'Fill in the Blanks', icon: MessageSquareQuote },
 ] as const;
 
 const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {

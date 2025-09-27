@@ -40,17 +40,6 @@ export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
   const quillRef = useRef<any>(null);
 
   useEffect(() => {
-    if (ref) {
-      if (typeof ref === 'function') {
-        ref(quillRef.current);
-      } else {
-        ref.current = quillRef.current;
-      }
-    }
-  }, [ref]);
-
-
-  useEffect(() => {
     if (quillRef.current) {
       const editor = quillRef.current.getEditor();
       if (editor && editor.getModule) {

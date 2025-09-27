@@ -74,7 +74,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/independent-instructor/analytics', label: 'Analytics', icon: LineChart },
     ],
     Student: [
-        { href: '/dashboard', label: 'Dashboard', icon: Home },
+        { href: '/student/dashboard', label: 'Dashboard', icon: Home },
         { href: '/courses', label: 'My Courses', icon: Book },
         { href: '/student/live-classes', label: 'Live Classes', icon: Video },
         { href: '/student/progress', label: 'My Progress', icon: LineChart },
@@ -136,7 +136,7 @@ export function AppSidebar() {
   const isActive = (href: string) => {
     if (href ==='#') return false;
     // Special case for dashboard to avoid matching all sub-routes
-    if (href === '/dashboard' || href === '/instructor/dashboard') {
+    if (href === '/dashboard' || href === '/instructor/dashboard' || href === '/student/dashboard') {
         return pathname === href;
     }
     if (href !== '/' && pathname.startsWith(href)) {

@@ -20,17 +20,19 @@ export default function DashboardPage() {
     setRole(userRole);
     if (userRole === 'Instructor' || userRole === 'Independent Instructor') {
       router.replace('/instructor/dashboard');
+    } else if (userRole === 'Student') {
+      router.replace('/student/dashboard');
     } else {
       setLoading(false);
     }
-  }, []);
+  }, [router]);
 
   const userCourses = userProgress.map(progress => {
     const course = courses.find(c => c.id === progress.courseId);
     return { ...course, ...progress };
   }).filter(item => item.title);
 
-  if (loading || role === 'Instructor' || role === 'Independent Instructor') {
+  if (loading || role === 'Instructor' || role === 'Independent Instructor' || role === 'Student') {
     return (
       <div className="flex justify-center items-center h-full">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

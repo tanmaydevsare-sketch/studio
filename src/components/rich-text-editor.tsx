@@ -1,14 +1,14 @@
 
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
 import type { ReactQuillProps } from 'react-quill';
 
 // Dynamically import ReactQuill to prevent SSR issues
-const QuillEditor = dynamic(
+const ReactQuill = dynamic(
     () => import('react-quill'), 
     { ssr: false }
 );
@@ -44,18 +44,20 @@ export function RichTextEditor({ id, value, onChange, placeholder, className, ..
     useEffect(() => {
         if (quillRef.current) {
             const editor = quillRef.current.getEditor();
-            const toolbar = editor.getModule('toolbar');
-            if (toolbar && toolbar.container) {
-                // This is the key fix: it prevents findDOMNode from being called on the toolbar
-                // by nullifying the ref after the component has mounted.
-                toolbar.container.ref = null;
+            if (editor && editor.getModule) {
+                const toolbar = editor.getModule('toolbar');
+                if (toolbar) {
+                    // This is the key fix: it prevents the findDOMNode error
+                    // by manually unsetting the ref on the toolbar.
+                    toolbar.container.ref = null;
+                }
             }
         }
     }, []);
-
+    
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>
-        <QuillEditor
+        <ReactQuill
           ref={quillRef}
           theme="snow"
           value={value}

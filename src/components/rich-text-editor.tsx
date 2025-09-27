@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
@@ -38,27 +38,23 @@ interface RichTextEditorProps extends ReactQuillProps {
   className?: string;
 }
 
-export function RichTextEditor({ id, value, onChange, placeholder, className, ...props }: RichTextEditorProps) {
-    const quillRef = useRef<any>(null);
-
+export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
+  ({ id, value, onChange, placeholder, className, ...props }, ref) => {
+    
     useEffect(() => {
-        if (quillRef.current) {
-            const editor = quillRef.current.getEditor();
-            if (editor && editor.getModule) {
-                const toolbar = editor.getModule('toolbar');
-                if (toolbar) {
-                    // This is the key fix: it prevents the findDOMNode error
-                    // by manually unsetting the ref on the toolbar.
-                    toolbar.container.ref = null;
-                }
-            }
-        }
+      // This is the key fix for the "findDOMNode is not a function" error in React 18.
+      // It finds the toolbar of any Quill editor on the page after it has rendered
+      // and manually unsets the ref that causes the error.
+      const toolbars = document.querySelectorAll('.ql-toolbar');
+      toolbars.forEach((toolbar) => {
+        (toolbar as any)._ref = null;
+      });
     }, []);
     
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>
         <QuillEditor
-          ref={quillRef}
+          ref={ref}
           theme="snow"
           value={value}
           onChange={onChange}
@@ -70,4 +66,7 @@ export function RichTextEditor({ id, value, onChange, placeholder, className, ..
         />
       </div>
     );
-}
+  }
+);
+
+RichTextEditor.displayName = 'RichTextEditor';

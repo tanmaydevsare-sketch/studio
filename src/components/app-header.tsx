@@ -3,7 +3,7 @@
 
 import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy } from 'lucide-react';
+import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy, Video } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import {
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from './theme-toggle';
+import { LiveClassActions } from './live-class-actions';
 
 
 export function AppHeader() {
@@ -33,6 +34,8 @@ export function AppHeader() {
     router.push('/');
   }
 
+  const isInstructor = currentRole === 'Instructor' || currentRole === 'Independent Instructor';
+
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
       {isMobile && (
@@ -48,6 +51,8 @@ export function AppHeader() {
       )}
       <div className="flex-1"></div>
       <div className="ml-auto flex items-center gap-2">
+        {isInstructor && <LiveClassActions />}
+
         <Button variant="ghost" size="icon" className="rounded-full">
             <Bell className="h-5 w-5"/>
             <span className="sr-only">Notifications</span>

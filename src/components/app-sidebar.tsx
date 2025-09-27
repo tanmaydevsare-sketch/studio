@@ -7,7 +7,7 @@ import {
     Home, BookOpen, PlusSquare, Users, LogOut, Shield, Briefcase, Building, User, UserSquare, 
     GraduationCap, Contact, HeartHandshake, Wrench, BarChart, Globe, Ticket, Server, 
     DollarSign, UserCheck, MessageSquare, LineChart, Edit, Video, Book, Star,
-    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, FileCheck
+    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, HelpCircle
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
@@ -57,8 +57,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/instructor/dashboard', label: 'Dashboard', icon: Home },
         { href: '/instructor/courses', label: 'My Courses', icon: BookOpen },
         { href: '/instructor/students', label: 'My Students', icon: Users },
-        { href: '/instructor/assessments', label: 'Examinations', icon: FileCheck },
-        { href: '/instructor/live-classes', label: 'Live Classes', icon: Video },
+        { href: '/instructor/assessments', label: 'Examinations', icon: HelpCircle },
         { href: '/instructor/grading', label: 'Grading', icon: GraduationCap },
         { href: '/instructor/communication', label: 'Communication', icon: MessageSquare },
         { href: '/instructor/analytics', label: 'Analytics', icon: LineChart },
@@ -68,9 +67,8 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/instructor/courses', label: 'My Courses', icon: BookOpen },
         { href: '/independent-instructor/website', label: 'My Website', icon: Globe },
         { href: '/independent-instructor/marketing', label: 'Marketing Tools', icon: Star },
-        { href: '/independent-instructor/live-classes', label: 'Live Classes', icon: Video },
         { href: '/independent-instructor/students', label: 'My Students', icon: Users },
-        { href: '/independent-instructor/assessments', label: 'Examinations', icon: FileCheck },
+        { href: '/independent-instructor/assessments', label: 'Examinations', icon: HelpCircle },
         { href: '/independent-instructor/communication', label: 'Communication', icon: MessageSquare },
         { href: '/independent-instructor/billing', label: 'Billing', icon: DollarSign },
         { href: '/independent-instructor/analytics', label: 'Analytics', icon: LineChart },

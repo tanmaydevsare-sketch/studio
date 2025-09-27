@@ -35,18 +35,29 @@ interface RichTextEditorProps extends ReactQuillProps {
   className?: string;
 }
 
-export const RichTextEditor = ({ id, value, onChange, placeholder, className, ...props }: RichTextEditorProps) => {
+export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
+  ({ id, value, onChange, placeholder, className, ...props }, ref) => {
   const quillRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (ref) {
+      if (typeof ref === 'function') {
+        ref(quillRef.current);
+      } else {
+        ref.current = quillRef.current;
+      }
+    }
+  }, [ref]);
+
 
   useEffect(() => {
     if (quillRef.current) {
       const editor = quillRef.current.getEditor();
-      if (editor && editor.getModule('toolbar')) {
-        // This is the key fix: access the toolbar module and nullify its ref
-        // to prevent findDOMNode from being called on it.
+      if (editor && editor.getModule) {
         const toolbar = editor.getModule('toolbar');
-        if (toolbar.container) {
-            (toolbar.container as any)._ref = null;
+        if (toolbar && toolbar.container) {
+          // This is the key fix to prevent the findDOMNode error in React 18 Strict Mode
+          (toolbar.container as any)._ref = null;
         }
       }
     }
@@ -67,6 +78,6 @@ export const RichTextEditor = ({ id, value, onChange, placeholder, className, ..
       />
     </div>
   );
-};
+});
 
 RichTextEditor.displayName = 'RichTextEditor';

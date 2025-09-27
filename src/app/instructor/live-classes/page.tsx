@@ -41,11 +41,11 @@ function ScheduleClassDialog({ onSchedule }: { onSchedule: (newClass: any) => vo
     const { toast } = useToast();
     
     const handleSubmit = () => {
-        if (!title || !course || !date || !provider || (provider !== 'inbuilt' && !link)) {
+        if (!title || !date || !provider || (provider !== 'inbuilt' && !link)) {
             toast({
                 variant: 'destructive',
                 title: 'Missing Information',
-                description: 'Please fill out all fields to schedule the class.',
+                description: 'Please fill out all required fields to schedule the class.',
             });
             return;
         }
@@ -87,7 +87,7 @@ function ScheduleClassDialog({ onSchedule }: { onSchedule: (newClass: any) => vo
                     <Label htmlFor="course" className="text-right">Course</Label>
                      <Select onValueChange={setCourse} value={course}>
                         <SelectTrigger className="col-span-3">
-                            <SelectValue placeholder="Select a course" />
+                            <SelectValue placeholder="Select a course (optional)" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="Web Development">Web Development</SelectItem>
@@ -258,7 +258,8 @@ export default function LiveClassesPage() {
                         <div>
                             <h3 className="font-semibold text-lg">{item.title}</h3>
                             <p className="text-sm text-muted-foreground">
-                                <span className="font-medium">{item.time}</span> | <span className="italic">{item.course}</span>
+                                <span className="font-medium">{item.time}</span>
+                                {item.course && <> | <span className="italic">{item.course}</span></>}
                             </p>
                             {item.provider !== 'inbuilt' && (
                                 <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-500 hover:underline flex items-center gap-1 mt-1">

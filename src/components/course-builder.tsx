@@ -1,11 +1,12 @@
 
+
 'use client';
 
 import type { Course, Module, Lesson } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, Layers, BookCopy, Package, ListOrdered, GitCompareArrows, MousePointerClick, FileCheck, MessageSquareQuote, Pilcrow, Hash } from 'lucide-react';
+import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, Layers, BookCopy, Package, ListOrdered, GitCompareArrows, MousePointerClick, HelpCircle, MessageSquareQuote, Pilcrow, Hash } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useState, useEffect } from 'react';
 import { ScrollArea } from './ui/scroll-area';
@@ -16,7 +17,7 @@ import { produce } from 'immer';
 const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementType }[] = [
     { type: 'video', label: 'Video', icon: Video },
     { type: 'text', label: 'Text', icon: FileText },
-    { type: 'quiz', label: 'Quiz', icon: FileCheck },
+    { type: 'quiz', label: 'Quiz', icon: HelpCircle },
     { type: 'ordering', label: 'Ordering', icon: ListOrdered },
     { type: 'matching', label: 'Matching', icon: GitCompareArrows },
     { type: 'hotspot', label: 'Hotspot', icon: MousePointerClick },

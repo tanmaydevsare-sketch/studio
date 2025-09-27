@@ -49,6 +49,8 @@ export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
                 const toolbar = editor.getModule('toolbar');
                 if (toolbar && toolbar.container) {
                     const toolbarContainer = toolbar.container as any;
+                    // This is the key part of the fix.
+                    // By setting the internal _ref to null, we prevent the findDOMNode call.
                     if(toolbarContainer._ref) {
                        toolbarContainer._ref = null;
                     }

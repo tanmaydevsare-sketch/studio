@@ -1,3 +1,4 @@
+
 import { CourseCard } from '@/components/course-card';
 import { courses } from '@/lib/data';
 import { Input } from '@/components/ui/input';

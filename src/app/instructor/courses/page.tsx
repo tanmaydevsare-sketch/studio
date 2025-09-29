@@ -42,6 +42,10 @@ export default function MyCoursesPage() {
         imageUrl: `https://picsum.photos/seed/${Date.now()}/600/400`,
         imageHint: 'abstract illustration',
         modules: [],
+        level: 'Beginner',
+        duration: 0,
+        price: 'Free',
+        rating: 0,
     };
     setSelectedCourse(newCourse);
     setEditDialogOpen(true);
@@ -77,8 +81,12 @@ export default function MyCoursesPage() {
   const handleCourseGenerated = (generatedCourse: Course) => {
     const newCourseWithId = {
       ...generatedCourse,
-      id: `course-${Date.now()}`
-    };
+      id: `course-${Date.now()}`,
+      level: 'Beginner',
+      duration: 0,
+      price: 'Free',
+      rating: 0,
+    } as Course;
     setCourses(prev => [...prev, newCourseWithId]);
     setGenerateDialogOpen(false);
     handleEditCourse(newCourseWithId);
@@ -200,17 +208,17 @@ export default function MyCoursesPage() {
             </div>
           )}
           {view === 'table' && (
-             <Accordion type="single" collapsible asChild>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead className="w-[450px]">Course</TableHead>
-                            <TableHead>Modules</TableHead>
-                            <TableHead>Lessons</TableHead>
-                            <TableHead>Category</TableHead>
-                            <TableHead className="text-right w-[200px]">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
+             <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead className="w-[450px]">Course</TableHead>
+                        <TableHead>Modules</TableHead>
+                        <TableHead>Lessons</TableHead>
+                        <TableHead>Category</TableHead>
+                        <TableHead className="text-right w-[200px]">Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <Accordion type="single" collapsible asChild>
                     {courses.map(course => (
                       <AccordionItem value={course.id} asChild key={course.id}>
                         <TableBody>
@@ -272,8 +280,8 @@ export default function MyCoursesPage() {
                         </TableBody>
                       </AccordionItem>
                     ))}
-                </Table>
-             </Accordion>
+                </Accordion>
+             </Table>
           )}
         </CardContent>
       </Card>

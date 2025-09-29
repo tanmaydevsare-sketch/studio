@@ -57,7 +57,6 @@ export type Course = {
   price: 'Free' | 'Paid';
   rating: number; // from 1 to 5
   modules: Module[];
-  assessments?: Assessment[];
   gamification?: {
     pointsEnabled: boolean;
     leaderboardEnabled: boolean;
@@ -97,5 +96,3 @@ export type SavedCertificateTemplate = {
   imageUrl: string;
   imageHint: string;
 }
-
-    

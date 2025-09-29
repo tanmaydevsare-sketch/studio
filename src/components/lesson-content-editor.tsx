@@ -10,14 +10,13 @@ import { FlashcardLessonEditor } from './lesson-editors/flashcard-lesson-editor'
 import { DragDropLessonEditor } from './lesson-editors/drag-drop-lesson-editor';
 import { HtmlPackageEditor } from './lesson-editors/html-package-editor';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, HelpCircle } from 'lucide-react';
 import { MatchingLessonEditor } from './lesson-editors/matching-lesson-editor';
 import { OrderingLessonEditor } from './lesson-editors/ordering-lesson-editor';
 import { HotspotLessonEditor } from './lesson-editors/hotspot-lesson-editor';
 import { FillBlanksLessonEditor } from './lesson-editors/fill-blanks-lesson-editor';
 import { WordBankLessonEditor } from './lesson-editors/word-bank-lesson-editor';
 import { NumericEntryLessonEditor } from './lesson-editors/numeric-entry-lesson-editor';
-import { ExamEditor } from './exam-editor';
 
 
 interface LessonContentEditorProps {
@@ -41,11 +40,11 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
                  return (
                     <Card>
                         <CardHeader>
-                            <CardTitle>Quiz Lesson</CardTitle>
-                            <CardDescription>This lesson is a Quiz. Edit its questions and settings below.</CardDescription>
+                            <CardTitle className="flex items-center gap-2"><HelpCircle /> Quiz Lesson</CardTitle>
+                            <CardDescription>This lesson type would present a quiz to the student. The quiz editor is under development.</CardDescription>
                         </CardHeader>
-                        <CardContent>
-                            <ExamEditor exam={lesson.content?.assessment} onSave={(assessment) => handleContentChange({ assessment })} onClose={() => {}} />
+                         <CardContent>
+                           <p className="text-muted-foreground">The full quiz editor is not yet implemented. This lesson will appear as a quiz in the course structure.</p>
                         </CardContent>
                     </Card>
                  );

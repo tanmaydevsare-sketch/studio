@@ -12,7 +12,6 @@ import { CourseBuilder } from '@/components/course-builder';
 import { Book, Settings, ArrowLeft, FileCheck, Award, Save } from 'lucide-react';
 import { GamificationEditor } from './gamification-editor';
 import { LessonContentEditor } from './lesson-content-editor';
-import { ExamEditor } from './exam-editor';
 import { produce } from 'immer';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -39,7 +38,6 @@ const defaultGamificationSettings = {
 export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseEditorProps) {
     const [course, setCourse] = useState<Course>(() => produce(initialCourse, draft => {
         draft.gamification = draft.gamification ?? defaultGamificationSettings;
-        draft.assessments = draft.assessments ?? [];
     }));
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
     const [activeView, setActiveView] = useState<'tabs' | 'lessonEditor'>('tabs');
@@ -108,7 +106,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
             <div className="flex-grow min-h-0 py-4">
                 {activeView === 'tabs' ? (
                     <Tabs defaultValue="setup" className="h-full flex flex-col">
-                        <TabsList className="grid w-full grid-cols-4">
+                        <TabsList className="grid w-full grid-cols-3">
                             <TabsTrigger value="setup">
                                 <Settings className="mr-2 h-4 w-4" />
                                 Course Setup
@@ -116,10 +114,6 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                             <TabsTrigger value="structure">
                                 <Book className="mr-2 h-4 w-4" />
                                 Structure & Content
-                            </TabsTrigger>
-                             <TabsTrigger value="assessments">
-                                <FileCheck className="mr-2 h-4 w-4" />
-                                Assessments
                             </TabsTrigger>
                             <TabsTrigger value="rewards">
                                 <Award className="mr-2 h-4 w-4" />
@@ -141,22 +135,6 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                 onSelectLesson={handleSelectLesson} 
                                 onModulesChange={handleModulesChange}
                             />
-                        </TabsContent>
-                        <TabsContent value="assessments" className="flex-grow overflow-hidden">
-                             <div className="h-full overflow-y-auto pr-2">
-                                <ExamEditor
-                                    exam={null}
-                                    onSave={(newAssessment) => {
-                                        setCourse(prev => produce(prev, draft => {
-                                            if (!draft.assessments) {
-                                                draft.assessments = [];
-                                            }
-                                            draft.assessments.push(newAssessment);
-                                        }));
-                                    }}
-                                    onClose={() => {}}
-                                />
-                            </div>
                         </TabsContent>
                         <TabsContent value="rewards" className="flex-grow overflow-hidden">
                              <div className="h-full overflow-y-auto pr-2">

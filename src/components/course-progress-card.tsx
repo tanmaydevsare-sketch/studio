@@ -13,7 +13,9 @@ interface CourseProgressCardProps {
 }
 
 export function CourseProgressCard({ course }: CourseProgressCardProps) {
-  const progressPercentage = Math.round((course.completedLessons.length / course.totalLessons) * 100);
+  const progressPercentage = (course.totalLessons > 0) 
+    ? Math.round((course.completedLessons.length / course.totalLessons) * 100)
+    : 0;
 
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-transform transform-gpu hover:-translate-y-1 hover:shadow-xl">

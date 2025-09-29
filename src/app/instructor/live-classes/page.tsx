@@ -15,9 +15,6 @@ export default function LiveClassesPage() {
               Schedule new sessions, and review your past sessions and manage recordings.
             </p>
         </div>
-        <div className="flex gap-2">
-            <LiveClassActions />
-        </div>
       </div>
       
       <Card>

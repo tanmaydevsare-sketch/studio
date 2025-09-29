@@ -1,18 +1,27 @@
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+'use client';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, Book, CheckCircle, LineChart, Award } from 'lucide-react';
+import { ArrowRight, Book, CheckCircle, LineChart, Award, Download, Video } from 'lucide-react';
 import { CourseProgressCard } from '@/components/course-progress-card';
 import { courses, userProgress, gradebookData } from '@/lib/data';
-import { Video } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Progress } from '@/components/ui/progress';
+import Image from 'next/image';
 
 const upcomingClasses = [
     { title: "Advanced CSS Grid", time: "Tomorrow, 10:00 AM", course: "Web Development" },
     { title: "React Hooks Deep Dive", time: "Friday, 2:00 PM", course: "Advanced JavaScript" },
 ];
 
+const certificates = [
+    { courseName: "Introduction to Web Development", date: "2023-11-15", imageUrl: "https://picsum.photos/seed/cert1/600/400" },
+];
+
 export default function StudentDashboardPage() {
+    const studentId = 's1'; // Demo student: Alice Johnson
+
     const userCourses = userProgress.map(progress => {
         const course = courses.find(c => c.id === progress.courseId);
         return { ...course, ...progress };
@@ -21,18 +30,29 @@ export default function StudentDashboardPage() {
     const coursesInProgress = userCourses.filter(c => (c.completedLessons.length / c.totalLessons) < 1).length;
     const completedCourses = userCourses.filter(c => (c.completedLessons.length / c.totalLessons) === 1).length;
     
-    // For demo, assume we are 'Alice Johnson' (student s1)
-    const studentId = 's1';
     const studentGrades = gradebookData.flatMap(g => g.students).filter(s => s.id === studentId);
     const averageScore = studentGrades.length > 0 
         ? Math.round(studentGrades.reduce((acc, s) => acc + s.averageScore, 0) / studentGrades.length) 
         : 0;
 
+    const studentProgressData = userProgress.map(p => {
+        const course = gradebookData.find(g => g.courseId === p.courseId);
+        const studentData = course?.students.find(s => s.id === studentId);
+        if (!course || !studentData) return null;
+        return {
+            ...p,
+            courseName: course.courseName,
+            progress: studentData.progress,
+            score: studentData.averageScore,
+            grade: studentData.averageScore >= 90 ? 'A' : studentData.averageScore >= 80 ? 'B' : 'C'
+        };
+    }).filter(Boolean);
+
     const stats = [
         { title: "Courses in Progress", value: coursesInProgress, icon: Book },
         { title: "Completed Courses", value: completedCourses, icon: CheckCircle },
         { title: "Average Score", value: `${averageScore}%`, icon: LineChart },
-        { title: "Certificates Earned", value: completedCourses, icon: Award },
+        { title: "Certificates Earned", value: certificates.length, icon: Award },
     ];
 
   return (
@@ -44,7 +64,6 @@ export default function StudentDashboardPage() {
         </p>
       </div>
 
-      {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <Card key={stat.title}>
@@ -59,64 +78,95 @@ export default function StudentDashboardPage() {
         ))}
       </div>
 
+      <div className="grid gap-8 md:grid-cols-1">
+        <Card>
+            <CardHeader>
+                <CardTitle>My Learning</CardTitle>
+                <CardDescription>An overview of your enrolled courses and performance.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Course</TableHead>
+                            <TableHead className="w-[200px]">Progress</TableHead>
+                            <TableHead className="text-center">Score</TableHead>
+                            <TableHead className="text-center">Grade</TableHead>
+                             <TableHead className="text-right">Action</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {studentProgressData.map(p => (
+                            p &&
+                            <TableRow key={p.courseId}>
+                                <TableCell className="font-medium">{p.courseName}</TableCell>
+                                <TableCell>
+                                    <div className="flex items-center gap-3">
+                                        <Progress value={p.progress} className="h-2 flex-1" />
+                                        <span className="text-xs font-semibold">{p.progress}%</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell className="text-center font-medium">{p.score}%</TableCell>
+                                <TableCell className="text-center font-bold">{p.grade}</TableCell>
+                                <TableCell className="text-right">
+                                    <Button asChild variant="outline" size="sm">
+                                        <Link href={`/courses/${p.courseId}`}>Continue Learning</Link>
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+                 {studentProgressData.length === 0 && (
+                    <div className="text-center py-12">
+                        <h3 className="text-xl font-semibold">You're not enrolled in any courses yet.</h3>
+                        <p className="mt-2 text-sm text-muted-foreground">
+                            Explore our course catalog to get started.
+                        </p>
+                        <Button asChild className="mt-4">
+                            <Link href="/courses">
+                                Browse Courses <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
+                    </div>
+                 )}
+            </CardContent>
+        </Card>
+      </div>
 
       <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {/* Your Courses */}
-        <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xl font-bold font-heading">My Courses</h3>
-            {userCourses.length > 0 ? (
-                <div className="grid gap-6 md:grid-cols-2">
-                {userCourses.map(course => (
-                    <CourseProgressCard key={course.id} course={course as any} />
-                ))}
-                </div>
-            ) : (
-                <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 p-12 text-center">
-                    <h3 className="text-xl font-semibold">You're not enrolled in any courses yet.</h3>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                        Explore our course catalog to get started.
-                    </p>
-                    <Button asChild className="mt-4">
-                        <Link href="/courses">
-                            Browse Courses <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                    </Button>
-                </div>
-            )}
-
-             <h3 className="text-xl font-bold font-heading pt-4">My Assessments</h3>
+        <div className="lg:col-span-2 space-y-8">
              <Card>
-                <CardContent className="p-4">
-                     <ul className="space-y-3">
-                        <li className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <span className="font-semibold">HTML Final Project</span>
-                                <span className="text-muted-foreground"> in </span>
-                                <span className="font-medium">Intro to Web Dev</span>
-                            </div>
-                            <Button variant="secondary" size="sm" asChild className="mt-2 sm:mt-0">
-                                <Link href="/student/assessments">View Assessment</Link>
-                            </Button>
-                        </li>
-                         <li className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <span className="font-semibold">Promise Chain Exercise</span>
-                                <span className="text-muted-foreground"> in </span>
-                                <span className="font-medium">Advanced JavaScript</span>
-                            </div>
-                            <Button variant="secondary" size="sm" asChild className="mt-2 sm:mt-0">
-                                <Link href="/student/assessments">View Assessment</Link>
-                            </Button>
-                        </li>
-                    </ul>
-                     <Button className="w-full mt-4" variant="outline" asChild>
-                        <Link href="/student/assessments">View all assessments <ArrowRight className="ml-2 h-4 w-4"/></Link>
-                    </Button>
+                <CardHeader>
+                    <CardTitle>My Certificates</CardTitle>
+                    <CardDescription>Download the certificates you've earned upon course completion.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {certificates.length > 0 ? (
+                        <div className="grid gap-6 md:grid-cols-2">
+                            {certificates.map(cert => (
+                                <div key={cert.courseName} className="border rounded-lg overflow-hidden group">
+                                <div className="relative aspect-video bg-muted">
+                                        <Image src={cert.imageUrl} alt={cert.courseName} fill className="object-cover" data-ai-hint="modern certificate" />
+                                </div>
+                                <div className="p-4 space-y-1">
+                                    <h3 className="font-semibold">{cert.courseName}</h3>
+                                    <p className="text-sm text-muted-foreground">Issued: {cert.date}</p>
+                                    <Button variant="outline" size="sm" className="w-full mt-2">
+                                        <Download className="mr-2 h-4 w-4"/>
+                                        Download
+                                        </Button>
+                                </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-center py-10 text-muted-foreground">No certificates earned yet.</p>
+                    )}
                 </CardContent>
-            </Card>
+             </Card>
         </div>
 
-        {/* Upcoming Classes */}
         <div className="space-y-4">
              <h3 className="text-xl font-bold font-heading">Upcoming Live Classes</h3>
              <Card>
@@ -134,7 +184,7 @@ export default function StudentDashboardPage() {
                         ))}
                     </ul>
                     <Button className="w-full mt-4" asChild>
-                        <Link href="/student/live-classes">View all classes <ArrowRight className="ml-2 h-4 w-4"/></Link>
+                        <Link href="/student/schedule">View all classes <ArrowRight className="ml-2 h-4 w-4"/></Link>
                     </Button>
                 </CardContent>
             </Card>

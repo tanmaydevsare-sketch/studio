@@ -76,7 +76,6 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
     Student: [
         { href: '/student/dashboard', label: 'Dashboard', icon: Home },
         { href: '/courses', label: 'My Courses', icon: Book },
-        { href: '/student/progress', label: 'My Progress', icon: LineChart },
         { href: '/student/assessments', label: 'My Examinations', icon: Edit },
         { href: '/student/schedule', label: 'My Schedule', icon: Calendar },
         { href: '/student/recommendations', label: 'Recommended Links', icon: LinkIcon },

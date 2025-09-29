@@ -24,7 +24,7 @@ export default function MyAssessmentsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">My Assessments</h2>
+        <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">My Examinations</h2>
         <p className="mt-2 text-muted-foreground">
           View and complete your assignments and quizzes.
         </p>
@@ -49,8 +49,8 @@ export default function MyAssessmentsPage() {
             <TabsContent value="upcoming" className="mt-6">
                  <Card>
                     <CardHeader>
-                        <CardTitle>Upcoming Assessments</CardTitle>
-                        <CardDescription>These assessments are due soon. Plan your time accordingly.</CardDescription>
+                        <CardTitle>Upcoming Examinations</CardTitle>
+                        <CardDescription>These examinations are due soon. Plan your time accordingly.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {upcomingAssessments.map((item, i) => (
@@ -61,10 +61,10 @@ export default function MyAssessmentsPage() {
                                         <span className="italic">{getCourseTitle(item.courseId)}</span> | Due: <span className="font-medium">{item.dueDate}</span>
                                     </p>
                                 </div>
-                                <Button>Start Assessment</Button>
+                                <Button>Start Examination</Button>
                             </div>
                         ))}
-                         {upcomingAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No upcoming assessments.</p>}
+                         {upcomingAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No upcoming examinations.</p>}
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -72,8 +72,8 @@ export default function MyAssessmentsPage() {
             <TabsContent value="past-due" className="mt-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Past Due Assessments</CardTitle>
-                        <CardDescription>These assessments are past their due date. Late submission policies may apply.</CardDescription>
+                        <CardTitle>Past Due Examinations</CardTitle>
+                        <CardDescription>These examinations are past their due date. Late submission policies may apply.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {pastDueAssessments.map((item, i) => (
@@ -87,7 +87,7 @@ export default function MyAssessmentsPage() {
                                 <Button variant="destructive">Submit Late</Button>
                             </div>
                         ))}
-                        {pastDueAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No past due assessments.</p>}
+                        {pastDueAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No past due examinations.</p>}
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -95,7 +95,7 @@ export default function MyAssessmentsPage() {
             <TabsContent value="completed" className="mt-6">
                  <Card>
                     <CardHeader>
-                        <CardTitle>Completed Assessments</CardTitle>
+                        <CardTitle>Completed Examinations</CardTitle>
                         <CardDescription>Review your submissions and the feedback you've received.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -116,7 +116,7 @@ export default function MyAssessmentsPage() {
                                 </div>
                             </div>
                         ))}
-                        {completedAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No completed assessments yet.</p>}
+                        {completedAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No completed examinations yet.</p>}
                     </CardContent>
                 </Card>
             </TabsContent>

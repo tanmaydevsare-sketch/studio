@@ -8,12 +8,18 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X, LayoutGrid, List, TableIcon } from 'lucide-react';
 import type { Course } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import Image from 'next/image';
+import Link from 'next/link';
+
+type ViewType = 'grid' | 'list' | 'table';
 
 const DURATION_FILTERS = {
     'under-1': 'Under 1 hour',
@@ -32,6 +38,7 @@ const LEVEL_FILTERS = ['Beginner', 'Intermediate', 'Advanced'];
 
 export default function CoursesPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [view, setView] = useState<ViewType>('grid');
   const [filters, setFilters] = useState({
     category: [] as string[],
     instructor: [] as string[],
@@ -203,6 +210,88 @@ export default function CoursesPage() {
       </aside>
   );
 
+  const renderContent = () => {
+    if (filteredCourses.length === 0) {
+      return (
+        <div className="text-center col-span-full py-20">
+          <p className="text-xl font-semibold">No courses found</p>
+          <p className="text-muted-foreground mt-2">Try adjusting your search or filters.</p>
+          <Button onClick={resetFilters} className="mt-4">Clear All Filters</Button>
+        </div>
+      );
+    }
+    
+    switch (view) {
+      case 'grid':
+        return (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {filteredCourses.map(course => (
+              <CourseCard key={course.id} course={course} />
+            ))}
+          </div>
+        );
+      case 'list':
+          return (
+             <div className="space-y-4">
+                {filteredCourses.map(course => (
+                     <Link key={course.id} href={`/courses/${course.id}`}>
+                        <div className="border rounded-lg p-4 flex flex-col sm:flex-row items-start gap-4 hover:bg-accent/50 transition-colors">
+                            <Image
+                                src={course.imageUrl}
+                                alt={course.title}
+                                width={160}
+                                height={90}
+                                className="rounded-md object-cover w-full sm:w-40"
+                                data-ai-hint={course.imageHint}
+                            />
+                            <div className="flex-1">
+                                <h3 className="font-bold text-lg">{course.title}</h3>
+                                <p className="text-sm text-muted-foreground line-clamp-2">{course.description}</p>
+                                <p className="text-xs text-muted-foreground mt-1">By {course.instructor}</p>
+                                <div className="flex items-center gap-2 flex-wrap mt-2">
+                                    <Badge variant="secondary">{course.level}</Badge>
+                                    <Badge variant="outline">{course.category}</Badge>
+                                    <Badge variant="outline">{course.price}</Badge>
+                                </div>
+                            </div>
+                        </div>
+                    </Link>
+                ))}
+             </div>
+          );
+      case 'table':
+        return (
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Course</TableHead>
+                        <TableHead>Instructor</TableHead>
+                        <TableHead>Level</TableHead>
+                        <TableHead>Price</TableHead>
+                        <TableHead className="text-right">Rating</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {filteredCourses.map(course => (
+                        <TableRow key={course.id} className="cursor-pointer" onClick={() => window.location.href=`/courses/${course.id}`}>
+                            <TableCell>
+                                <div className="flex items-center gap-3">
+                                    <Image src={course.imageUrl} alt={course.title} width={80} height={45} className="rounded-md object-cover hidden md:block" data-ai-hint={course.imageHint}/>
+                                    <span className="font-medium">{course.title}</span>
+                                </div>
+                            </TableCell>
+                            <TableCell>{course.instructor}</TableCell>
+                            <TableCell>{course.level}</TableCell>
+                            <TableCell><Badge variant={course.price === 'Free' ? 'default' : 'secondary'}>{course.price}</Badge></TableCell>
+                            <TableCell className="text-right">{course.rating.toFixed(1)}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        );
+    }
+  };
+
   return (
     <div className="space-y-8">
         <div>
@@ -218,31 +307,31 @@ export default function CoursesPage() {
             </div>
 
             <main className="flex-1">
-                <div className="flex items-center justify-between mb-4 lg:hidden">
-                    <h3 className="text-lg font-semibold">Courses ({filteredCourses.length})</h3>
-                    <Sheet>
-                        <SheetTrigger asChild>
-                            <Button variant="outline">
-                                <SlidersHorizontal className="mr-2 h-4 w-4" /> Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
-                            </Button>
-                        </SheetTrigger>
-                        <SheetContent side="left" className="w-full max-w-sm p-6">
-                            <FilterSidebar />
-                        </SheetContent>
-                    </Sheet>
-                </div>
-                 <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                    {filteredCourses.map(course => (
-                      <CourseCard key={course.id} course={course} />
-                    ))}
-                </div>
-                {filteredCourses.length === 0 && (
-                    <div className="text-center col-span-full py-20">
-                        <p className="text-xl font-semibold">No courses found</p>
-                        <p className="text-muted-foreground mt-2">Try adjusting your search or filters.</p>
-                        <Button onClick={resetFilters} className="mt-4">Clear All Filters</Button>
+                <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold lg:hidden">Courses ({filteredCourses.length})</h3>
+                    <div className="flex items-center gap-2 ml-auto">
+                        <Button variant={view === 'grid' ? 'default' : 'outline'} size="icon" onClick={() => setView('grid')}>
+                            <LayoutGrid className="h-4 w-4" />
+                        </Button>
+                        <Button variant={view === 'list' ? 'default' : 'outline'} size="icon" onClick={() => setView('list')}>
+                            <List className="h-4 w-4" />
+                        </Button>
+                        <Button variant={view === 'table' ? 'default' : 'outline'} size="icon" onClick={() => setView('table')}>
+                          <TableIcon className="h-4 w-4" />
+                        </Button>
+                        <Sheet>
+                            <SheetTrigger asChild>
+                                <Button variant="outline" className="lg:hidden ml-2">
+                                    <SlidersHorizontal className="mr-2 h-4 w-4" /> Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
+                                </Button>
+                            </SheetTrigger>
+                            <SheetContent side="left" className="w-full max-w-sm p-6">
+                                <FilterSidebar />
+                            </SheetContent>
+                        </Sheet>
                     </div>
-                )}
+                </div>
+                 {renderContent()}
             </main>
         </div>
     </div>

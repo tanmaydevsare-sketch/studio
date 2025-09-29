@@ -11,6 +11,10 @@ export const courses: Course[] = [
     category: 'Programming',
     imageUrl: 'https://picsum.photos/seed/webdev/600/400',
     imageHint: 'web development',
+    level: 'Beginner',
+    duration: 120, // 2 hours
+    price: 'Paid',
+    rating: 4.7,
     modules: [
       {
         id: 'module-1',
@@ -40,6 +44,10 @@ export const courses: Course[] = [
     category: 'Programming',
     imageUrl: 'https://picsum.photos/seed/js/600/400',
     imageHint: 'javascript code',
+    level: 'Advanced',
+    duration: 180, // 3 hours
+    price: 'Paid',
+    rating: 4.9,
     modules: [
         {
             id: 'js-module-1',
@@ -59,6 +67,10 @@ export const courses: Course[] = [
     category: 'Design',
     imageUrl: 'https://picsum.photos/seed/ux/600/400',
     imageHint: 'design wireframe',
+    level: 'Intermediate',
+    duration: 50, // 50 minutes
+    price: 'Free',
+    rating: 4.2,
     modules: [],
   },
 ];
@@ -107,3 +119,5 @@ export const gradebookData: Gradebook[] = [
     students: []
   },
 ];
+
+    

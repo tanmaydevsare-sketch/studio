@@ -52,6 +52,10 @@ export type Course = {
   category: string;
   imageUrl: string;
   imageHint: string;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  duration: number; // total course duration in minutes
+  price: 'Free' | 'Paid';
+  rating: number; // from 1 to 5
   modules: Module[];
   assessments?: Assessment[];
   gamification?: {
@@ -93,3 +97,5 @@ export type SavedCertificateTemplate = {
   imageUrl: string;
   imageHint: string;
 }
+
+    

@@ -1,6 +1,23 @@
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Edit } from 'lucide-react';
+'use client';
+
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Edit, Check, AlertTriangle } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+const upcomingAssessments = [
+  { title: "Quiz: CSS Fundamentals", course: "Intro to Web Dev", due: "Tomorrow", type: "Quiz" },
+  { title: "Promise Chain Exercise", course: "Advanced JavaScript", due: "In 3 days", type: "Exercise" },
+];
+const pastDueAssessments = [
+  { title: "HTML Basics Quiz", course: "Intro to Web Dev", due: "2 days ago", type: "Quiz" },
+];
+const completedAssessments = [
+  { title: "HTML Final Project", course: "Intro to Web Dev", submitted: "Last week", grade: "95%" },
+];
+
 
 export default function MyAssessmentsPage() {
   return (
@@ -11,17 +28,98 @@ export default function MyAssessmentsPage() {
           View and complete your assignments and quizzes.
         </p>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Edit className="h-6 w-6" />
-            Upcoming Assessments
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">A list of your upcoming and past due assessments will be displayed here.</p>
-        </CardContent>
-      </Card>
+
+       <Tabs defaultValue="upcoming" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="upcoming">
+                <Edit className="mr-2 h-4 w-4" />
+                Upcoming
+              </TabsTrigger>
+              <TabsTrigger value="past-due">
+                 <AlertTriangle className="mr-2 h-4 w-4" />
+                 Past Due
+              </TabsTrigger>
+              <TabsTrigger value="completed">
+                <Check className="mr-2 h-4 w-4" />
+                Completed
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="upcoming" className="mt-6">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Upcoming Assessments</CardTitle>
+                        <CardDescription>These assessments are due soon. Plan your time accordingly.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {upcomingAssessments.map((item, i) => (
+                             <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div>
+                                    <h3 className="font-semibold text-lg">{item.title}</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                        <span className="italic">{item.course}</span> | Due: <span className="font-medium">{item.due}</span>
+                                    </p>
+                                </div>
+                                <Button>Start Assessment</Button>
+                            </div>
+                        ))}
+                         {upcomingAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No upcoming assessments.</p>}
+                    </CardContent>
+                </Card>
+            </TabsContent>
+
+            <TabsContent value="past-due" className="mt-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Past Due Assessments</CardTitle>
+                        <CardDescription>These assessments are past their due date. Late submission policies may apply.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {pastDueAssessments.map((item, i) => (
+                             <div key={i} className="border border-destructive/50 p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div>
+                                    <h3 className="font-semibold text-lg">{item.title}</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                        <span className="italic">{item.course}</span> | Due: <span className="font-medium text-destructive">{item.due}</span>
+                                    </p>
+                                </div>
+                                <Button variant="destructive">Submit Late</Button>
+                            </div>
+                        ))}
+                        {pastDueAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No past due assessments.</p>}
+                    </CardContent>
+                </Card>
+            </TabsContent>
+
+            <TabsContent value="completed" className="mt-6">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Completed Assessments</CardTitle>
+                        <CardDescription>Review your submissions and the feedback you've received.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {completedAssessments.map((item, i) => (
+                            <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div>
+                                    <h3 className="font-semibold text-lg">{item.title}</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                        <span className="italic">{item.course}</span> | Submitted: <span className="font-medium">{item.submitted}</span>
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                    <div className="text-right">
+                                        <p className="text-xs text-muted-foreground">Grade</p>
+                                        <p className="text-xl font-bold">{item.grade}</p>
+                                    </div>
+                                    <Button variant="outline">Review</Button>
+                                </div>
+                            </div>
+                        ))}
+                        {completedAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No completed assessments yet.</p>}
+                    </CardContent>
+                </Card>
+            </TabsContent>
+       </Tabs>
     </div>
   );
 }

@@ -6,20 +6,21 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Edit, Check, AlertTriangle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
-const upcomingAssessments = [
-  { title: "Quiz: CSS Fundamentals", course: "Intro to Web Dev", due: "Tomorrow", type: "Quiz" },
-  { title: "Promise Chain Exercise", course: "Advanced JavaScript", due: "In 3 days", type: "Exercise" },
-];
-const pastDueAssessments = [
-  { title: "HTML Basics Quiz", course: "Intro to Web Dev", due: "2 days ago", type: "Quiz" },
-];
-const completedAssessments = [
-  { title: "HTML Final Project", course: "Intro to Web Dev", submitted: "Last week", grade: "95%" },
-];
-
+import { assessments, courses, userProgress } from '@/lib/data';
+import type { Assessment } from '@/lib/types';
 
 export default function MyAssessmentsPage() {
+  const studentCourseIds = userProgress.map(p => p.courseId);
+  const studentAssessments = assessments.filter(a => studentCourseIds.includes(a.courseId));
+
+  const upcomingAssessments = studentAssessments.filter(a => a.status === 'upcoming');
+  const pastDueAssessments = studentAssessments.filter(a => a.status === 'past-due');
+  const completedAssessments = studentAssessments.filter(a => a.status === 'completed');
+  
+  const getCourseTitle = (courseId: string) => {
+    return courses.find(c => c.id === courseId)?.title || 'Unknown Course';
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -57,7 +58,7 @@ export default function MyAssessmentsPage() {
                                 <div>
                                     <h3 className="font-semibold text-lg">{item.title}</h3>
                                     <p className="text-sm text-muted-foreground">
-                                        <span className="italic">{item.course}</span> | Due: <span className="font-medium">{item.due}</span>
+                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Due: <span className="font-medium">{item.dueDate}</span>
                                     </p>
                                 </div>
                                 <Button>Start Assessment</Button>
@@ -80,7 +81,7 @@ export default function MyAssessmentsPage() {
                                 <div>
                                     <h3 className="font-semibold text-lg">{item.title}</h3>
                                     <p className="text-sm text-muted-foreground">
-                                        <span className="italic">{item.course}</span> | Due: <span className="font-medium text-destructive">{item.due}</span>
+                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Due: <span className="font-medium text-destructive">{item.dueDate}</span>
                                     </p>
                                 </div>
                                 <Button variant="destructive">Submit Late</Button>
@@ -103,7 +104,7 @@ export default function MyAssessmentsPage() {
                                 <div>
                                     <h3 className="font-semibold text-lg">{item.title}</h3>
                                     <p className="text-sm text-muted-foreground">
-                                        <span className="italic">{item.course}</span> | Submitted: <span className="font-medium">{item.submitted}</span>
+                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Submitted: <span className="font-medium">{item.submittedDate}</span>
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-4">

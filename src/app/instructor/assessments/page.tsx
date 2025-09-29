@@ -11,30 +11,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ExamEditor } from '@/components/exam-editor';
-
-const initialExams: Assessment[] = [
-  {
-    id: 'exam-1',
-    title: 'Mid-term Exam: Web Dev Fundamentals',
-    proctored: true,
-    questions: [
-      { id: 'q1', type: 'multiple-choice', question: 'What does HTML stand for?', options: [{id: 'o1', text: 'HyperText Markup Language'}], points: 5, correctOptionId: 'o1'},
-      { id: 'q2', type: 'true-false', question: 'CSS is a programming language.', answer: false, points: 5}
-    ]
-  },
-  {
-    id: 'exam-2',
-    title: 'Quiz: Advanced JavaScript',
-    proctored: false,
-    questions: [
-      { id: 'q3', type: 'short-answer', question: 'What is a closure in JavaScript?', points: 10}
-    ]
-  }
-];
+import { assessments as initialAssessments } from '@/lib/data';
+import { produce } from 'immer';
 
 
 export default function AssessmentsPage() {
-  const [exams, setExams] = useState<Assessment[]>(initialExams);
+  const [exams, setExams] = useState<Assessment[]>(initialAssessments);
   const [editingExam, setEditingExam] = useState<Assessment | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
 
@@ -53,14 +35,14 @@ export default function AssessmentsPage() {
   };
   
   const handleSave = (examToSave: Assessment) => {
-    const exists = exams.some(e => e.id === examToSave.id);
-    if(exists) {
-      setExams(prev => prev.map(e => e.id === examToSave.id ? examToSave : e));
-    } else {
-      // Create a unique ID for the new exam before saving.
-      const newExamWithId = { ...examToSave, id: `exam-${Date.now()}` };
-      setExams(prev => [...prev, newExamWithId]);
-    }
+      setExams(produce(draft => {
+        const index = draft.findIndex(e => e.id === examToSave.id);
+        if (index !== -1) {
+            draft[index] = examToSave;
+        } else {
+            draft.push(examToSave);
+        }
+      }));
     setIsEditorOpen(false);
     setEditingExam(null);
   };

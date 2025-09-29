@@ -1,6 +1,5 @@
 
-
-import type { Course, UserCourseProgress, Gradebook, StudentGrade } from '@/lib/types';
+import type { Course, UserCourseProgress, Gradebook, StudentGrade, Assessment } from '@/lib/types';
 
 export const courses: Course[] = [
   {
@@ -88,6 +87,51 @@ export const userProgress: UserCourseProgress[] = [
   },
 ];
 
+export let assessments: Assessment[] = [
+  {
+    id: 'exam-1',
+    courseId: 'intro-to-web-dev',
+    title: 'Mid-term Exam: Web Dev Fundamentals',
+    proctored: true,
+    dueDate: 'Tomorrow',
+    status: 'upcoming',
+    questions: [
+      { id: 'q1', type: 'multiple-choice', question: 'What does HTML stand for?', options: [{id: 'o1', text: 'HyperText Markup Language'}], points: 5, correctOptionId: 'o1'},
+      { id: 'q2', type: 'true-false', question: 'CSS is a programming language.', answer: false, points: 5}
+    ]
+  },
+  {
+    id: 'exam-2',
+    courseId: 'advanced-javascript',
+    title: 'Quiz: Advanced JavaScript',
+    proctored: false,
+    dueDate: 'In 3 days',
+    status: 'upcoming',
+    questions: [
+      { id: 'q3', type: 'short-answer', question: 'What is a closure in JavaScript?', points: 10}
+    ]
+  },
+  {
+    id: 'exam-3',
+    courseId: 'intro-to-web-dev',
+    title: 'HTML Basics Quiz',
+    proctored: false,
+    dueDate: '2 days ago',
+    status: 'past-due',
+    questions: []
+  },
+  {
+    id: 'exam-4',
+    courseId: 'intro-to-web-dev',
+    title: 'HTML Final Project',
+    proctored: false,
+    submittedDate: 'Last week',
+    status: 'completed',
+    grade: '95%',
+    questions: []
+  }
+];
+
 export const gradebookData: Gradebook[] = [
   {
     courseId: 'intro-to-web-dev',
@@ -119,5 +163,3 @@ export const gradebookData: Gradebook[] = [
     students: []
   },
 ];
-
-    

@@ -42,6 +42,11 @@ export type Assessment = {
     title: string;
     questions: AssessmentQuestion[];
     proctored?: boolean;
+    courseId: string;
+    dueDate?: string;
+    status: 'upcoming' | 'past-due' | 'completed';
+    grade?: string;
+    submittedDate?: string;
 }
 
 export type Course = {

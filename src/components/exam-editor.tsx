@@ -19,6 +19,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/components/ui/use-toast';
+import { courses } from '@/lib/data';
 
 const questionTypes = [
     { value: 'multiple-choice', label: 'Multiple Choice', icon: CheckSquare },
@@ -235,6 +236,9 @@ export function ExamEditor({ exam, onSave, onClose }: {
         title: 'New Untitled Exam',
         questions: [],
         proctored: false,
+        courseId: courses[0]?.id || '',
+        status: 'upcoming',
+        dueDate: 'Tomorrow'
     });
     
     const { toast } = useToast();
@@ -322,11 +326,11 @@ export function ExamEditor({ exam, onSave, onClose }: {
     };
     
     const handleSave = () => {
-        if (!editedExam.title.trim()) {
+        if (!editedExam.title.trim() || !editedExam.courseId) {
             toast({
                 variant: 'destructive',
-                title: 'Title Required',
-                description: 'Please enter a title for the exam before saving.',
+                title: 'Required Fields Missing',
+                description: 'Please enter a title and select a course before saving.',
             });
             return;
         }
@@ -340,14 +344,29 @@ export function ExamEditor({ exam, onSave, onClose }: {
             <div className="flex-grow grid grid-cols-1 lg:grid-cols-3 gap-6 py-4 overflow-hidden">
                 <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden">
                     <Card>
-                        <CardContent className="pt-6">
-                            <Label htmlFor="exam-title" className="text-base font-semibold">Exam Title</Label>
-                            <Input
-                                id="exam-title"
-                                value={editedExam.title}
-                                onChange={(e) => handleFieldChange('title', e.target.value)}
-                                className="text-xl font-bold font-heading h-auto p-2"
-                            />
+                        <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-1">
+                                <Label htmlFor="exam-title" className="text-base font-semibold">Exam Title</Label>
+                                <Input
+                                    id="exam-title"
+                                    value={editedExam.title}
+                                    onChange={(e) => handleFieldChange('title', e.target.value)}
+                                    className="text-xl font-bold font-heading h-auto p-2"
+                                />
+                            </div>
+                            <div className="space-y-1">
+                                <Label htmlFor="course-select" className="text-base font-semibold">Course</Label>
+                                <Select value={editedExam.courseId} onValueChange={(v) => handleFieldChange('courseId', v)}>
+                                    <SelectTrigger id="course-select" className="h-auto p-2.5">
+                                        <SelectValue placeholder="Select a course..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {courses.map(course => (
+                                            <SelectItem key={course.id} value={course.id}>{course.title}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </CardContent>
                     </Card>
                     <Card className="flex-grow flex flex-col overflow-hidden">

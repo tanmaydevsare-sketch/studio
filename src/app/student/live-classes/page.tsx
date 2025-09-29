@@ -1,6 +1,57 @@
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Video } from 'lucide-react';
+
+'use client';
+
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { LiveVideoDialog } from '@/components/live-video-dialog';
+import { Video, Link as LinkIcon } from 'lucide-react';
+
+type UpcomingClass = {
+    id: string;
+    title: string;
+    time: string;
+    course?: string;
+    provider: 'inbuilt' | 'zoom' | 'gmeet' | 'teams';
+    link: string;
+}
+
+const upcomingClasses: UpcomingClass[] = [
+    { id: 'class-1', title: "Advanced CSS Grid", time: "Tomorrow, 10:00 AM", course: "Web Development", provider: 'inbuilt', link: '#inbuilt' },
+    { id: 'class-2', title: "React Hooks Deep Dive", time: "Friday, 2:00 PM", course: "Advanced JavaScript", provider: 'gmeet', link: 'https://meet.google.com/abc-def-ghi' },
+];
+
+const renderJoinButton = (item: UpcomingClass) => {
+    const buttonContent = (
+        <>
+            {item.provider === 'inbuilt' && <Video className="mr-2 h-4 w-4" />}
+            {item.provider === 'zoom' && <Image src="https://assets.stickpng.com/images/5e8d82146f8e5a00041a681c.png" alt="Zoom" width={20} height={20} className="mr-2" />}
+            {item.provider === 'gmeet' && <Image src="https://fonts.gstatic.com/s/i/productlogos/meet_2020q4/v1/web-96dp/logo_meet_2020q4_color_2x_web_96dp.png" alt="Google Meet" width={20} height={20} className="mr-2" />}
+            {item.provider === 'teams' && <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Microsoft_Teams_2018.svg/2048px-Microsoft_Teams_2018.svg.png" alt="MS Teams" width={20} height={20} className="mr-2" />}
+            Join Class
+        </>
+    );
+
+    if (item.provider === 'inbuilt') {
+        return (
+             <LiveVideoDialog title={item.title}>
+                <Button>{buttonContent}</Button>
+            </LiveVideoDialog>
+        )
+    }
+
+    return (
+        <Button asChild>
+            <Link href={item.link} target="_blank" rel="noopener noreferrer">
+                {buttonContent}
+            </Link>
+        </Button>
+    )
+}
 
 export default function LiveClassesPage() {
   return (
@@ -8,7 +59,7 @@ export default function LiveClassesPage() {
       <div>
         <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Live Classes</h2>
         <p className="mt-2 text-muted-foreground">
-          Join your scheduled live classes.
+          Join your scheduled live classes and interactive sessions here.
         </p>
       </div>
       <Card>
@@ -17,9 +68,36 @@ export default function LiveClassesPage() {
             <Video className="h-6 w-6" />
             Upcoming Classes
           </CardTitle>
+          <CardDescription>
+            Your schedule of upcoming live sessions.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">Your live class schedule and links to join will be displayed here.</p>
+        <CardContent className="space-y-4">
+            {upcomingClasses.map((item) => (
+                <div key={item.id} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h3 className="font-semibold text-lg">{item.title}</h3>
+                        <p className="text-sm text-muted-foreground">
+                            <span className="font-medium">{item.time}</span>
+                            {item.course && <> | <span className="italic">{item.course}</span></>}
+                        </p>
+                        {item.provider !== 'inbuilt' && (
+                            <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline flex items-center gap-1 mt-1">
+                                <LinkIcon className="h-3 w-3" />
+                                {item.link}
+                            </a>
+                        )}
+                    </div>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                            {renderJoinButton(item)}
+                    </div>
+                </div>
+            ))}
+            {upcomingClasses.length === 0 && (
+                <div className="text-center py-10 border-2 border-dashed rounded-lg">
+                    <p className="text-muted-foreground">You have no upcoming live classes.</p>
+                </div>
+            )}
         </CardContent>
       </Card>
     </div>

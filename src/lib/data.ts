@@ -1,5 +1,6 @@
 
-import type { Course, UserCourseProgress, Gradebook, StudentGrade, Assessment } from '@/lib/types';
+
+import type { Course, UserCourseProgress, Gradebook, StudentGrade, Assessment, RecommendedLink } from '@/lib/types';
 
 export const courses: Course[] = [
   {
@@ -162,4 +163,32 @@ export const gradebookData: Gradebook[] = [
     completionRate: 0,
     students: []
   },
+];
+
+
+export const recommendedLinks: RecommendedLink[] = [
+    {
+        id: 'link-1',
+        courseId: 'intro-to-web-dev',
+        title: 'MDN Web Docs: HTML',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTML',
+        description: 'The ultimate resource for HTML, from the creators of Firefox. A must-read for any web developer.',
+        instructor: 'Jane Doe'
+    },
+    {
+        id: 'link-2',
+        courseId: 'intro-to-web-dev',
+        title: 'CSS-Tricks: A Guide to Flexbox',
+        url: 'https://css-tricks.com/snippets/css/a-guide-to-flexbox/',
+        description: 'An excellent visual guide to understanding and using CSS Flexbox for layout.',
+        instructor: 'Jane Doe'
+    },
+    {
+        id: 'link-3',
+        courseId: 'advanced-javascript',
+        title: 'JavaScript.info: Promises, async/await',
+        url: 'https://javascript.info/async',
+        description: 'A deep and clear explanation of asynchronous programming in JavaScript.',
+        instructor: 'John Smith'
+    }
 ];

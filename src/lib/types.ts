@@ -1,5 +1,6 @@
 
 
+
 export type Lesson = {
   id: string;
   title: string;
@@ -100,4 +101,13 @@ export type SavedCertificateTemplate = {
   name: string;
   imageUrl: string;
   imageHint: string;
+}
+
+export type RecommendedLink = {
+  id: string;
+  courseId: string;
+  title: string;
+  url: string;
+  description: string;
+  instructor: string;
 }

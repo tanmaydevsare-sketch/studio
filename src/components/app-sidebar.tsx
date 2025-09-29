@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Link from 'next/link';
@@ -76,7 +77,6 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
     Student: [
         { href: '/student/dashboard', label: 'Dashboard', icon: Home },
         { href: '/courses', label: 'My Courses', icon: Book },
-        { href: '/student/live-classes', label: 'Live Classes', icon: Video },
         { href: '/student/progress', label: 'My Progress', icon: LineChart },
         { href: '/student/assessments', label: 'My Assessments', icon: Edit },
         { href: '/student/schedule', label: 'My Schedule', icon: Calendar },

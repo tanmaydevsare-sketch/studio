@@ -3,20 +3,17 @@
 
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { CourseCard } from '@/components/course-card';
 import { Twitter, Linkedin, Youtube, ArrowRight } from 'lucide-react';
-import type { Course } from '@/lib/types';
+import type { InstructorWebsiteData } from '@/lib/types';
 
 interface TemplateProps {
-    instructorName: string;
-    heroHeadline: string;
-    heroSubheadline: string;
-    aboutMe: string;
-    instructorCourses: Course[];
+    data: InstructorWebsiteData;
 }
 
-export function TemplateMinimalist({ instructorName, heroHeadline, heroSubheadline, aboutMe, instructorCourses }: TemplateProps) {
+export function TemplateMinimalist({ data }: TemplateProps) {
+    const { instructorName, heroHeadline, heroSubheadline, aboutMe, courses, profileImageUrl, socials, testimonials } = data;
+    
     return (
         <div className="bg-white text-gray-800 dark:bg-neutral-950 dark:text-gray-200 font-sans">
             {/* Hero Section */}
@@ -30,7 +27,7 @@ export function TemplateMinimalist({ instructorName, heroHeadline, heroSubheadli
                         </Button>
                     </div>
                     <div className="flex justify-center">
-                         <Image src="https://picsum.photos/seed/user-avatar/400/400" alt={instructorName} width={300} height={300} className="rounded-full aspect-square object-cover" />
+                         <Image src={profileImageUrl} alt={instructorName} width={300} height={300} className="rounded-full aspect-square object-cover" />
                     </div>
                 </div>
             </section>
@@ -42,19 +39,38 @@ export function TemplateMinimalist({ instructorName, heroHeadline, heroSubheadli
                     <p className="mt-8 text-xl lg:text-2xl leading-relaxed whitespace-pre-wrap">{aboutMe}</p>
                 </div>
             </section>
+
+            {/* Testimonials */}
+            {testimonials && testimonials.length > 0 && (
+                <section className="py-28 px-4">
+                    <div className="container mx-auto max-w-3xl text-center">
+                         <h2 className="text-sm font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-12">What Students Say</h2>
+                        <div className="space-y-12">
+                            {testimonials.map(t => (
+                                <blockquote key={t.id}>
+                                    <p className="text-2xl font-medium">"{t.quote}"</p>
+                                    <footer className="mt-6 text-gray-500 dark:text-gray-400">
+                                        &mdash; {t.studentName}
+                                    </footer>
+                                </blockquote>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
             
             {/* My Courses Section */}
-            <section className="py-28 px-4">
+            <section className="py-28 px-4 bg-gray-50 dark:bg-neutral-900 border-y">
                 <div className="container mx-auto">
                     <h2 className="text-3xl font-bold text-center mb-12">My Courses</h2>
-                    {instructorCourses.length > 0 ? (
+                    {courses.length > 0 ? (
                         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {instructorCourses.map(course => (
+                            {courses.map(course => (
                                 <CourseCard key={course.id} course={course} />
                             ))}
                         </div>
                     ) : (
-                        <p className="text-center text-muted-foreground">You haven't published any courses yet.</p>
+                        <p className="text-center text-muted-foreground">This instructor hasn't published any courses yet.</p>
                     )}
                 </div>
             </section>
@@ -64,9 +80,9 @@ export function TemplateMinimalist({ instructorName, heroHeadline, heroSubheadli
                 <div className="container mx-auto flex justify-between items-center">
                     <p className="text-sm">&copy; {new Date().getFullYear()} {instructorName}</p>
                     <div className="flex gap-2">
-                        <Button variant="ghost" size="icon"><Twitter className="h-5 w-5" /></Button>
-                        <Button variant="ghost" size="icon"><Linkedin className="h-5 w-5" /></Button>
-                        <Button variant="ghost" size="icon"><Youtube className="h-5 w-5" /></Button>
+                        {socials.twitter && <Button asChild variant="ghost" size="icon"><a href={socials.twitter} target="_blank" rel="noopener noreferrer"><Twitter className="h-5 w-5" /></a></Button>}
+                        {socials.linkedin && <Button asChild variant="ghost" size="icon"><a href={socials.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin className="h-5 w-5" /></a></Button>}
+                        {socials.youtube && <Button asChild variant="ghost" size="icon"><a href={socials.youtube} target="_blank" rel="noopener noreferrer"><Youtube className="h-5 w-5" /></a></Button>}
                     </div>
                 </div>
             </footer>

@@ -37,12 +37,6 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/superadmin/status', label: 'System Status', icon: Server },
         { href: '/superadmin/billing', label: 'Billing', icon: DollarSign },
     ],
-    Client: [
-        { href: '/dashboard', label: 'Dashboard', icon: Home },
-        { href: '/client/admins', label: 'My Admins', icon: ShieldCheck },
-        { href: '/client/reports', label: 'Reports', icon: BarChart },
-        { href: '/client/billing', label: 'Billing', icon: DollarSign },
-    ],
     Admin: [
         { href: '/dashboard', label: 'Dashboard', icon: Home },
         { href: '/admin/users', label: 'Manage Users', icon: Users },

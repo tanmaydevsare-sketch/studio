@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { User, GraduationCap, Shield, Briefcase, Building, UserSquare, Users, HeartHandshake, Wrench, Contact } from 'lucide-react';
+import { User, GraduationCap, Shield, Building, UserSquare, Users, HeartHandshake, Wrench, Contact } from 'lucide-react';
 
 const roles = [
     {
@@ -8,22 +8,10 @@ const roles = [
         icon: Shield,
         description: 'Has complete control over the entire platform. This is the top-level owner.',
         permissions: [
-            'Manages reseller Clients',
-            'Onboards direct-Admin institutions',
+            'Manages institutions and instructors',
             'Views platform-wide analytics',
             'Handles top-level billing',
             'Configures global settings',
-        ],
-    },
-    {
-        name: 'Client',
-        title: 'Reseller',
-        icon: Briefcase,
-        description: 'A B2B partner who manages and resells the platform to a portfolio of other institutions.',
-        permissions: [
-            'Onboards and manages their own Admins',
-            'Tracks their revenue share',
-            'Views high-level reports on their managed institutions',
         ],
     },
     {

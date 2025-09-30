@@ -9,11 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { UserPlus, Shield, Briefcase, Building, User, UserSquare, GraduationCap, Contact, HeartHandshake, Users, Wrench } from 'lucide-react';
+import { UserPlus, Shield, Building, User, UserSquare, GraduationCap, Contact, HeartHandshake, Users, Wrench } from 'lucide-react';
 
 const roles = [
     { name: 'Superadmin', title: 'Platform Owner', icon: Shield },
-    { name: 'Client', title: 'Reseller', icon: Briefcase },
     { name: 'Admin', title: 'Institution Manager', icon: Building },
     { name: 'Instructor', title: 'Teacher/Trainer', icon: User },
     { name: 'Independent Instructor', title: 'Solo Creator', icon: UserSquare },

@@ -4,11 +4,11 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, Table as TableIcon, Edit, Users, BookCopy, HelpCircle } from 'lucide-react';
+import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, Table, Edit, Users, BookCopy, HelpCircle } from 'lucide-react';
 import { courses as initialCourses } from '@/lib/data';
 import type { Course } from '@/lib/types';
 import { CourseCard } from '@/components/course-card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table as UiTable, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
@@ -150,7 +150,7 @@ export default function MyCoursesPage() {
               <LayoutGrid className="h-4 w-4" />
             </Button>
             <Button variant={view === 'table' ? 'default' : 'outline'} size="icon" onClick={() => setView('table')}>
-              <TableIcon className="h-4 w-4" />
+              <Table className="h-4 w-4" />
             </Button>
           </div>
         </CardHeader>
@@ -195,7 +195,7 @@ export default function MyCoursesPage() {
             </div>
           )}
           {view === 'table' && (
-             <Table>
+             <UiTable>
                 <TableHeader>
                     <TableRow>
                         <TableHead className="w-[350px]">Course</TableHead>
@@ -246,7 +246,7 @@ export default function MyCoursesPage() {
                         </TableRow>
                     ))}
                 </TableBody>
-             </Table>
+             </UiTable>
           )}
         </CardContent>
       </Card>

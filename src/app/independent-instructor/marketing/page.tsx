@@ -24,14 +24,62 @@ const initialCoupons = [
 export default function MarketingPage() {
   const { toast } = useToast();
   const [coupons, setCoupons] = useState(initialCoupons);
+  const [isCouponDialogOpen, setCouponDialogOpen] = useState(false);
 
   const handleCopyCode = (code: string) => {
     navigator.clipboard.writeText(code);
     toast({ title: 'Copied!', description: `Coupon code "${code}" copied to clipboard.` });
   };
   
-  const handleSendAnnouncement = () => {
-    toast({ title: 'Announcement Sent!', description: 'Your promotional message has been sent.' });
+  const handleSendAnnouncement = (e: React.FormEvent) => {
+    e.preventDefault();
+    const formData = new FormData(e.target as HTMLFormElement);
+    const audience = formData.get('promo-audience');
+    const message = formData.get('promo-message');
+
+    if (!audience || !message) {
+         toast({
+            variant: 'destructive',
+            title: 'Missing fields',
+            description: 'Please select an audience and write a message.',
+        });
+        return;
+    }
+
+    toast({ title: 'Announcement Sent!', description: 'Your promotional message has been sent to the selected audience.' });
+  }
+
+  const handleCreateCoupon = (e: React.FormEvent) => {
+      e.preventDefault();
+      const formData = new FormData(e.target as HTMLFormElement);
+      const code = formData.get('coupon-code') as string;
+      const discountType = formData.get('discount-type') as string;
+      const discountValue = formData.get('discount-value') as string;
+      const course = formData.get('coupon-course') as string;
+      
+      if (!code || !discountType || !discountValue) {
+           toast({
+                variant: 'destructive',
+                title: 'Missing fields',
+                description: 'Please fill out all required coupon fields.',
+            });
+            return;
+      }
+
+      const newCoupon = {
+          code: code.toUpperCase(),
+          discount: discountType === 'percentage' ? `${discountValue}%` : `$${discountValue} off`,
+          status: 'Active',
+          redemptions: 0,
+          course: course || 'All Courses'
+      }
+
+      setCoupons(prev => [newCoupon, ...prev]);
+      setCouponDialogOpen(false);
+       toast({
+          title: 'Coupon Created!',
+          description: `Coupon "${newCoupon.code}" is now active.`,
+      });
   }
 
   return (
@@ -55,7 +103,7 @@ export default function MarketingPage() {
                             <CardTitle>Discount Coupons</CardTitle>
                             <CardDescription>Create and manage coupon codes to boost sales.</CardDescription>
                         </div>
-                        <Dialog>
+                        <Dialog open={isCouponDialogOpen} onOpenChange={setCouponDialogOpen}>
                             <DialogTrigger asChild>
                                 <Button><PlusCircle className="mr-2 h-4 w-4" /> Create Coupon</Button>
                             </DialogTrigger>
@@ -63,13 +111,48 @@ export default function MarketingPage() {
                                 <DialogHeader>
                                     <DialogTitle>Create New Coupon</DialogTitle>
                                 </DialogHeader>
+                                <form id="coupon-form" onSubmit={handleCreateCoupon}>
                                 <div className="grid gap-4 py-4">
-                                     {/* Coupon creation form would go here */}
-                                     <p className="text-sm text-muted-foreground">A form for creating a new coupon would be here, with fields for code, discount type (percentage/fixed), value, and applicable courses.</p>
+                                     <div className="space-y-2">
+                                        <Label htmlFor="coupon-code">Coupon Code</Label>
+                                        <Input id="coupon-code" name="coupon-code" placeholder="e.g., LAUNCH25" />
+                                    </div>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <div className="space-y-2 col-span-1">
+                                            <Label htmlFor="discount-type">Type</Label>
+                                            <Select name="discount-type">
+                                                <SelectTrigger id="discount-type">
+                                                    <SelectValue placeholder="Type"/>
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="percentage">Percentage</SelectItem>
+                                                    <SelectItem value="fixed">Fixed Amount</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                         <div className="space-y-2 col-span-2">
+                                            <Label htmlFor="discount-value">Value</Label>
+                                            <Input id="discount-value" name="discount-value" type="number" placeholder="e.g., 25 or 10.00" />
+                                        </div>
+                                    </div>
+                                     <div className="space-y-2">
+                                        <Label htmlFor="coupon-course">Applicable Course (Optional)</Label>
+                                        <Select name="coupon-course">
+                                            <SelectTrigger id="coupon-course">
+                                                <SelectValue placeholder="All Courses"/>
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="all">All Courses</SelectItem>
+                                                <SelectItem value="intro-to-web-dev">Intro to Web Dev</SelectItem>
+                                                <SelectItem value="advanced-javascript">Advanced JavaScript</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
                                 </div>
+                                </form>
                                 <DialogFooter>
-                                    <Button variant="outline">Cancel</Button>
-                                    <Button>Create</Button>
+                                    <Button variant="outline" onClick={() => setCouponDialogOpen(false)}>Cancel</Button>
+                                    <Button type="submit" form="coupon-form">Create</Button>
                                 </DialogFooter>
                             </DialogContent>
                         </Dialog>
@@ -113,10 +196,11 @@ export default function MarketingPage() {
                         <CardTitle>Promotional Announcements</CardTitle>
                         <CardDescription>Send a promotional message to your existing students or followers.</CardDescription>
                     </CardHeader>
+                    <form onSubmit={handleSendAnnouncement}>
                     <CardContent className="space-y-6">
                         <div>
                             <Label htmlFor="promo-audience">Target Audience</Label>
-                             <Select>
+                             <Select name="promo-audience">
                                 <SelectTrigger id="promo-audience">
                                     <SelectValue placeholder="Select audience..." />
                                 </SelectTrigger>
@@ -129,14 +213,15 @@ export default function MarketingPage() {
                         </div>
                         <div>
                             <Label htmlFor="promo-subject">Subject</Label>
-                            <Input id="promo-subject" placeholder="e.g., New Course Alert! 25% Off!" />
+                            <Input name="promo-subject" id="promo-subject" placeholder="e.g., New Course Alert! 25% Off!" />
                         </div>
                         <div>
                             <Label htmlFor="promo-message">Message</Label>
-                            <Textarea id="promo-message" placeholder="Type your promotional message here..." className="min-h-[150px]" />
+                            <Textarea name="promo-message" id="promo-message" placeholder="Type your promotional message here..." className="min-h-[150px]" />
                         </div>
-                        <Button size="lg" onClick={handleSendAnnouncement}>Send Announcement</Button>
+                        <Button type="submit" size="lg">Send Announcement</Button>
                     </CardContent>
+                    </form>
                 </Card>
             </TabsContent>
         </Tabs>

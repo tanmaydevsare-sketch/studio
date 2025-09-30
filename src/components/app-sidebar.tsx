@@ -60,7 +60,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/instructor/dashboard', label: 'Dashboard', icon: Home },
         { href: '/instructor/courses', label: 'My Courses', icon: BookOpen },
         { href: '/independent-instructor/website', label: 'My Website', icon: Globe },
-        { href: '/independent-instructor/marketing', label: 'Marketing Tools', icon: Star },
+        { href: '/independent-instructor/marketing', label: 'Marketing', icon: Star },
         { href: '/independent-instructor/students', label: 'My Students', icon: Users },
         { href: '/independent-instructor/assessments', label: 'Examinations', icon: HelpCircle },
         { href: '/independent-instructor/communication', label: 'Communication', icon: MessageSquare },
@@ -77,7 +77,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
     'Independent Student': [
         { href: '/courses', label: 'Browse Courses', icon: Search },
         { href: '/independent-student/live-classes', label: 'Live Classes', icon: MonitorPlay },
-        { href: '/dashboard', label: 'My Learning', icon: BookOpen },
+        { href: '/student/dashboard', label: 'My Learning', icon: BookOpen },
     ],
     Parent: [
         { href: '/dashboard', label: 'Dashboard', icon: Home },

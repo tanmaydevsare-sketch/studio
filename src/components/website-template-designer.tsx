@@ -10,16 +10,17 @@ import { GripVertical, Save, Palette, Type, LayoutPanelTop } from 'lucide-react'
 import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { Switch } from './ui/switch';
 
 const sectionList = [
-    { id: 'about', name: 'About Me' },
-    { id: 'testimonials', name: 'Testimonials' },
-    { id: 'courses', name: 'My Courses' },
-    { id: 'featured', name: 'Featured Content' },
-    { id: 'contact', name: 'Contact Form' },
+    { id: 'about', name: 'About Me', enabled: true },
+    { id: 'testimonials', name: 'Testimonials', enabled: true },
+    { id: 'courses', name: 'My Courses', enabled: true },
+    { id: 'featured', name: 'Featured Content', enabled: true },
+    { id: 'contact', name: 'Contact Form', enabled: true },
 ];
 
-const SortableItem = ({ id, name }: { id: string, name: string }) => {
+const SortableItem = ({ id, name, enabled, onToggle }: { id: string, name: string, enabled: boolean, onToggle: (id: string) => void }) => {
     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -27,9 +28,12 @@ const SortableItem = ({ id, name }: { id: string, name: string }) => {
     };
 
     return (
-        <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="flex items-center gap-2 p-3 bg-background border rounded-lg">
-            <GripVertical className="h-5 w-5 text-muted-foreground" />
+        <div ref={setNodeRef} style={style} className="flex items-center gap-2 p-3 bg-background border rounded-lg">
+            <div {...attributes} {...listeners} className="cursor-grab">
+                 <GripVertical className="h-5 w-5 text-muted-foreground" />
+            </div>
             <span className="flex-1 font-medium">{name}</span>
+            <Switch checked={enabled} onCheckedChange={() => onToggle(id)} />
         </div>
     );
 };
@@ -48,6 +52,10 @@ export function WebsiteTemplateDesigner({ onClose }: { onClose: () => void }) {
             });
         }
     };
+    
+    const handleToggleSection = (id: string) => {
+        setSections(items => items.map(item => item.id === id ? {...item, enabled: !item.enabled } : item));
+    }
 
     return (
         <div className="flex h-full">
@@ -94,13 +102,21 @@ export function WebsiteTemplateDesigner({ onClose }: { onClose: () => void }) {
                  <Card className="flex-1">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-lg"><LayoutPanelTop /> Section Layout</CardTitle>
-                        <CardDescription>Drag and drop to reorder the sections of your website.</CardDescription>
+                        <CardDescription>Drag to reorder sections, or use the toggle to show/hide them.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                             <SortableContext items={sections} strategy={verticalListSortingStrategy}>
                                 <div className="space-y-2">
-                                    {sections.map(section => <SortableItem key={section.id} id={section.id} name={section.name} />)}
+                                    {sections.map(section => (
+                                        <SortableItem 
+                                            key={section.id} 
+                                            id={section.id} 
+                                            name={section.name} 
+                                            enabled={section.enabled}
+                                            onToggle={handleToggleSection}
+                                        />
+                                    ))}
                                 </div>
                             </SortableContext>
                         </DndContext>

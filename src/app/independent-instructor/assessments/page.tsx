@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -15,11 +16,10 @@ import { produce } from 'immer';
 
 
 const instructorId = 'Jane Doe'; // Mock logged-in instructor
-const instructorCourseIds = courses.filter(c => c.instructor === instructorId).map(c => c.id);
 
 export default function AssessmentsPage() {
   const [exams, setExams] = useState<Assessment[]>(() => 
-    initialAssessments.filter(a => instructorCourseIds.includes(a.courseId) || a.instructorId === instructorId)
+    initialAssessments.filter(a => a.instructorId === instructorId)
   );
   const [editingExam, setEditingExam] = useState<Assessment | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
@@ -30,7 +30,7 @@ export default function AssessmentsPage() {
         title: 'New Untitled Exam',
         questions: [],
         proctored: false,
-        courseId: '', // Default to standalone
+        courseId: 'standalone', // Default to standalone
         instructorId: instructorId,
         status: 'upcoming',
         dueDate: new Date().toISOString().split('T')[0],
@@ -100,7 +100,7 @@ export default function AssessmentsPage() {
                 {exams.map(exam => (
                   <TableRow key={exam.id}>
                     <TableCell className="font-medium">{exam.title}</TableCell>
-                    <TableCell>{exam.courseId ? 'Linked' : 'Standalone'}</TableCell>
+                    <TableCell>{exam.courseId === 'standalone' ? 'Standalone' : 'Linked'}</TableCell>
                     <TableCell>
                       <Badge variant={exam.proctored ? 'destructive' : 'secondary'}>
                         {exam.proctored ? 'Live Proctored' : 'Standard'}

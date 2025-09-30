@@ -237,7 +237,7 @@ export function ExamEditor({ exam, onSave, onClose, allowStandalone = false }: {
         title: 'New Untitled Exam',
         questions: [],
         proctored: false,
-        courseId: courses[0]?.id || '',
+        courseId: 'standalone',
         status: 'upcoming',
         dueDate: 'Tomorrow',
         price: 0,
@@ -359,12 +359,12 @@ export function ExamEditor({ exam, onSave, onClose, allowStandalone = false }: {
                             {allowStandalone && (
                                 <div className="space-y-1">
                                     <Label htmlFor="course-select" className="text-base font-semibold">Course</Label>
-                                    <Select value={editedExam.courseId || ''} onValueChange={(v) => handleFieldChange('courseId', v)}>
+                                    <Select value={editedExam.courseId || 'standalone'} onValueChange={(v) => handleFieldChange('courseId', v)}>
                                         <SelectTrigger id="course-select" className="h-auto p-2.5">
                                             <SelectValue placeholder="Select a course..." />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="">Standalone (No Course)</SelectItem>
+                                            <SelectItem value="standalone">Standalone (No Course)</SelectItem>
                                             {courses.map(course => (
                                                 <SelectItem key={course.id} value={course.id}>{course.title}</SelectItem>
                                             ))}
@@ -421,7 +421,7 @@ export function ExamEditor({ exam, onSave, onClose, allowStandalone = false }: {
                                     <CardTitle>Settings</CardTitle>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
-                                     {allowStandalone && !editedExam.courseId && (
+                                     {allowStandalone && editedExam.courseId === 'standalone' && (
                                          <div className="space-y-2">
                                             <Label htmlFor="exam-price">Price (USD)</Label>
                                             <div className="relative">

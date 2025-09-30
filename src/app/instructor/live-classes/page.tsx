@@ -20,14 +20,10 @@ export default function LiveClassesPage() {
       <Card>
         <CardHeader>
           <CardTitle>Live Class Management</CardTitle>
-          <CardDescription>
-            Use the "Live Classes" button in the header to schedule, start, or view your sessions. 
-            This page is a placeholder for future detailed management features.
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="text-center py-10 border-dashed border-2 rounded-lg">
-            <p className="text-muted-foreground">All live class actions are now in the header dropdown.</p>
+            <p className="text-muted-foreground">Use the "Live Classes" button in the header to manage your sessions.</p>
           </div>
         </CardContent>
       </Card>

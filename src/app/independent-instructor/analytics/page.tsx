@@ -3,8 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { LineChart, Users, Star, DollarSign, Download, Calendar as CalendarIcon } from 'lucide-react';
-import { ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Bar, BarChart as RechartsBarChart, Line, LineChart as RechartsLineChart, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { DateRange } from 'react-day-picker';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -12,6 +11,8 @@ import { cn } from '@/lib/utils';
 import { addDays, format } from 'date-fns';
 import { useState } from 'react';
 import { Calendar } from '@/components/ui/calendar';
+import { LineChart, Users, Star, DollarSign, Download, Calendar as CalendarIcon } from 'lucide-react';
+
 
 const salesData = [
   { month: 'Jan', sales: 400 },
@@ -28,6 +29,18 @@ const trafficData = [
   { source: 'Referral', visitors: 1200 },
   { source: 'Organic', visitors: 2500 },
 ];
+
+const chartConfig = {
+  sales: {
+    label: 'Sales',
+    color: 'hsl(var(--primary))',
+  },
+  visitors: {
+    label: 'Visitors',
+    color: 'hsl(var(--primary))',
+  },
+};
+
 
 export default function AnalyticsPage() {
     const [date, setDate] = useState<DateRange | undefined>({
@@ -138,7 +151,7 @@ export default function AnalyticsPage() {
                     <CardDescription>Monthly sales performance for the last 6 months.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <ResponsiveContainer width="100%" height={300}>
+                    <ChartContainer config={chartConfig} className="w-full h-[300px]">
                         <RechartsLineChart data={salesData}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="month" />
@@ -146,7 +159,7 @@ export default function AnalyticsPage() {
                             <Tooltip content={<ChartTooltipContent />} />
                             <Line type="monotone" dataKey="sales" stroke="hsl(var(--primary))" />
                         </RechartsLineChart>
-                    </ResponsiveContainer>
+                    </ChartContainer>
                 </CardContent>
             </Card>
             <Card>
@@ -155,7 +168,7 @@ export default function AnalyticsPage() {
                     <CardDescription>Where your audience is coming from.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                     <ResponsiveContainer width="100%" height={300}>
+                     <ChartContainer config={chartConfig} className="w-full h-[300px]">
                         <RechartsBarChart data={trafficData}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="source" />
@@ -163,7 +176,7 @@ export default function AnalyticsPage() {
                             <Tooltip content={<ChartTooltipContent />} />
                             <Bar dataKey="visitors" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                         </RechartsBarChart>
-                    </ResponsiveContainer>
+                    </ChartContainer>
                 </CardContent>
             </Card>
         </div>

@@ -25,6 +25,13 @@ const sales = [
   { id: 'SALE004', course: 'Advanced JavaScript', date: '2024-06-13', amount: '$49.99', status: 'Cleared' },
 ];
 
+const chartConfig = {
+  revenue: {
+    label: "Revenue",
+    color: "hsl(var(--primary))",
+  },
+};
+
 export default function BillingPage() {
   return (
     <div className="space-y-8">
@@ -74,15 +81,13 @@ export default function BillingPage() {
                 <CardDescription>Your revenue for the last 6 months.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer config={{}} className="w-full" style={{ height: '300px' }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={revenueData}>
-                            <XAxis dataKey="month" tickLine={false} axisLine={false} />
-                            <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
-                            <Tooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
-                            <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={4} />
-                        </BarChart>
-                    </ResponsiveContainer>
+                <ChartContainer config={chartConfig} className="w-full h-[300px]">
+                    <BarChart data={revenueData}>
+                        <XAxis dataKey="month" tickLine={false} axisLine={false} />
+                        <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
+                        <Tooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+                        <Bar dataKey="revenue" fill="var(--color-revenue)" radius={4} />
+                    </BarChart>
                 </ChartContainer>
             </CardContent>
         </Card>

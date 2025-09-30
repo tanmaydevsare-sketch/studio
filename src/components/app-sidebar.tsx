@@ -30,7 +30,6 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/superadmin/platform', label: 'Platform Mgt.', icon: Settings },
         { href: '/superadmin/users', label: 'Global Users', icon: Globe },
         { href: '/superadmin/admins', label: 'Manage Admins', icon: ShieldCheck },
-        { href: '/superadmin/clients', label: 'Manage Clients', icon: Briefcase },
         { href: '/superadmin/catalog', label: 'Global Catalog', icon: BookOpen },
         { href: '/superadmin/reports', label: 'Reports', icon: BarChart },
         { href: '/superadmin/tickets', label: 'All Tickets', icon: Ticket },
@@ -70,7 +69,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
     ],
     Student: [
         { href: '/student/dashboard', label: 'Dashboard', icon: Home },
-        { href: '/courses', label: 'My Courses', icon: Book },
+        { href: '/courses', label: 'Browse Courses', icon: Book },
         { href: '/student/assessments', label: 'My Examinations', icon: Edit },
         { href: '/student/live-classes', label: 'Live Classes', icon: Video },
         { href: '/student/communication', label: 'Communication', icon: Mail },

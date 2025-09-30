@@ -100,7 +100,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
             <DialogHeader>
                 <DialogTitle>{isNewCourse ? 'Create New Course' : `Editing: ${course.title}`}</DialogTitle>
                 <DialogDescription>
-                  {isNewCourse ? 'Configure your new course. All changes are saved automatically.' : 'Modify your course details, structure, and settings. All changes are saved automatically.'}
+                  {isNewCourse ? 'Configure your new course. All changes are saved automatically.' : 'Modify your course details, structure, and settings. Changes are saved automatically.'}
                 </DialogDescription>
             </DialogHeader>
             <div className="flex-grow min-h-0 py-4">

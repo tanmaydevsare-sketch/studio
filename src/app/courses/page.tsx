@@ -8,8 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Search, SlidersHorizontal, X, LayoutGrid, List, Table } from 'lucide-react';
-import type { Course } from '@/lib/types';
+import { Search, SlidersHorizontal, X, LayoutGrid, List, Table, PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, HelpCircle } from 'lucide-react';
+import type { Course, Lesson } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -18,6 +18,8 @@ import { Table as UiTable, TableBody, TableCell, TableHead, TableHeader, TableRo
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+
 
 type ViewType = 'grid' | 'list' | 'table';
 
@@ -35,6 +37,22 @@ const RATING_FILTERS = {
 
 const PRICE_FILTERS = ['Paid', 'Free'];
 const LEVEL_FILTERS = ['Beginner', 'Intermediate', 'Advanced'];
+
+const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
+    video: PlayCircle,
+    text: FileText,
+    quiz: HelpCircle,
+    roleplay: Bot,
+    flashcard: BookCopy,
+    'drag-and-drop': Layers,
+    'html-package': Package,
+    ordering: ListOrdered,
+    matching: GitCompareArrows,
+    hotspot: MousePointerClick,
+    'fill-in-the-blanks': MessageSquareQuote,
+    'word-bank': Pilcrow,
+    'numeric-entry': Hash,
+};
 
 export default function CoursesPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -106,6 +124,38 @@ export default function CoursesPage() {
       return count;
   }, 0);
 
+
+  const renderCourseContent = (course: Course) => (
+    <div className="p-4 bg-muted/50 border-t">
+        <h4 className="font-semibold text-base mb-2">Course Content</h4>
+        <Accordion type="single" collapsible className="w-full">
+            {course.modules.map((module) => (
+                <AccordionItem value={`item-${module.id}`} key={module.id}>
+                    <AccordionTrigger className="text-base font-semibold hover:no-underline">{module.title}</AccordionTrigger>
+                    <AccordionContent>
+                        <ul className="space-y-2 p-2">
+                            {module.lessons.map(lesson => {
+                                const Icon = lessonTypeIcons[lesson.type] || FileText;
+                                return (
+                                    <li key={lesson.id}>
+                                        <Link href={`/courses/${course.id}/lessons/${lesson.id}`} className="flex items-center justify-between p-3 rounded-md hover:bg-background transition-colors">
+                                            <div className="flex items-center gap-4">
+                                                <Icon className="h-5 w-5 text-primary" />
+                                                <span className="font-medium">{lesson.title}</span>
+                                            </div>
+                                            <span className="text-sm text-muted-foreground">{lesson.duration} min</span>
+                                        </Link>
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                    </AccordionContent>
+                </AccordionItem>
+            ))}
+        </Accordion>
+        {course.modules.length === 0 && <p className="text-muted-foreground mt-4">Lessons are coming soon for this course!</p>}
+    </div>
+  );
 
   const FilterSidebar = () => (
       <aside className="h-full">
@@ -210,7 +260,7 @@ export default function CoursesPage() {
       </aside>
   );
 
-  const renderContent = () => {
+  const renderView = () => {
     if (filteredCourses.length === 0) {
       return (
         <div className="text-center col-span-full py-20">
@@ -232,32 +282,37 @@ export default function CoursesPage() {
         );
       case 'list':
           return (
-             <div className="space-y-4">
+             <Accordion type="single" collapsible className="space-y-4">
                 {filteredCourses.map(course => (
-                     <Link key={course.id} href={`/courses/${course.id}`}>
-                        <div className="border rounded-lg p-4 flex flex-col sm:flex-row items-start gap-4 hover:bg-accent/50 transition-colors">
-                            <Image
-                                src={course.imageUrl}
-                                alt={course.title}
-                                width={160}
-                                height={90}
-                                className="rounded-md object-cover w-full sm:w-40"
-                                data-ai-hint={course.imageHint}
-                            />
-                            <div className="flex-1">
-                                <h3 className="font-bold text-lg">{course.title}</h3>
-                                <p className="text-sm text-muted-foreground line-clamp-2">{course.description}</p>
-                                <p className="text-xs text-muted-foreground mt-1">By {course.instructor}</p>
-                                <div className="flex items-center gap-2 flex-wrap mt-2">
-                                    <Badge variant="secondary">{course.level}</Badge>
-                                    <Badge variant="outline">{course.category}</Badge>
-                                    <Badge variant="outline">{course.price}</Badge>
+                     <AccordionItem value={`course-${course.id}`} key={course.id} className="border rounded-lg overflow-hidden">
+                        <AccordionTrigger className="p-4 hover:no-underline hover:bg-accent/50 transition-colors">
+                            <div className="flex flex-col sm:flex-row items-start gap-4 text-left w-full">
+                                <Image
+                                    src={course.imageUrl}
+                                    alt={course.title}
+                                    width={160}
+                                    height={90}
+                                    className="rounded-md object-cover w-full sm:w-40"
+                                    data-ai-hint={course.imageHint}
+                                />
+                                <div className="flex-1">
+                                    <h3 className="font-bold text-lg">{course.title}</h3>
+                                    <p className="text-sm text-muted-foreground line-clamp-2">{course.description}</p>
+                                    <p className="text-xs text-muted-foreground mt-1">By {course.instructor}</p>
+                                    <div className="flex items-center gap-2 flex-wrap mt-2">
+                                        <Badge variant="secondary">{course.level}</Badge>
+                                        <Badge variant="outline">{course.category}</Badge>
+                                        <Badge variant="outline">{course.price}</Badge>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </Link>
+                        </AccordionTrigger>
+                        <AccordionContent>
+                           {renderCourseContent(course)}
+                        </AccordionContent>
+                    </AccordionItem>
                 ))}
-             </div>
+             </Accordion>
           );
       case 'table':
         return (
@@ -273,18 +328,31 @@ export default function CoursesPage() {
                 </TableHeader>
                 <TableBody>
                     {filteredCourses.map(course => (
-                        <TableRow key={course.id} className="cursor-pointer" onClick={() => window.location.href=`/courses/${course.id}`}>
-                            <TableCell>
-                                <div className="flex items-center gap-3">
-                                    <Image src={course.imageUrl} alt={course.title} width={80} height={45} className="rounded-md object-cover hidden md:block" data-ai-hint={course.imageHint}/>
-                                    <span className="font-medium">{course.title}</span>
-                                </div>
-                            </TableCell>
-                            <TableCell>{course.instructor}</TableCell>
-                            <TableCell>{course.level}</TableCell>
-                            <TableCell><Badge variant={course.price === 'Free' ? 'default' : 'secondary'}>{course.price}</Badge></TableCell>
-                            <TableCell className="text-right">{course.rating.toFixed(1)}</TableCell>
-                        </TableRow>
+                        <Collapsible asChild key={course.id}>
+                            <>
+                                <CollapsibleTrigger asChild>
+                                    <TableRow className="cursor-pointer">
+                                        <TableCell>
+                                            <div className="flex items-center gap-3">
+                                                <Image src={course.imageUrl} alt={course.title} width={80} height={45} className="rounded-md object-cover hidden md:block" data-ai-hint={course.imageHint}/>
+                                                <span className="font-medium">{course.title}</span>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>{course.instructor}</TableCell>
+                                        <TableCell>{course.level}</TableCell>
+                                        <TableCell><Badge variant={course.price === 'Free' ? 'default' : 'secondary'}>{course.price}</Badge></TableCell>
+                                        <TableCell className="text-right">{course.rating.toFixed(1)}</TableCell>
+                                    </TableRow>
+                                </CollapsibleTrigger>
+                                <CollapsibleContent asChild>
+                                    <tr>
+                                        <td colSpan={5}>
+                                            {renderCourseContent(course)}
+                                        </td>
+                                    </tr>
+                                </CollapsibleContent>
+                            </>
+                        </Collapsible>
                     ))}
                 </TableBody>
             </UiTable>
@@ -331,7 +399,7 @@ export default function CoursesPage() {
                         </Sheet>
                     </div>
                 </div>
-                 {renderContent()}
+                 {renderView()}
             </main>
         </div>
     </div>

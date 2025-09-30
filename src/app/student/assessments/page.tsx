@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React from 'react';
@@ -7,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Edit, Check, AlertTriangle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { assessments, courses, userProgress } from '@/lib/data';
-import type { Assessment } from '@/lib/types';
 
 export default function MyAssessmentsPage() {
   const studentCourseIds = userProgress.map(p => p.courseId);

@@ -2,10 +2,9 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, TableIcon, Edit, Users, BookCopy, HelpCircle } from 'lucide-react';
+import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, Table as TableIcon, Edit, Users, BookCopy, HelpCircle } from 'lucide-react';
 import { courses as initialCourses } from '@/lib/data';
 import type { Course } from '@/lib/types';
 import { CourseCard } from '@/components/course-card';
@@ -16,7 +15,6 @@ import {
   DialogContent,
 } from '@/components/ui/dialog';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { CourseEditor } from '@/components/course-editor';
 import { GenerateIdeaDialog } from '@/components/generate-idea-dialog';
 import Image from 'next/image';
@@ -24,7 +22,7 @@ import Image from 'next/image';
 type ViewType = 'list' | 'grid' | 'table';
 
 export default function MyCoursesPage() {
-  const [view, setView] = useState<ViewType>('list');
+  const [view, setView] = useState<ViewType>('grid');
   const [isEditDialogOpen, setEditDialogOpen] = useState(false);
   const [isGenerateDialogOpen, setGenerateDialogOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
@@ -158,47 +156,36 @@ export default function MyCoursesPage() {
         </CardHeader>
         <CardContent>
           {view === 'list' && (
-            <Accordion type="single" collapsible className="w-full space-y-2">
-                {courses.map(course => {
-                  const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
-                  const totalQuizzes = course.modules.reduce((acc, m) => acc + m.lessons.filter(l => l.type === 'quiz').length, 0);
-                  return (
-                    <AccordionItem value={course.id} key={course.id} className="border rounded-lg bg-background">
-                       <AccordionTrigger className="flex-1 text-left hover:no-underline p-4">
-                            <div className="flex items-center gap-4 flex-1">
-                                <Image
-                                    src={course.imageUrl}
-                                    alt={course.title}
-                                    width={120}
-                                    height={68}
-                                    className="rounded-md object-cover hidden md:block"
-                                    data-ai-hint={course.imageHint}
-                                />
-                                <div className="flex-1 text-left">
-                                    <h3 className="font-semibold text-lg">{course.title}</h3>
-                                    <div className="flex items-center flex-wrap gap-4 text-sm text-muted-foreground mt-2">
-                                        <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
-                                        <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
-                                        <span className="flex items-center gap-1.5"><HelpCircle className="h-4 w-4" /> {totalQuizzes} Quizzes</span>
-                                        <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </AccordionTrigger>
-                      <AccordionContent>
-                        <div className="border-t bg-muted/20">
-                          {renderCourseDetails(course)}
-                          <div className="p-4 border-t">
-                             <Button variant="outline" size="sm" onClick={() => handleEditCourse(course)}>
-                                <Edit className="mr-2 h-4 w-4" /> Edit Course
-                             </Button>
-                          </div>
+            <div className="space-y-4">
+              {courses.map(course => {
+                const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
+                const totalQuizzes = course.modules.reduce((acc, m) => acc + m.lessons.filter(l => l.type === 'quiz').length, 0);
+                return (
+                  <Card key={course.id} className="flex flex-col sm:flex-row items-start gap-4 p-4">
+                    <Image
+                        src={course.imageUrl}
+                        alt={course.title}
+                        width={160}
+                        height={90}
+                        className="rounded-md object-cover w-full sm:w-40"
+                        data-ai-hint={course.imageHint}
+                    />
+                    <div className="flex-1">
+                        <h3 className="font-semibold text-lg">{course.title}</h3>
+                        <div className="flex items-center flex-wrap gap-4 text-sm text-muted-foreground mt-2">
+                            <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
+                            <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
+                            <span className="flex items-center gap-1.5"><HelpCircle className="h-4 w-4" /> {totalQuizzes} Quizzes</span>
+                            <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
                         </div>
-                      </AccordionContent>
-                    </AccordionItem>
-                  )
-                })}
-            </Accordion>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={() => handleEditCourse(course)}>
+                       <Edit className="mr-2 h-4 w-4" /> Edit Course
+                    </Button>
+                  </Card>
+                );
+              })}
+            </div>
           )}
           {view === 'grid' && (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

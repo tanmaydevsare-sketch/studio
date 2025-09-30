@@ -102,7 +102,8 @@ export default function AssessmentsPage() {
             </Table>
           ) : (
              <div className="text-center py-10 border-dashed border-2 rounded-lg">
-                <p className="text-muted-foreground">No exams created yet.</p>
+                <HelpCircle className="mx-auto h-12 w-12 text-muted-foreground" />
+                <p className="text-muted-foreground mt-4">No exams created yet.</p>
                 <p className="text-sm text-muted-foreground mt-2">Use the button above to create your first exam.</p>
             </div>
           )}

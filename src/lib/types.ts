@@ -1,6 +1,5 @@
 
 
-
 export type Lesson = {
   id: string;
   title: string;
@@ -30,7 +29,7 @@ export type AssessmentQuestionOption = {
 export type AssessmentQuestion = {
     id: string;
     question: string;
-    type: 'multiple-choice' | 'true-false' | 'short-answer' | 'essay' | 'matching' | 'ordering' | 'fill-in-the-blanks';
+    type: 'multiple-choice' | 'true-false' | 'short-answer' | 'essay' | 'matching' | 'ordering' | 'fill-in-the-blanks' | 'word-bank' | 'numeric-entry';
     points: number;
     options?: AssessmentQuestionOption[]; // for multiple-choice
     correctOptionId?: string; // for multiple-choice

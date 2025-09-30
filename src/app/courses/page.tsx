@@ -8,13 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Search, SlidersHorizontal, X, LayoutGrid, List, TableIcon } from 'lucide-react';
+import { Search, SlidersHorizontal, X, LayoutGrid, List, Table } from 'lucide-react';
 import type { Course } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table as UiTable, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -261,7 +261,7 @@ export default function CoursesPage() {
           );
       case 'table':
         return (
-            <Table>
+            <UiTable>
                 <TableHeader>
                     <TableRow>
                         <TableHead>Course</TableHead>
@@ -287,7 +287,7 @@ export default function CoursesPage() {
                         </TableRow>
                     ))}
                 </TableBody>
-            </Table>
+            </UiTable>
         );
     }
   };
@@ -317,7 +317,7 @@ export default function CoursesPage() {
                             <List className="h-4 w-4" />
                         </Button>
                         <Button variant={view === 'table' ? 'default' : 'outline'} size="icon" onClick={() => setView('table')}>
-                          <TableIcon className="h-4 w-4" />
+                          <Table className="h-4 w-4" />
                         </Button>
                         <Sheet>
                             <SheetTrigger asChild>

@@ -92,6 +92,7 @@ export let assessments: Assessment[] = [
   {
     id: 'exam-1',
     courseId: 'intro-to-web-dev',
+    instructorId: 'Jane Doe',
     title: 'Mid-term Exam: Web Dev Fundamentals',
     proctored: true,
     dueDate: 'Tomorrow',
@@ -104,6 +105,7 @@ export let assessments: Assessment[] = [
   {
     id: 'exam-2',
     courseId: 'advanced-javascript',
+    instructorId: 'John Smith',
     title: 'Quiz: Advanced JavaScript',
     proctored: false,
     dueDate: 'In 3 days',
@@ -115,6 +117,7 @@ export let assessments: Assessment[] = [
   {
     id: 'exam-3',
     courseId: 'intro-to-web-dev',
+    instructorId: 'Jane Doe',
     title: 'HTML Basics Quiz',
     proctored: false,
     dueDate: '2 days ago',
@@ -124,13 +127,26 @@ export let assessments: Assessment[] = [
   {
     id: 'exam-4',
     courseId: 'intro-to-web-dev',
+    instructorId: 'Jane Doe',
     title: 'HTML Final Project',
     proctored: false,
     submittedDate: 'Last week',
     status: 'completed',
     grade: '95%',
     questions: []
-  }
+  },
+  {
+    id: 'exam-5',
+    courseId: '', // Standalone exam
+    instructorId: 'Jane Doe',
+    title: 'Standalone Paid Exam',
+    proctored: false,
+    status: 'upcoming',
+    price: 19.99,
+    questions: [
+        { id: 'q4', type: 'true-false', question: 'Is this a standalone exam?', answer: true, points: 10 }
+    ]
+  },
 ];
 
 export const gradebookData: Gradebook[] = [

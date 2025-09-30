@@ -10,17 +10,33 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ExamEditor } from '@/components/exam-editor';
-import { assessments as initialAssessments } from '@/lib/data';
+import { assessments as initialAssessments, courses } from '@/lib/data';
 import { produce } from 'immer';
 
 
+const instructorId = 'Jane Doe'; // Mock logged-in instructor
+const instructorCourseIds = courses.filter(c => c.instructor === instructorId).map(c => c.id);
+
 export default function AssessmentsPage() {
-  const [exams, setExams] = useState<Assessment[]>(initialAssessments.slice(0,2)); // Using a subset for demo
+  const [exams, setExams] = useState<Assessment[]>(() => 
+    initialAssessments.filter(a => instructorCourseIds.includes(a.courseId) || a.instructorId === instructorId)
+  );
   const [editingExam, setEditingExam] = useState<Assessment | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
 
   const handleAddNew = () => {
-    setEditingExam(null); // No existing exam data for a new one
+    const newExam: Assessment = {
+        id: `exam-${Date.now()}`,
+        title: 'New Untitled Exam',
+        questions: [],
+        proctored: false,
+        courseId: '', // Default to standalone
+        instructorId: instructorId,
+        status: 'upcoming',
+        dueDate: new Date().toISOString().split('T')[0],
+        price: 0,
+    };
+    setEditingExam(newExam);
     setIsEditorOpen(true);
   };
 
@@ -91,7 +107,7 @@ export default function AssessmentsPage() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                        {exam.price ? (
+                        {exam.price && exam.price > 0 ? (
                             <span className="font-semibold">${exam.price.toFixed(2)}</span>
                         ) : (
                             <span className="text-muted-foreground">Free</span>

@@ -1,6 +1,5 @@
 
 
-
 export type Lesson = {
   id: string;
   title: string;
@@ -118,18 +117,31 @@ export type Testimonial = {
     quote: string;
 };
 
+export type FeaturedItem = {
+    id: string;
+    title: string;
+    url: string;
+    imageUrl?: string;
+    imageHint?: string;
+};
+
 export type InstructorWebsiteData = {
     instructorName: string;
     profileImageUrl: string;
+    logoUrl?: string;
     tagline: string;
     heroHeadline: string;
     heroSubheadline: string;
     aboutMe: string;
     courses: Course[];
+    resumeUrl?: string;
+    contactEmail?: string;
     socials: {
         twitter: string;
         linkedin: string;
         youtube: string;
     };
     testimonials: Testimonial[];
+    featuredOn: FeaturedItem[];
+    featuredContent: FeaturedItem[];
 };

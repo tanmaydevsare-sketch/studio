@@ -16,7 +16,7 @@ import { TemplateClassic } from '@/components/website-templates/template-classic
 import { TemplateMinimalist } from '@/components/website-templates/template-minimalist';
 import { cn } from '@/lib/utils';
 import { courses } from '@/lib/data';
-import type { InstructorWebsiteData } from '@/lib/types';
+import type { InstructorWebsiteData, FeaturedItem, Testimonial } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 type TemplateName = 'modern' | 'classic' | 'minimalist';
@@ -30,11 +30,14 @@ const templates: { name: TemplateName, label: string, previewUrl: string }[] = [
 const initialData: InstructorWebsiteData = {
     instructorName: "Jane Doe",
     profileImageUrl: "https://picsum.photos/seed/user-avatar/100/100",
+    logoUrl: "https://picsum.photos/seed/logo-sample/200/50",
     tagline: "Software Engineer & Educator",
     heroHeadline: "Learn from an Industry Expert",
     heroSubheadline: "Hi, I'm Jane. I help aspiring developers master modern web technologies through engaging, project-based courses.",
     aboutMe: "With over 10 years of experience in the software industry, I've worked with startups and large corporations to build scalable, user-friendly web applications. My passion is breaking down complex topics into easy-to-understand concepts.",
     courses: courses.filter(course => course.instructor === 'Jane Doe' || course.instructor === 'John Smith'),
+    resumeUrl: '#',
+    contactEmail: 'jane.doe@example.com',
     socials: {
         twitter: "https://twitter.com/your-profile",
         linkedin: "https://linkedin.com/in/your-profile",
@@ -44,6 +47,14 @@ const initialData: InstructorWebsiteData = {
         { id: 't1', studentName: 'Alex Johnson', quote: 'This was the best course I have ever taken. Jane is a fantastic instructor!' },
         { id: 't2', studentName: 'Maria Garcia', quote: 'I finally understand JavaScript thanks to this course. Highly recommended.' },
     ],
+    featuredOn: [
+        {id: 'fo1', title: 'TechCrunch', url: '#', imageUrl: 'https://picsum.photos/seed/techcrunch-logo/150/40', imageHint: 'company logo'},
+        {id: 'fo2', title: 'Forbes', url: '#', imageUrl: 'https://picsum.photos/seed/forbes-logo/150/40', imageHint: 'company logo'},
+    ],
+    featuredContent: [
+        {id: 'fc1', title: 'Understanding React Hooks', url: '#', imageUrl: 'https://picsum.photos/seed/fc1/400/250', imageHint: 'react code'},
+        {id: 'fc2', title: 'My Journey into Tech', url: '#', imageUrl: 'https://picsum.photos/seed/fc2/400/250', imageHint: 'person coding'},
+    ]
 };
 
 export default function MyWebsitePage() {
@@ -54,6 +65,35 @@ export default function MyWebsitePage() {
     const handleDataChange = <K extends keyof InstructorWebsiteData>(field: K, value: InstructorWebsiteData[K]) => {
         setWebsiteData(prev => ({...prev, [field]: value}));
     };
+    
+    const handleDynamicListChange = <T extends Testimonial | FeaturedItem>(listName: 'testimonials' | 'featuredOn' | 'featuredContent', id: string, field: keyof T, value: string) => {
+        const list = websiteData[listName];
+        const updatedList = list.map(item => 
+            item.id === id ? { ...item, [field]: value } : item
+        );
+        handleDataChange(listName as any, updatedList);
+    };
+
+    const addDynamicListItem = (listName: 'testimonials' | 'featuredOn' | 'featuredContent') => {
+        let newItem: Testimonial | FeaturedItem;
+        const newId = `${listName.slice(0,2)}-${Date.now()}`;
+        switch(listName) {
+            case 'testimonials':
+                newItem = { id: newId, studentName: 'New Student', quote: 'A great course!' };
+                break;
+            case 'featuredOn':
+                newItem = { id: newId, title: 'New Feature', url: '#', imageUrl: 'https://picsum.photos/seed/new-logo/150/40' };
+                break;
+            case 'featuredContent':
+                newItem = { id: newId, title: 'New Content', url: '#', imageUrl: 'https://picsum.photos/seed/new-content/400/250' };
+                break;
+        }
+        handleDataChange(listName as any, [...websiteData[listName], newItem]);
+    };
+
+    const deleteDynamicListItem = (listName: 'testimonials' | 'featuredOn' | 'featuredContent', id: string) => {
+        handleDataChange(listName as any, websiteData[listName].filter(item => item.id !== id));
+    };
 
     const handleSocialChange = (platform: keyof InstructorWebsiteData['socials'], value: string) => {
         setWebsiteData(prev => ({
@@ -63,22 +103,6 @@ export default function MyWebsitePage() {
                 [platform]: value
             }
         }));
-    };
-
-    const handleTestimonialChange = (id: string, field: 'studentName' | 'quote', value: string) => {
-        const newTestimonials = websiteData.testimonials.map(t => 
-            t.id === id ? {...t, [field]: value} : t
-        );
-        handleDataChange('testimonials', newTestimonials);
-    };
-
-    const addTestimonial = () => {
-        const newTestimonial = { id: `t${Date.now()}`, studentName: 'New Student', quote: 'A great course!' };
-        handleDataChange('testimonials', [...websiteData.testimonials, newTestimonial]);
-    };
-
-    const deleteTestimonial = (id: string) => {
-        handleDataChange('testimonials', websiteData.testimonials.filter(t => t.id !== id));
     };
     
     const handleSaveChanges = () => {
@@ -117,7 +141,7 @@ export default function MyWebsitePage() {
                         <Card>
                              <AccordionItem value="template" className="border-b-0">
                                 <AccordionTrigger className="p-4">
-                                    <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5" /> Select Template</CardTitle>
+                                    <CardTitle className="flex items-center gap-2 text-base"><Paintbrush className="h-5 w-5" /> Select Template</CardTitle>
                                 </AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0">
                                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 gap-2">
@@ -140,7 +164,7 @@ export default function MyWebsitePage() {
                         </Card>
                          <Card>
                             <AccordionItem value="hero" className="border-b-0">
-                                <AccordionTrigger className="p-4"><CardTitle>Hero Section</CardTitle></AccordionTrigger>
+                                <AccordionTrigger className="p-4"><CardTitle className="text-base">Hero Section</CardTitle></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
                                     <div className="space-y-2">
                                         <Label htmlFor="heroHeadline">Headline</Label>
@@ -155,61 +179,91 @@ export default function MyWebsitePage() {
                         </Card>
                          <Card>
                             <AccordionItem value="about" className="border-b-0">
-                                <AccordionTrigger className="p-4"><CardTitle>About Me</CardTitle></AccordionTrigger>
+                                <AccordionTrigger className="p-4"><CardTitle className="text-base">About Me & Branding</CardTitle></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
+                                     <div className="space-y-2">
+                                        <Label htmlFor="instructorName">Your Name</Label>
+                                        <Input id="instructorName" value={websiteData.instructorName} onChange={e => handleDataChange('instructorName', e.target.value)} />
+                                    </div>
+                                     <div className="space-y-2">
+                                        <Label htmlFor="tagline">Tagline</Label>
+                                        <Input id="tagline" value={websiteData.tagline} onChange={e => handleDataChange('tagline', e.target.value)} />
+                                    </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="aboutMe">Your Bio</Label>
                                         <Textarea id="aboutMe" value={websiteData.aboutMe} onChange={e => handleDataChange('aboutMe', e.target.value)} className="min-h-[150px]" />
                                     </div>
-                                    <div className="space-y-2">
-                                        <Label>Your Photo</Label>
-                                        <div className="flex items-center gap-4">
-                                            <Image src={websiteData.profileImageUrl} alt={websiteData.instructorName} width={64} height={64} className="rounded-full" />
-                                            <Button variant="outline" size="sm"><Upload className="mr-2 h-4 w-4" /> Change Photo</Button>
+                                    <div className="grid grid-cols-2 gap-4">
+                                         <div className="space-y-2">
+                                            <Label>Your Photo</Label>
+                                            <div className="flex items-center gap-4">
+                                                <Image src={websiteData.profileImageUrl} alt={websiteData.instructorName} width={48} height={48} className="rounded-full" />
+                                                <Button variant="outline" size="sm"><Upload className="mr-2 h-4 w-4" /> Change</Button>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label>Your Logo</Label>
+                                            <div className="flex items-center gap-4">
+                                                {websiteData.logoUrl && <Image src={websiteData.logoUrl} alt="Logo" width={48} height={48} className="object-contain" />}
+                                                <Button variant="outline" size="sm"><Upload className="mr-2 h-4 w-4" /> Change</Button>
+                                            </div>
                                         </div>
                                     </div>
                                 </AccordionContent>
                              </AccordionItem>
                         </Card>
-
+                        
                         <Card>
-                            <AccordionItem value="testimonials" className="border-b-0">
-                                <AccordionTrigger className="p-4"><CardTitle>Testimonials</CardTitle></AccordionTrigger>
+                            <AccordionItem value="credibility" className="border-b-0">
+                                <AccordionTrigger className="p-4"><CardTitle className="text-base">Credibility</CardTitle></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
+                                     <h4 className="font-semibold text-sm">Testimonials</h4>
                                     {websiteData.testimonials.map((t, index) => (
                                         <div key={t.id} className="p-3 border rounded-md space-y-2 relative">
-                                            <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-7 w-7" onClick={() => deleteTestimonial(t.id)}><Trash2 className="h-4 w-4" /></Button>
-                                            <div className="space-y-1">
-                                                <Label htmlFor={`t-quote-${index}`} className="text-xs">Quote</Label>
-                                                <Textarea id={`t-quote-${index}`} value={t.quote} onChange={(e) => handleTestimonialChange(t.id, 'quote', e.target.value)} />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <Label htmlFor={`t-name-${index}`} className="text-xs">Student Name</Label>
-                                                <Input id={`t-name-${index}`} value={t.studentName} onChange={(e) => handleTestimonialChange(t.id, 'studentName', e.target.value)} />
-                                            </div>
+                                            <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-7 w-7" onClick={() => deleteDynamicListItem('testimonials', t.id)}><Trash2 className="h-4 w-4" /></Button>
+                                            <div className="space-y-1"><Label htmlFor={`t-quote-${index}`} className="text-xs">Quote</Label><Textarea id={`t-quote-${index}`} value={t.quote} onChange={(e) => handleDynamicListChange('testimonials', t.id, 'quote', e.target.value)} /></div>
+                                            <div className="space-y-1"><Label htmlFor={`t-name-${index}`} className="text-xs">Student Name</Label><Input id={`t-name-${index}`} value={t.studentName} onChange={(e) => handleDynamicListChange('testimonials', t.id, 'studentName', e.target.value)} /></div>
                                         </div>
                                     ))}
-                                    <Button variant="outline" className="w-full" onClick={addTestimonial}><PlusCircle className="mr-2 h-4 w-4" />Add Testimonial</Button>
+                                    <Button variant="outline" className="w-full" onClick={() => addDynamicListItem('testimonials')}><PlusCircle className="mr-2 h-4 w-4" />Add Testimonial</Button>
+                                    
+                                    <h4 className="font-semibold text-sm pt-4">As Seen On</h4>
+                                     {websiteData.featuredOn.map((f, index) => (
+                                        <div key={f.id} className="p-3 border rounded-md space-y-2 relative">
+                                            <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-7 w-7" onClick={() => deleteDynamicListItem('featuredOn', f.id)}><Trash2 className="h-4 w-4" /></Button>
+                                            <div className="space-y-1"><Label htmlFor={`fo-title-${index}`} className="text-xs">Publication/Company</Label><Input id={`fo-title-${index}`} value={f.title} onChange={(e) => handleDynamicListChange('featuredOn', f.id, 'title', e.target.value)} /></div>
+                                            <div className="space-y-1"><Label htmlFor={`fo-url-${index}`} className="text-xs">URL</Label><Input id={`fo-url-${index}`} value={f.url} onChange={(e) => handleDynamicListChange('featuredOn', f.id, 'url', e.target.value)} /></div>
+                                            <div className="space-y-1"><Label htmlFor={`fo-img-${index}`} className="text-xs">Logo URL</Label><Input id={`fo-img-${index}`} value={f.imageUrl || ''} onChange={(e) => handleDynamicListChange('featuredOn', f.id, 'imageUrl', e.target.value)} /></div>
+                                        </div>
+                                    ))}
+                                    <Button variant="outline" className="w-full" onClick={() => addDynamicListItem('featuredOn')}><PlusCircle className="mr-2 h-4 w-4" />Add Publication</Button>
+
+                                    <h4 className="font-semibold text-sm pt-4">Resume/CV</h4>
+                                    <div className="space-y-2"><Label htmlFor="resumeUrl">Resume URL</Label><Input id="resumeUrl" value={websiteData.resumeUrl || ''} onChange={e => handleDataChange('resumeUrl', e.target.value)} /></div>
                                 </AccordionContent>
                             </AccordionItem>
                         </Card>
-
+                        
                          <Card>
-                            <AccordionItem value="socials" className="border-b-0">
-                                <AccordionTrigger className="p-4"><CardTitle>Social Links</CardTitle></AccordionTrigger>
+                            <AccordionItem value="content" className="border-b-0">
+                                <AccordionTrigger className="p-4"><CardTitle className="text-base">Content & Contact</CardTitle></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
-                                    <div className="flex items-center gap-2">
-                                        <Twitter className="h-5 w-5 text-muted-foreground" />
-                                        <Input placeholder="https://twitter.com/your-profile" value={websiteData.socials.twitter} onChange={e => handleSocialChange('twitter', e.target.value)} />
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <Linkedin className="h-5 w-5 text-muted-foreground" />
-                                        <Input placeholder="https://linkedin.com/in/your-profile" value={websiteData.socials.linkedin} onChange={e => handleSocialChange('linkedin', e.target.value)} />
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <Youtube className="h-5 w-5 text-muted-foreground" />
-                                        <Input placeholder="https://youtube.com/your-channel" value={websiteData.socials.youtube} onChange={e => handleSocialChange('youtube', e.target.value)} />
-                                    </div>
+                                     <h4 className="font-semibold text-sm">Featured Content</h4>
+                                     {websiteData.featuredContent.map((f, index) => (
+                                        <div key={f.id} className="p-3 border rounded-md space-y-2 relative">
+                                            <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-7 w-7" onClick={() => deleteDynamicListItem('featuredContent', f.id)}><Trash2 className="h-4 w-4" /></Button>
+                                            <div className="space-y-1"><Label htmlFor={`fc-title-${index}`} className="text-xs">Title</Label><Input id={`fc-title-${index}`} value={f.title} onChange={(e) => handleDynamicListChange('featuredContent', f.id, 'title', e.target.value)} /></div>
+                                            <div className="space-y-1"><Label htmlFor={`fc-url-${index}`} className="text-xs">URL</Label><Input id={`fc-url-${index}`} value={f.url} onChange={(e) => handleDynamicListChange('featuredContent', f.id, 'url', e.target.value)} /></div>
+                                            <div className="space-y-1"><Label htmlFor={`fc-img-${index}`} className="text-xs">Image URL</Label><Input id={`fc-img-${index}`} value={f.imageUrl || ''} onChange={(e) => handleDynamicListChange('featuredContent', f.id, 'imageUrl', e.target.value)} /></div>
+                                        </div>
+                                    ))}
+                                    <Button variant="outline" className="w-full" onClick={() => addDynamicListItem('featuredContent')}><PlusCircle className="mr-2 h-4 w-4" />Add Content</Button>
+                                    
+                                    <h4 className="font-semibold text-sm pt-4">Contact & Socials</h4>
+                                    <div className="space-y-2"><Label htmlFor="contactEmail">Contact Email</Label><Input id="contactEmail" value={websiteData.contactEmail || ''} onChange={e => handleDataChange('contactEmail', e.target.value)} /></div>
+                                    <div className="flex items-center gap-2"> <Twitter className="h-5 w-5 text-muted-foreground" /><Input placeholder="https://twitter.com/your-profile" value={websiteData.socials.twitter} onChange={e => handleSocialChange('twitter', e.target.value)} /></div>
+                                    <div className="flex items-center gap-2"><Linkedin className="h-5 w-5 text-muted-foreground" /><Input placeholder="https://linkedin.com/in/your-profile" value={websiteData.socials.linkedin} onChange={e => handleSocialChange('linkedin', e.target.value)} /></div>
+                                    <div className="flex items-center gap-2"><Youtube className="h-5 w-5 text-muted-foreground" /><Input placeholder="https://youtube.com/your-channel" value={websiteData.socials.youtube} onChange={e => handleSocialChange('youtube', e.target.value)} /></div>
                                 </AccordionContent>
                             </AccordionItem>
                         </Card>

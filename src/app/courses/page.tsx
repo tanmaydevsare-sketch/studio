@@ -153,7 +153,7 @@ export default function CoursesPage() {
                 </AccordionItem>
             ))}
         </Accordion>
-        {course.modules.length === 0 && <p className="text-muted-foreground mt-4">Lessons are coming soon for this course!</p>}
+        {course.modules.length === 0 && <p className="text-muted-foreground mt-4 text-sm">Lessons are coming soon for this course!</p>}
     </div>
   );
 
@@ -284,7 +284,7 @@ export default function CoursesPage() {
           return (
              <Accordion type="single" collapsible className="space-y-4">
                 {filteredCourses.map(course => (
-                     <AccordionItem value={`course-${course.id}`} key={course.id} className="border rounded-lg overflow-hidden">
+                     <AccordionItem value={`course-${course.id}`} key={course.id} className="border rounded-lg overflow-hidden bg-background">
                         <AccordionTrigger className="p-4 hover:no-underline hover:bg-accent/50 transition-colors">
                             <div className="flex flex-col sm:flex-row items-start gap-4 text-left w-full">
                                 <Image
@@ -319,7 +319,7 @@ export default function CoursesPage() {
             <UiTable>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Course</TableHead>
+                        <TableHead className="w-[40%]">Course</TableHead>
                         <TableHead>Instructor</TableHead>
                         <TableHead>Level</TableHead>
                         <TableHead>Price</TableHead>
@@ -331,21 +331,24 @@ export default function CoursesPage() {
                         <Collapsible asChild key={course.id}>
                             <>
                                 <CollapsibleTrigger asChild>
-                                    <TableRow className="cursor-pointer">
+                                    <TableRow className="cursor-pointer hover:bg-muted/50">
                                         <TableCell>
-                                            <div className="flex items-center gap-3">
-                                                <Image src={course.imageUrl} alt={course.title} width={80} height={45} className="rounded-md object-cover hidden md:block" data-ai-hint={course.imageHint}/>
-                                                <span className="font-medium">{course.title}</span>
+                                            <div className="flex items-center gap-4">
+                                                <Image src={course.imageUrl} alt={course.title} width={100} height={56} className="rounded-md object-cover hidden md:block" data-ai-hint={course.imageHint}/>
+                                                <div className="flex-1">
+                                                    <span className="font-medium">{course.title}</span>
+                                                    <p className="text-xs text-muted-foreground hidden lg:block">{course.category}</p>
+                                                </div>
                                             </div>
                                         </TableCell>
                                         <TableCell>{course.instructor}</TableCell>
                                         <TableCell>{course.level}</TableCell>
                                         <TableCell><Badge variant={course.price === 'Free' ? 'default' : 'secondary'}>{course.price}</Badge></TableCell>
-                                        <TableCell className="text-right">{course.rating.toFixed(1)}</TableCell>
+                                        <TableCell className="text-right font-medium">{course.rating.toFixed(1)}</TableCell>
                                     </TableRow>
                                 </CollapsibleTrigger>
                                 <CollapsibleContent asChild>
-                                    <tr>
+                                    <tr className="bg-muted/50">
                                         <td colSpan={5}>
                                             {renderCourseContent(course)}
                                         </td>
@@ -375,16 +378,24 @@ export default function CoursesPage() {
             </div>
 
             <main className="flex-1">
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold lg:hidden">Courses ({filteredCourses.length})</h3>
-                    <div className="flex items-center gap-2 ml-auto">
-                        <Button variant={view === 'grid' ? 'default' : 'outline'} size="icon" onClick={() => setView('grid')}>
+                <div className="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-4 mb-4">
+                    <div className="relative w-full sm:max-w-xs lg:hidden">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input 
+                            placeholder="Search courses..." 
+                            className="pl-10"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                    <div className="flex items-center gap-2 self-end">
+                        <Button variant={view === 'grid' ? 'default' : 'outline'} size="icon" onClick={() => setView('grid')} aria-label="Grid view">
                             <LayoutGrid className="h-4 w-4" />
                         </Button>
-                        <Button variant={view === 'list' ? 'default' : 'outline'} size="icon" onClick={() => setView('list')}>
+                        <Button variant={view === 'list' ? 'default' : 'outline'} size="icon" onClick={() => setView('list')} aria-label="List view">
                             <List className="h-4 w-4" />
                         </Button>
-                        <Button variant={view === 'table' ? 'default' : 'outline'} size="icon" onClick={() => setView('table')}>
+                        <Button variant={view === 'table' ? 'default' : 'outline'} size="icon" onClick={() => setView('table')} aria-label="Table view">
                           <Table className="h-4 w-4" />
                         </Button>
                         <Sheet>

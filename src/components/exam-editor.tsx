@@ -237,9 +237,9 @@ export function ExamEditor({ exam, onSave, onClose, allowStandalone = false }: {
         title: 'New Untitled Exam',
         questions: [],
         proctored: false,
-        courseId: 'standalone',
+        courseId: allowStandalone ? 'standalone' : courses[0]?.id || '',
         status: 'upcoming',
-        dueDate: 'Tomorrow',
+        dueDate: new Date().toISOString().split('T')[0],
         price: 0,
     });
     
@@ -356,22 +356,20 @@ export function ExamEditor({ exam, onSave, onClose, allowStandalone = false }: {
                                     className="text-xl font-bold font-heading h-auto p-2"
                                 />
                             </div>
-                            {allowStandalone && (
-                                <div className="space-y-1">
-                                    <Label htmlFor="course-select" className="text-base font-semibold">Course</Label>
-                                    <Select value={editedExam.courseId || 'standalone'} onValueChange={(v) => handleFieldChange('courseId', v)}>
-                                        <SelectTrigger id="course-select" className="h-auto p-2.5">
-                                            <SelectValue placeholder="Select a course..." />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="standalone">Standalone (No Course)</SelectItem>
-                                            {courses.map(course => (
-                                                <SelectItem key={course.id} value={course.id}>{course.title}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            )}
+                            <div className="space-y-1">
+                                <Label htmlFor="course-select" className="text-base font-semibold">Course</Label>
+                                <Select value={editedExam.courseId || ''} onValueChange={(v) => handleFieldChange('courseId', v)}>
+                                    <SelectTrigger id="course-select" className="h-auto p-2.5">
+                                        <SelectValue placeholder="Select a course..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {allowStandalone && <SelectItem value="standalone">Standalone (No Course)</SelectItem>}
+                                        {courses.map(course => (
+                                            <SelectItem key={course.id} value={course.id}>{course.title}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </CardContent>
                     </Card>
                     <Card className="flex-grow flex flex-col overflow-hidden">

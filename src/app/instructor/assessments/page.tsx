@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ExamEditor } from '@/components/exam-editor';
-import { assessments as initialAssessments } from '@/lib/data';
+import { assessments as initialAssessments, courses } from '@/lib/data';
 import { produce } from 'immer';
 
 
@@ -21,7 +21,16 @@ export default function AssessmentsPage() {
   const [isEditorOpen, setIsEditorOpen] = useState(false);
 
   const handleAddNew = () => {
-    setEditingExam(null); // No existing exam data for a new one
+    const newExam: Assessment = {
+        id: `exam-${Date.now()}`,
+        title: 'New Untitled Exam',
+        questions: [],
+        proctored: false,
+        courseId: courses[0]?.id || '', // Default to the first course
+        status: 'upcoming',
+        dueDate: new Date().toISOString().split('T')[0],
+    };
+    setEditingExam(newExam);
     setIsEditorOpen(true);
   };
 

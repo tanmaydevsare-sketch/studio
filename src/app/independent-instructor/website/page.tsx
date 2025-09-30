@@ -19,7 +19,7 @@ import { courses } from '@/lib/data';
 import type { InstructorWebsiteData, FeaturedItem, Testimonial } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { CertificateDesigner } from '@/components/certificate-designer';
+import { WebsiteTemplateDesigner } from '@/components/website-template-designer';
 
 type TemplateName = 'modern' | 'classic' | 'minimalist';
 
@@ -304,16 +304,16 @@ export default function MyWebsitePage() {
        </div>
     </div>
     <Dialog open={isCustomTemplateDialogOpen} onOpenChange={setCustomTemplateDialogOpen}>
-        <DialogContent className="max-w-7xl h-[90vh] flex flex-col p-0 gap-0">
+        <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0 gap-0">
           <DialogHeader className="p-4 border-b">
             <DialogTitle>Custom Template Designer</DialogTitle>
              <DialogDescription>
-                Use this visual editor to design a unique layout for your website. This is a placeholder for a more advanced tool.
+                Customize your website's layout, colors, and fonts.
             </DialogDescription>
           </DialogHeader>
           <div className="flex-grow min-h-0">
-              <CertificateDesigner 
-                  onClose={() => setCustomTemplateDialogOpen(false)} 
+              <WebsiteTemplateDesigner
+                onClose={() => setCustomTemplateDialogOpen(false)}
               />
           </div>
         </DialogContent>

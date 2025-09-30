@@ -328,7 +328,7 @@ export default function CoursesPage() {
                 </TableHeader>
                 <TableBody>
                     {filteredCourses.map(course => (
-                        <Collapsible asChild key={course.id}>
+                        <Collapsible asChild key={course.id} >
                             <>
                                 <CollapsibleTrigger asChild>
                                     <TableRow className="cursor-pointer hover:bg-muted/50">

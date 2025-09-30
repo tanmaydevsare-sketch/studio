@@ -8,18 +8,31 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
-import { Globe, Save, Upload, Link as LinkIcon, Twitter, Linkedin, Youtube } from 'lucide-react';
+import { Globe, Save, Upload, Link as LinkIcon, Twitter, Linkedin, Youtube, Paintbrush } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { Separator } from '@/components/ui/separator';
 import { courses as allCourses } from '@/lib/data';
 import { CourseCard } from '@/components/course-card';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { TemplateModern } from '@/components/website-templates/template-modern';
+import { TemplateClassic } from '@/components/website-templates/template-classic';
+import { TemplateMinimalist } from '@/components/website-templates/template-minimalist';
+import { cn } from '@/lib/utils';
+
+type TemplateName = 'modern' | 'classic' | 'minimalist';
+
+const templates: { name: TemplateName, label: string, previewUrl: string }[] = [
+    { name: 'modern', label: 'Modern', previewUrl: 'https://picsum.photos/seed/tpl-modern/200/120' },
+    { name: 'classic', label: 'Classic', previewUrl: 'https://picsum.photos/seed/tpl-classic/200/120' },
+    { name: 'minimalist', label: 'Minimalist', previewUrl: 'https://picsum.photos/seed/tpl-minimal/200/120' },
+];
 
 export default function MyWebsitePage() {
     const { toast } = useToast();
     const [heroHeadline, setHeroHeadline] = useState("Learn from an Industry Expert");
     const [heroSubheadline, setHeroSubheadline] = useState("Hi, I'm Jane Doe. I help aspiring developers master modern web technologies through engaging, project-based courses.");
     const [aboutMe, setAboutMe] = useState("With over 10 years of experience in the software industry, I've worked with startups and large corporations to build scalable, user-friendly web applications. My passion is breaking down complex topics into easy-to-understand concepts.");
+    const [selectedTemplate, setSelectedTemplate] = useState<TemplateName>('modern');
     
     // In a real app, this would come from the logged-in user's data.
     const instructorName = "Jane Doe"; 
@@ -32,6 +45,27 @@ export default function MyWebsitePage() {
         });
     }
 
+    const templateProps = {
+        instructorName,
+        heroHeadline,
+        heroSubheadline,
+        aboutMe,
+        instructorCourses,
+    };
+
+    const renderSelectedTemplate = () => {
+        switch (selectedTemplate) {
+            case 'modern':
+                return <TemplateModern {...templateProps} />;
+            case 'classic':
+                return <TemplateClassic {...templateProps} />;
+            case 'minimalist':
+                return <TemplateMinimalist {...templateProps} />;
+            default:
+                return <TemplateModern {...templateProps} />;
+        }
+    };
+
   return (
     <div className="space-y-8">
       <div>
@@ -43,6 +77,26 @@ export default function MyWebsitePage() {
 
        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-1 space-y-6">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5" /> Select a Template</CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 gap-2">
+                        {templates.map(template => (
+                             <div 
+                                key={template.name}
+                                className={cn(
+                                    "border-2 rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors",
+                                    selectedTemplate === template.name ? 'border-primary' : 'border-transparent'
+                                )}
+                                onClick={() => setSelectedTemplate(template.name)}
+                            >
+                                <Image src={template.previewUrl} alt={`${template.label} Template`} width={200} height={120} className="w-full object-cover" />
+                                <p className="text-center text-xs p-1 bg-muted/50">{template.label}</p>
+                            </div>
+                        ))}
+                    </CardContent>
+                </Card>
                  <Card>
                     <CardHeader>
                         <CardTitle>Hero Section</CardTitle>
@@ -114,47 +168,7 @@ export default function MyWebsitePage() {
                     </CardHeader>
                     <CardContent className="border-t p-0">
                         <ScrollArea className="w-full h-[80vh]">
-                            {/* Hero Section Preview */}
-                            <section className="text-center py-20 px-4 bg-secondary/50">
-                                <h1 className="text-4xl font-bold font-heading">{heroHeadline}</h1>
-                                <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">{heroSubheadline}</p>
-                                <Button size="lg" className="mt-6">View My Courses</Button>
-                            </section>
-
-                            {/* About Me Section Preview */}
-                            <section className="py-20 px-4">
-                                <div className="max-w-4xl mx-auto grid md:grid-cols-3 gap-8 items-center">
-                                    <div className="md:col-span-1">
-                                        <Image src="https://picsum.photos/seed/user-avatar/400/400" alt={instructorName} width={400} height={400} className="rounded-full aspect-square object-cover mx-auto max-w-[200px]" />
-                                    </div>
-                                    <div className="md:col-span-2">
-                                        <h2 className="text-3xl font-bold font-heading">About Me</h2>
-                                        <Separator className="my-4" />
-                                        <p className="text-muted-foreground whitespace-pre-wrap">{aboutMe}</p>
-                                        <div className="flex gap-4 mt-6">
-                                            <Button variant="ghost" size="icon"><Twitter className="h-5 w-5" /></Button>
-                                            <Button variant="ghost" size="icon"><Linkedin className="h-5 w-5" /></Button>
-                                            <Button variant="ghost" size="icon"><Youtube className="h-5 w-5" /></Button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </section>
-                            
-                            {/* My Courses Section Preview */}
-                             <section className="py-20 px-4 bg-secondary/50">
-                                <div className="container mx-auto">
-                                    <h2 className="text-3xl font-bold font-heading text-center mb-12">My Courses</h2>
-                                    {instructorCourses.length > 0 ? (
-                                        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                            {instructorCourses.map(course => (
-                                                <CourseCard key={course.id} course={course} />
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <p className="text-center text-muted-foreground">You haven't published any courses yet.</p>
-                                    )}
-                                </div>
-                            </section>
+                           {renderSelectedTemplate()}
                         </ScrollArea>
                     </CardContent>
                 </Card>

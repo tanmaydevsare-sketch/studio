@@ -1,8 +1,18 @@
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Calendar, HelpCircle, Users, Video } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, HelpCircle, Users, Video, DollarSign, Star, Download, Calendar as CalendarIcon, LineChart as LineChartIcon } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { addDays, format } from 'date-fns';
+import { DateRange } from 'react-day-picker';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
+import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import { BarChart as RechartsBarChart, Line, LineChart as RechartsLineChart, XAxis, YAxis, CartesianGrid } from 'recharts';
 
 const stats = [
   { title: "Enrolled Students", value: "1,250", icon: Users },
@@ -28,30 +38,212 @@ const recentSubmissions = [
     { student: "Charlie Brown", course: "Intro to Web Dev", assignment: "CSS Box Model HW" },
 ];
 
+const salesData = [
+  { month: 'Jan', sales: 400 },
+  { month: 'Feb', sales: 300 },
+  { month: 'Mar', sales: 500 },
+  { month: 'Apr', sales: 450 },
+  { month: 'May', sales: 600 },
+  { month: 'Jun', sales: 700 },
+];
+
+const trafficData = [
+  { source: 'Direct', visitors: 3000 },
+  { source: 'Social', visitors: 1800 },
+  { source: 'Referral', visitors: 1200 },
+  { source: 'Organic', visitors: 2500 },
+];
+
+const chartConfig = {
+  sales: {
+    label: 'Sales',
+    color: 'hsl(var(--primary))',
+  },
+  visitors: {
+    label: 'Visitors',
+    color: 'hsl(var(--primary))',
+  },
+};
+
+const IndependentInstructorAnalytics = () => {
+    const [date, setDate] = useState<DateRange | undefined>({
+        from: addDays(new Date(), -29),
+        to: new Date(),
+    });
+
+    return (
+        <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                <div>
+                    <h3 className="text-xl font-bold font-heading">Creator Analytics</h3>
+                    <p className="text-muted-foreground text-sm">Analyze your sales and course performance.</p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          id="date"
+                          variant={"outline"}
+                          className={cn(
+                            "w-full sm:w-[300px] justify-start text-left font-normal",
+                            !date && "text-muted-foreground"
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {date?.from ? (
+                            date.to ? (
+                              <>
+                                {format(date.from, "LLL dd, y")} -{" "}
+                                {format(date.to, "LLL dd, y")}
+                              </>
+                            ) : (
+                              format(date.from, "LLL dd, y")
+                            )
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="end">
+                        <CalendarComponent
+                          initialFocus
+                          mode="range"
+                          defaultMonth={date?.from}
+                          selected={date}
+                          onSelect={setDate}
+                          numberOfMonths={2}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <Button>
+                        <Download className="mr-2 h-4 w-4" />
+                        Report
+                    </Button>
+                </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                        <DollarSign className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">$12,408</div>
+                        <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Enrollments</CardTitle>
+                        <Users className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">+2,350</div>
+                        <p className="text-xs text-muted-foreground">+180.1% from last month</p>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Conversion Rate</CardTitle>
+                        <LineChartIcon className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">12.5%</div>
+                        <p className="text-xs text-muted-foreground">+2% from last month</p>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Top Course</CardTitle>
+                        <Star className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold truncate">Adv. JavaScript</div>
+                        <p className="text-xs text-muted-foreground">Highest earner this month</p>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <div className="grid gap-8 md:grid-cols-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Sales Over Time</CardTitle>
+                        <CardDescription>Monthly sales performance.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <ChartContainer config={chartConfig} className="w-full h-[300px]">
+                            <RechartsLineChart data={salesData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="month" />
+                                <YAxis />
+                                <ChartTooltipContent />
+                                <Line type="monotone" dataKey="sales" stroke="hsl(var(--primary))" />
+                            </RechartsLineChart>
+                        </ChartContainer>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Traffic Sources</CardTitle>
+                        <CardDescription>Where your audience is coming from.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                         <ChartContainer config={chartConfig} className="w-full h-[300px]">
+                            <RechartsBarChart data={trafficData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="source" />
+                                <YAxis />
+                                <ChartTooltipContent />
+                                <RechartsBarChart dataKey="visitors" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                            </RechartsBarChart>
+                        </ChartContainer>
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+    );
+};
+
 export default function InstructorDashboardPage() {
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    const userRole = localStorage.getItem('userRole');
+    setRole(userRole);
+  }, []);
+
+  const isIndependent = role === 'Independent Instructor';
+
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Instructor Dashboard</h2>
+        <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">
+            {isIndependent ? "Creator Dashboard" : "Instructor Dashboard"}
+        </h2>
         <p className="mt-2 text-muted-foreground">
-          Your central hub for teaching activities and pending tasks.
+          Your central hub for activities and pending tasks.
         </p>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-              <stat.icon className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {isIndependent && <IndependentInstructorAnalytics />}
+
+      {/* Stats Cards - Show for standard instructor */}
+      {!isIndependent && (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {stats.map((stat) => (
+              <Card key={stat.title}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+                  <stat.icon className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{stat.value}</div>
+                </CardContent>
+              </Card>
+            ))}
+        </div>
+      )}
 
       <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         {/* Your Courses */}

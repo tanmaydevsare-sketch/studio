@@ -79,7 +79,6 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/courses', label: 'My Courses', icon: Book },
         { href: '/student/assessments', label: 'My Examinations', icon: Edit },
         { href: '/student/live-classes', label: 'Live Classes', icon: Video },
-        { href: '/student/schedule', label: 'My Schedule', icon: Calendar },
         { href: '/student/communication', label: 'Communication', icon: Mail },
     ],
     'Independent Student': [

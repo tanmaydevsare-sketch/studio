@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { GripVertical, Save, Palette, Font, LayoutPanelTop } from 'lucide-react';
+import { GripVertical, Save, Palette, Type, LayoutPanelTop } from 'lucide-react';
 import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -70,7 +70,7 @@ export function WebsiteTemplateDesigner({ onClose }: { onClose: () => void }) {
                 </Card>
                  <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-lg"><Font /> Typography</CardTitle>
+                        <CardTitle className="flex items-center gap-2 text-lg"><Type /> Typography</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                          <div className="space-y-2">

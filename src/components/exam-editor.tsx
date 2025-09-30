@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { PlusCircle, GripVertical, CheckSquare, Type, Tally2, Combine, ListCollapse, MessageSquareQuote, Trash2, Video, VideoOff, ShieldAlert } from 'lucide-react';
+import { PlusCircle, GripVertical, CheckSquare, Type, Tally2, Combine, ListCollapse, MessageSquareQuote, Trash2, Video, VideoOff, ShieldAlert, DollarSign } from 'lucide-react';
 import { produce } from 'immer';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -226,10 +226,11 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
     )
 }
 
-export function ExamEditor({ exam, onSave, onClose }: {
+export function ExamEditor({ exam, onSave, onClose, allowStandalone = false }: {
     exam: Assessment | null;
     onSave: (exam: Assessment) => void;
     onClose: () => void;
+    allowStandalone?: boolean;
 }) {
     const [editedExam, setEditedExam] = useState<Assessment>(() => exam || {
         id: `exam-${Date.now()}`,
@@ -238,7 +239,8 @@ export function ExamEditor({ exam, onSave, onClose }: {
         proctored: false,
         courseId: courses[0]?.id || '',
         status: 'upcoming',
-        dueDate: 'Tomorrow'
+        dueDate: 'Tomorrow',
+        price: 0,
     });
     
     const { toast } = useToast();
@@ -326,11 +328,11 @@ export function ExamEditor({ exam, onSave, onClose }: {
     };
     
     const handleSave = () => {
-        if (!editedExam.title.trim() || !editedExam.courseId) {
+        if (!editedExam.title.trim()) {
             toast({
                 variant: 'destructive',
                 title: 'Required Fields Missing',
-                description: 'Please enter a title and select a course before saving.',
+                description: 'Please enter an exam title before saving.',
             });
             return;
         }
@@ -361,6 +363,7 @@ export function ExamEditor({ exam, onSave, onClose }: {
                                         <SelectValue placeholder="Select a course..." />
                                     </SelectTrigger>
                                     <SelectContent>
+                                        <SelectItem value="">Standalone (No Course)</SelectItem>
                                         {courses.map(course => (
                                             <SelectItem key={course.id} value={course.id}>{course.title}</SelectItem>
                                         ))}
@@ -415,7 +418,24 @@ export function ExamEditor({ exam, onSave, onClose }: {
                                 <CardHeader>
                                     <CardTitle>Settings</CardTitle>
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="space-y-4">
+                                     {allowStandalone && (
+                                         <div className="space-y-2">
+                                            <Label htmlFor="exam-price">Price (USD)</Label>
+                                            <div className="relative">
+                                                 <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                                 <Input
+                                                    id="exam-price"
+                                                    type="number"
+                                                    value={editedExam.price || ''}
+                                                    onChange={(e) => handleFieldChange('price', parseFloat(e.target.value))}
+                                                    placeholder="0.00"
+                                                    className="pl-8"
+                                                />
+                                            </div>
+                                            <p className="text-xs text-muted-foreground">Set to 0 or leave blank for a free exam.</p>
+                                        </div>
+                                     )}
                                     <div className="flex items-center justify-between rounded-lg border p-3">
                                         <div>
                                             <Label htmlFor="proctored-switch">Live Proctoring</Label>

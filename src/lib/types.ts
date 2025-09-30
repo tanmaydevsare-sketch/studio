@@ -47,6 +47,7 @@ export type Assessment = {
     status: 'upcoming' | 'past-due' | 'completed';
     grade?: string;
     submittedDate?: string;
+    price?: number;
 }
 
 export type Course = {

@@ -365,11 +365,24 @@ export default function CoursesPage() {
 
   return (
     <div className="space-y-8">
-        <div>
-            <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Explore Courses</h2>
-            <p className="mt-2 text-muted-foreground">
-                Find your next learning adventure from our curated catalog.
-            </p>
+        <div className="flex justify-between items-start">
+            <div>
+                <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Explore Courses</h2>
+                <p className="mt-2 text-muted-foreground">
+                    Find your next learning adventure from our curated catalog.
+                </p>
+            </div>
+            <div className="flex items-center gap-2 flex-shrink-0">
+                <Button variant={view === 'grid' ? 'default' : 'outline'} size="icon" onClick={() => setView('grid')} aria-label="Grid view">
+                    <LayoutGrid className="h-4 w-4" />
+                </Button>
+                <Button variant={view === 'list' ? 'default' : 'outline'} size="icon" onClick={() => setView('list')} aria-label="List view">
+                    <List className="h-4 w-4" />
+                </Button>
+                <Button variant={view === 'table' ? 'default' : 'outline'} size="icon" onClick={() => setView('table')} aria-label="Table view">
+                  <TableIcon className="h-4 w-4" />
+                </Button>
+            </div>
         </div>
         
         <div className="flex gap-8">
@@ -388,19 +401,10 @@ export default function CoursesPage() {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
-                    <div className="flex items-center gap-2 self-end">
-                        <Button variant={view === 'grid' ? 'default' : 'outline'} size="icon" onClick={() => setView('grid')} aria-label="Grid view">
-                            <LayoutGrid className="h-4 w-4" />
-                        </Button>
-                        <Button variant={view === 'list' ? 'default' : 'outline'} size="icon" onClick={() => setView('list')} aria-label="List view">
-                            <List className="h-4 w-4" />
-                        </Button>
-                        <Button variant={view === 'table' ? 'default' : 'outline'} size="icon" onClick={() => setView('table')} aria-label="Table view">
-                          <TableIcon className="h-4 w-4" />
-                        </Button>
+                    <div className="flex items-center gap-2 self-end sm:self-center">
                         <Sheet>
                             <SheetTrigger asChild>
-                                <Button variant="outline" className="lg:hidden ml-2">
+                                <Button variant="outline" className="lg:hidden">
                                     <SlidersHorizontal className="mr-2 h-4 w-4" /> Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
                                 </Button>
                             </SheetTrigger>

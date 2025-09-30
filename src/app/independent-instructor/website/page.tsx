@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
-import { Globe, Save, Upload, Link as LinkIcon, Twitter, Linkedin, Youtube, Paintbrush, PlusCircle, Trash2 } from 'lucide-react';
+import { Globe, Save, Upload, Link as LinkIcon, Twitter, Linkedin, Youtube, Paintbrush, PlusCircle, Trash2, Brush } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { TemplateModern } from '@/components/website-templates/template-modern';
@@ -18,6 +18,8 @@ import { cn } from '@/lib/utils';
 import { courses } from '@/lib/data';
 import type { InstructorWebsiteData, FeaturedItem, Testimonial } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { CertificateDesigner } from '@/components/certificate-designer';
 
 type TemplateName = 'modern' | 'classic' | 'minimalist';
 
@@ -27,7 +29,8 @@ const templates: { name: TemplateName, label: string, previewUrl: string }[] = [
     { name: 'minimalist', label: 'Minimalist', previewUrl: 'https://picsum.photos/seed/tpl-minimal/200/120' },
 ];
 
-const initialData: InstructorWebsiteData = {
+export const initialData: InstructorWebsiteData = {
+    instructorId: 'jane-doe',
     instructorName: "Jane Doe",
     profileImageUrl: "https://picsum.photos/seed/user-avatar/100/100",
     logoUrl: "https://picsum.photos/seed/logo-sample/200/50",
@@ -61,6 +64,7 @@ export default function MyWebsitePage() {
     const { toast } = useToast();
     const [websiteData, setWebsiteData] = useState<InstructorWebsiteData>(initialData);
     const [selectedTemplate, setSelectedTemplate] = useState<TemplateName>('modern');
+    const [isCustomTemplateDialogOpen, setCustomTemplateDialogOpen] = useState(false);
 
     const handleDataChange = <K extends keyof InstructorWebsiteData>(field: K, value: InstructorWebsiteData[K]) => {
         setWebsiteData(prev => ({...prev, [field]: value}));
@@ -126,6 +130,7 @@ export default function MyWebsitePage() {
     };
 
   return (
+    <>
     <div className="space-y-8">
       <div>
         <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">My Website Editor</h2>
@@ -159,6 +164,9 @@ export default function MyWebsitePage() {
                                             </div>
                                         ))}
                                     </div>
+                                    <Button variant="outline" className="w-full mt-4" onClick={() => setCustomTemplateDialogOpen(true)}>
+                                        <Brush className="mr-2 h-4 w-4" /> Create Custom Template
+                                    </Button>
                                 </AccordionContent>
                             </AccordionItem>
                         </Card>
@@ -281,7 +289,7 @@ export default function MyWebsitePage() {
                             <CardDescription>This is how visitors will see your site.</CardDescription>
                         </div>
                         <Button variant="outline" size="sm" asChild>
-                            <a href="#" target="_blank" rel="noopener noreferrer">
+                            <a href={`/instructor-site/${websiteData.instructorId}`} target="_blank" rel="noopener noreferrer">
                                 <LinkIcon className="mr-2 h-4 w-4" /> View Live Site
                             </a>
                         </Button>
@@ -295,5 +303,21 @@ export default function MyWebsitePage() {
             </div>
        </div>
     </div>
+    <Dialog open={isCustomTemplateDialogOpen} onOpenChange={setCustomTemplateDialogOpen}>
+        <DialogContent className="max-w-7xl h-[90vh] flex flex-col p-0 gap-0">
+          <DialogHeader className="p-4 border-b">
+            <DialogTitle>Custom Template Designer</DialogTitle>
+             <DialogDescription>
+                Use this visual editor to design a unique layout for your website. This is a placeholder for a more advanced tool.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-grow min-h-0">
+              <CertificateDesigner 
+                  onClose={() => setCustomTemplateDialogOpen(false)} 
+              />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

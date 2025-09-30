@@ -126,6 +126,7 @@ export type FeaturedItem = {
 };
 
 export type InstructorWebsiteData = {
+    instructorId: string;
     instructorName: string;
     profileImageUrl: string;
     logoUrl?: string;

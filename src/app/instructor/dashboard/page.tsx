@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Calendar, HelpCircle, Users, Video, DollarSign, Star, Download, Calendar as CalendarIcon, LineChart as LineChartIcon, Award, Verified, CheckSquare, Edit, Clock, Globe, Megaphone, Book, Trophy, Eye, CheckCircle, BarChart } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, HelpCircle, Users, Video, DollarSign, Star, Download, Calendar as CalendarIcon, LineChart, Award, Verified, CheckSquare, Edit, Clock, Globe, Megaphone, Book, Trophy, Eye, CheckCircle, BarChart as BarChartIcon } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { addDays, format, isSameDay } from 'date-fns';
@@ -207,7 +207,7 @@ export default function InstructorDashboardPage() {
                  <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Conversion Rate</CardTitle>
-                        <LineChartIcon className="h-4 w-4 text-muted-foreground" />
+                        <LineChart className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">12.5%</div>
@@ -315,22 +315,29 @@ export default function InstructorDashboardPage() {
                         </SelectContent>
                     </Select>
                 </div>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button>
-                            <Download className="mr-2 h-4 w-4" />
-                            Download Reports
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleDownloadReport('Student Performance Summary')}>Student Performance Summary</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleDownloadReport('Course Engagement Data')}>Course Engagement Data</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleDownloadReport('Full Gradebook Export')}>Full Gradebook Export (.csv)</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <div className="flex items-center gap-2">
+                     <Button asChild variant="outline">
+                        <Link href="/instructor/grading">
+                            <Award className="mr-2 h-4 w-4" /> Go to Grading
+                        </Link>
+                    </Button>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button>
+                                <Download className="mr-2 h-4 w-4" />
+                                Download Reports
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleDownloadReport('Student Performance Summary')}>Student Performance Summary</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleDownloadReport('Course Engagement Data')}>Course Engagement Data</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleDownloadReport('Full Gradebook Export')}>Full Gradebook Export (.csv)</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Average Score</CardTitle>
@@ -361,20 +368,10 @@ export default function InstructorDashboardPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Engagement Level</CardTitle>
-                        <BarChart className="h-4 w-4 text-muted-foreground" />
+                        <BarChartIcon className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{performanceData.engagementLevel}%</div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Exams Sold</CardTitle>
-                        <CheckSquare className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">78</div>
-                        <p className="text-xs text-muted-foreground">+12</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -389,8 +386,8 @@ export default function InstructorDashboardPage() {
                 </Card>
             </div>
 
-            <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-5">
-                <div className="lg:col-span-3">
+            <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
+                <div className="lg:col-span-2">
                     <Card>
                         <CardHeader>
                             <CardTitle>Student Leaderboard</CardTitle>
@@ -430,7 +427,7 @@ export default function InstructorDashboardPage() {
                         </CardContent>
                     </Card>
                 </div>
-                <div className="lg:col-span-2 space-y-8">
+                <div className="lg:col-span-1 space-y-8">
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg">
@@ -474,3 +471,4 @@ export default function InstructorDashboardPage() {
     </div>
   );
 }
+

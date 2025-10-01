@@ -6,11 +6,11 @@ import { addDays, format, isSameDay } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, Book, CheckCircle, LineChart, Award, Download, Video, Edit, Clock, MessageSquare } from 'lucide-react';
+import { ArrowRight, Book, CheckCircle, LineChart, Award, Download, Video, Edit, Clock, MessageSquare, Verified, CheckSquare } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import Image from 'next/image';
-import { courses, userProgress, gradebookData } from '@/lib/data';
+import { courses, userProgress, gradebookData, assessments } from '@/lib/data';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -45,6 +45,12 @@ export default function StudentDashboardPage() {
         ? Math.round(studentGrades.reduce((acc, s) => acc + s.averageScore, 0) / studentGrades.length) 
         : 0;
 
+    const completedExams = assessments.filter(a => a.status === 'completed' && a.grade);
+    const avgExamScore = completedExams.length > 0
+        ? Math.round(completedExams.reduce((acc, a) => acc + parseFloat(a.grade || '0'), 0) / completedExams.length)
+        : 0;
+
+
     const studentProgressData = userProgress.map(p => {
         const course = gradebookData.find(g => g.courseId === p.courseId);
         const studentData = course?.students.find(s => s.id === studentId);
@@ -61,7 +67,9 @@ export default function StudentDashboardPage() {
     const stats = [
         { title: "Courses in Progress", value: coursesInProgress, icon: Book },
         { title: "Completed Courses", value: completedCourses, icon: CheckCircle },
-        { title: "Average Score", value: `${averageScore}%`, icon: LineChart },
+        { title: "Overall Average", value: `${averageScore}%`, icon: LineChart },
+        { title: "Exams Completed", value: completedExams.length, icon: CheckSquare },
+        { title: "Avg. Exam Score", value: `${avgExamScore}%`, icon: Verified },
         { title: "Certificates Earned", value: certificates.length, icon: Award },
     ];
     
@@ -76,7 +84,7 @@ export default function StudentDashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
         {stats.map((stat) => (
           <Card key={stat.title}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -90,7 +98,7 @@ export default function StudentDashboardPage() {
         ))}
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-1">
+      <div className="grid gap-8 lg:grid-cols-2">
          <Card>
             <CardHeader>
                 <CardTitle>My Agenda</CardTitle>

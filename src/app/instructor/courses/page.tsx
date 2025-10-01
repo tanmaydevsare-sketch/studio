@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, Table, Edit, Users, BookCopy, HelpCircle } from 'lucide-react';
+import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, Table as TableIcon, Edit, Users, BookCopy, HelpCircle } from 'lucide-react';
 import { courses as initialCourses } from '@/lib/data';
 import type { Course } from '@/lib/types';
 import { CourseCard } from '@/components/course-card';
@@ -14,11 +14,10 @@ import {
   Dialog,
   DialogContent,
 } from '@/components/ui/dialog';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { CourseEditor } from '@/components/course-editor';
 import { GenerateIdeaDialog } from '@/components/generate-idea-dialog';
 import Image from 'next/image';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 type ViewType = 'list' | 'grid' | 'table';
 
@@ -90,7 +89,7 @@ export default function MyCoursesPage() {
     setGenerateDialogOpen(false);
     handleEditCourse(newCourseWithId);
   }
-
+  
   const renderCourseDetails = (course: Course) => (
     <div className="p-4 space-y-4 bg-muted/50 border-t">
       <h4 className="font-semibold text-base mb-2">Course Overview</h4>
@@ -151,42 +150,49 @@ export default function MyCoursesPage() {
               <LayoutGrid className="h-4 w-4" />
             </Button>
             <Button variant={view === 'table' ? 'default' : 'outline'} size="icon" onClick={() => setView('table')}>
-              <Table className="h-4 w-4" />
+              <TableIcon className="h-4 w-4" />
             </Button>
           </div>
         </CardHeader>
         <CardContent>
           {view === 'list' && (
-            <div className="space-y-4">
+             <Accordion type="single" collapsible className="space-y-4">
               {courses.map(course => {
                 const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
                 const totalQuizzes = course.modules.reduce((acc, m) => acc + m.lessons.filter(l => l.type === 'quiz').length, 0);
                 return (
-                  <Card key={course.id} className="flex flex-col sm:flex-row items-start gap-4 p-4">
-                    <Image
-                        src={course.imageUrl}
-                        alt={course.title}
-                        width={160}
-                        height={90}
-                        className="rounded-md object-cover w-full sm:w-40"
-                        data-ai-hint={course.imageHint}
-                    />
-                    <div className="flex-1">
-                        <h3 className="font-semibold text-lg">{course.title}</h3>
-                        <div className="flex items-center flex-wrap gap-4 text-sm text-muted-foreground mt-2">
-                            <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
-                            <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
-                            <span className="flex items-center gap-1.5"><HelpCircle className="h-4 w-4" /> {totalQuizzes} Quizzes</span>
-                            <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
+                   <AccordionItem value={`course-${course.id}`} key={course.id} className="border rounded-lg overflow-hidden">
+                     <AccordionTrigger className="p-4 hover:no-underline data-[state=open]:border-b">
+                        <div className="flex flex-col sm:flex-row items-start gap-4 text-left w-full">
+                            <Image
+                                src={course.imageUrl}
+                                alt={course.title}
+                                width={160}
+                                height={90}
+                                className="rounded-md object-cover w-full sm:w-40"
+                                data-ai-hint={course.imageHint}
+                            />
+                            <div className="flex-1">
+                                <h3 className="font-semibold text-lg">{course.title}</h3>
+                                <div className="flex items-center flex-wrap gap-4 text-sm text-muted-foreground mt-2">
+                                    <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
+                                    <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
+                                    <span className="flex items-center gap-1.5"><HelpCircle className="h-4 w-4" /> {totalQuizzes} Quizzes</span>
+                                    <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
+                                </div>
+                            </div>
+                            <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); handleEditCourse(course); }}>
+                               <Edit className="mr-2 h-4 w-4" /> Edit Course
+                            </Button>
                         </div>
-                    </div>
-                    <Button variant="outline" size="sm" onClick={() => handleEditCourse(course)}>
-                       <Edit className="mr-2 h-4 w-4" /> Edit Course
-                    </Button>
-                  </Card>
+                     </AccordionTrigger>
+                     <AccordionContent>
+                        {renderCourseDetails(course)}
+                     </AccordionContent>
+                  </AccordionItem>
                 );
               })}
-            </div>
+             </Accordion>
           )}
           {view === 'grid' && (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -199,51 +205,38 @@ export default function MyCoursesPage() {
              <UiTable>
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="w-[350px]">Course</TableHead>
+                        <TableHead className="w-[450px]">Course</TableHead>
                         <TableHead>Modules</TableHead>
                         <TableHead>Lessons</TableHead>
                         <TableHead>Category</TableHead>
-                        <TableHead className="text-right w-[120px]">Actions</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {courses.map(course => (
-                        <Collapsible asChild key={course.id}>
-                            <>
-                                <CollapsibleTrigger asChild>
-                                     <TableRow className="cursor-pointer">
-                                        <TableCell>
-                                            <div className="flex items-center gap-3">
-                                                <Image
-                                                    src={course.imageUrl}
-                                                    alt={course.title}
-                                                    width={100}
-                                                    height={56}
-                                                    className="rounded-md object-cover"
-                                                    data-ai-hint={course.imageHint}
-                                                />
-                                                <span className="flex-1 text-left font-medium">{course.title}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>{course.modules.length}</TableCell>
-                                        <TableCell>{course.modules.reduce((acc, m) => acc + m.lessons.length,0)}</TableCell>
-                                        <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
-                                        <TableCell className="text-right">
-                                            <Button variant="outline" size="sm" onClick={(e) => {e.stopPropagation(); handleEditCourse(course);}}>
-                                                <Edit className="mr-2 h-4 w-4" /> Edit
-                                            </Button>
-                                        </TableCell>
-                                    </TableRow>
-                                </CollapsibleTrigger>
-                                <CollapsibleContent asChild>
-                                    <tr>
-                                        <td colSpan={5}>
-                                            {renderCourseDetails(course)}
-                                        </td>
-                                    </tr>
-                                </CollapsibleContent>
-                            </>
-                        </Collapsible>
+                        <TableRow key={course.id}>
+                            <TableCell>
+                                <div className="flex items-center gap-4">
+                                    <Image
+                                        src={course.imageUrl}
+                                        alt={course.title}
+                                        width={120}
+                                        height={67}
+                                        className="rounded-md object-cover"
+                                        data-ai-hint={course.imageHint}
+                                    />
+                                    <span className="font-medium">{course.title}</span>
+                                </div>
+                            </TableCell>
+                            <TableCell>{course.modules.length}</TableCell>
+                            <TableCell>{course.modules.reduce((acc, m) => acc + m.lessons.length,0)}</TableCell>
+                            <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
+                            <TableCell className="text-right">
+                                <Button variant="outline" size="sm" onClick={() => handleEditCourse(course)}>
+                                    <Edit className="mr-2 h-4 w-4" /> Edit
+                                </Button>
+                            </TableCell>
+                        </TableRow>
                     ))}
                 </TableBody>
              </UiTable>

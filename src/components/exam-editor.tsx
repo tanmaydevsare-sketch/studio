@@ -3,7 +3,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import type { Assessment, AssessmentQuestion } from '@/lib/types';
+import type { Examination, ExaminationQuestion } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from '@/components/ui/input';
@@ -32,8 +32,8 @@ const questionTypes = [
 ] as const;
 
 const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
-    question: AssessmentQuestion;
-    onQuestionChange: (updatedQuestion: AssessmentQuestion) => void;
+    question: ExaminationQuestion;
+    onQuestionChange: (updatedQuestion: ExaminationQuestion) => void;
     onDeleteQuestion: () => void;
 }) => {
 
@@ -77,14 +77,14 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
         }));
     };
 
-    const handleTypeChange = (newType: AssessmentQuestion['type']) => {
+    const handleTypeChange = (newType: ExaminationQuestion['type']) => {
         const baseQuestion = {
             id: question.id,
             question: question.question,
             points: question.points,
         };
 
-        let newQuestion: AssessmentQuestion;
+        let newQuestion: ExaminationQuestion;
 
         switch (newType) {
             case 'multiple-choice':
@@ -204,7 +204,7 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
                         </div>
                          <div className="space-y-2 flex-1">
                             <Label htmlFor={`q-type-${question.id}`}>Question Type</Label>
-                             <Select value={question.type} onValueChange={(v) => handleTypeChange(v as AssessmentQuestion['type'])}>
+                             <Select value={question.type} onValueChange={(v) => handleTypeChange(v as ExaminationQuestion['type'])}>
                                 <SelectTrigger id={`q-type-${question.id}`}>
                                     <SelectValue placeholder="Select type..." />
                                 </SelectTrigger>
@@ -227,12 +227,12 @@ const QuestionEditor = ({ question, onQuestionChange, onDeleteQuestion }: {
 }
 
 export function ExamEditor({ exam, onSave, onClose, allowStandalone = false }: {
-    exam: Assessment | null;
-    onSave: (exam: Assessment) => void;
+    exam: Examination | null;
+    onSave: (exam: Examination) => void;
     onClose: () => void;
     allowStandalone?: boolean;
 }) {
-    const [editedExam, setEditedExam] = useState<Assessment>(() => exam || {
+    const [editedExam, setEditedExam] = useState<Examination>(() => exam || {
         id: `exam-${Date.now()}`,
         title: 'New Untitled Exam',
         questions: [],
@@ -290,12 +290,12 @@ export function ExamEditor({ exam, onSave, onClose, allowStandalone = false }: {
     }, [editedExam.proctored, toast]);
 
 
-    const handleFieldChange = <K extends keyof Assessment>(field: K, value: Assessment[K]) => {
+    const handleFieldChange = <K extends keyof Examination>(field: K, value: Examination[K]) => {
          setEditedExam(prev => ({...prev, [field]: value}));
     }
 
-    const handleAddQuestion = (type: AssessmentQuestion['type']) => {
-        const newQuestion: AssessmentQuestion = {
+    const handleAddQuestion = (type: ExaminationQuestion['type']) => {
+        const newQuestion: ExaminationQuestion = {
             id: `q-${Date.now()}`,
             question: 'Untitled Question',
             type: type,
@@ -314,7 +314,7 @@ export function ExamEditor({ exam, onSave, onClose, allowStandalone = false }: {
         handleFieldChange('questions', [...editedExam.questions, newQuestion]);
     };
 
-    const handleQuestionChange = (updatedQuestion: AssessmentQuestion) => {
+    const handleQuestionChange = (updatedQuestion: ExaminationQuestion) => {
         setEditedExam(produce(draft => {
             const questionIndex = draft.questions.findIndex(q => q.id === updatedQuestion.id);
             if(questionIndex !== -1) {

@@ -8,7 +8,7 @@ import {
     Home, BookOpen, PlusSquare, Users, LogOut, Shield, Briefcase, Building, User, UserSquare, 
     GraduationCap, Contact, HeartHandshake, Wrench, BarChart, Globe, Ticket, Server, 
     DollarSign, UserCheck, MessageSquare, LineChart, Edit, Video, Book, Star,
-    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, HelpCircle
+    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, HelpCircle, BookCheck
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
@@ -51,6 +51,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/instructor/dashboard', label: 'Dashboard', icon: Home },
         { href: '/instructor/courses', label: 'My Courses', icon: BookOpen },
         { href: '/instructor/students', label: 'My Students', icon: Users },
+        { href: '/instructor/assignments', label: 'My Assignments', icon: BookCheck },
         { href: '/instructor/assessments', label: 'Examinations', icon: HelpCircle },
     ],
     'Independent Instructor': [
@@ -62,6 +63,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
     Student: [
         { href: '/student/dashboard', label: 'My Learning', icon: Home },
         { href: '/courses', label: 'Browse Courses', icon: Book },
+        { href: '/student/assignments', label: 'My Assignments', icon: BookCheck },
         { href: '/student/assessments', label: 'My Examinations', icon: Edit },
     ],
     'Independent Student': [

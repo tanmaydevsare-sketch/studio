@@ -1,0 +1,133 @@
+
+
+'use client';
+
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { BookCheck, Check, AlertTriangle, Edit } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { assignments, courses } from '@/lib/data';
+
+const getCourseTitle = (courseId: string) => {
+    return courses.find(c => c.id === courseId)?.title || 'Unknown Course';
+}
+
+const studentId = 's1'; // Demo student
+
+const studentAssignments = assignments.map(assignment => {
+    const submission = assignment.submissions.find(s => s.studentId === studentId);
+    return {
+        ...assignment,
+        studentSubmission: submission
+    };
+}).filter(a => a.studentSubmission);
+
+const todo = studentAssignments.filter(a => a.studentSubmission?.status === 'pending');
+const pastDue = studentAssignments.filter(a => a.studentSubmission?.status === 'late');
+const completed = studentAssignments.filter(a => a.studentSubmission?.status === 'graded');
+
+export default function MyAssignmentsPage() {
+  return (
+    <div className="space-y-8">
+      <div>
+        <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">My Assignments</h2>
+        <p className="mt-2 text-muted-foreground">
+          View and complete your assignments.
+        </p>
+      </div>
+
+       <Tabs defaultValue="todo" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="todo">
+                <Edit className="mr-2 h-4 w-4" />
+                To-Do
+              </TabsTrigger>
+              <TabsTrigger value="past-due">
+                 <AlertTriangle className="mr-2 h-4 w-4" />
+                 Past Due
+              </TabsTrigger>
+              <TabsTrigger value="completed">
+                <Check className="mr-2 h-4 w-4" />
+                Completed
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="todo" className="mt-6">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Upcoming Assignments</CardTitle>
+                        <CardDescription>These assignments are due soon. Plan your time accordingly.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {todo.map((item) => (
+                             <div key={item.id} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div>
+                                    <h3 className="font-semibold text-lg">{item.title}</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Due: <span className="font-medium">{item.dueDate}</span>
+                                    </p>
+                                </div>
+                                <Button>Start Assignment</Button>
+                            </div>
+                        ))}
+                         {todo.length === 0 && <p className="text-center py-10 text-muted-foreground">No upcoming assignments.</p>}
+                    </CardContent>
+                </Card>
+            </TabsContent>
+
+            <TabsContent value="past-due" className="mt-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Past Due Assignments</CardTitle>
+                        <CardDescription>These assignments are past their due date. Late submission policies may apply.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {pastDue.map((item) => (
+                             <div key={item.id} className="border border-destructive/50 p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div>
+                                    <h3 className="font-semibold text-lg">{item.title}</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Due: <span className="font-medium text-destructive">{item.dueDate}</span>
+                                    </p>
+                                </div>
+                                <Button variant="destructive">Submit Late</Button>
+                            </div>
+                        ))}
+                        {pastDue.length === 0 && <p className="text-center py-10 text-muted-foreground">No past due assignments.</p>}
+                    </CardContent>
+                </Card>
+            </TabsContent>
+
+            <TabsContent value="completed" className="mt-6">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Completed Assignments</CardTitle>
+                        <CardDescription>Review your submissions and the feedback you've received.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {completed.map((item) => (
+                            <div key={item.id} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div>
+                                    <h3 className="font-semibold text-lg">{item.title}</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                        <span className="italic">{getCourseTitle(item.courseId)}</span>
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                    <div className="text-right">
+                                        <p className="text-xs text-muted-foreground">Grade</p>
+                                        <p className="text-xl font-bold">{item.studentSubmission?.grade}/{item.points}</p>
+                                    </div>
+                                    <Button variant="outline">Review Feedback</Button>
+                                </div>
+                            </div>
+                        ))}
+                        {completed.length === 0 && <p className="text-center py-10 text-muted-foreground">No completed assignments yet.</p>}
+                    </CardContent>
+                </Card>
+            </TabsContent>
+       </Tabs>
+    </div>
+  );
+}

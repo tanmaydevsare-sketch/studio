@@ -1,6 +1,6 @@
 
 
-import type { Course, UserCourseProgress, Gradebook, StudentGrade, Assessment, RecommendedLink } from '@/lib/types';
+import type { Course, UserCourseProgress, Gradebook, StudentGrade, Examination, RecommendedLink, Assignment } from '@/lib/types';
 
 export const courses: Course[] = [
   {
@@ -88,7 +88,7 @@ export const userProgress: UserCourseProgress[] = [
   },
 ];
 
-export let assessments: Assessment[] = [
+export let examinations: Examination[] = [
   {
     id: 'exam-1',
     courseId: 'intro-to-web-dev',
@@ -148,6 +148,33 @@ export let assessments: Assessment[] = [
     ]
   },
 ];
+
+export const assignments: Assignment[] = [
+    {
+        id: 'asg-1',
+        title: 'Final Project: Build a Portfolio Website',
+        courseId: 'intro-to-web-dev',
+        dueDate: 'Next Monday',
+        points: 100,
+        submissions: [
+            { studentId: 's1', status: 'graded', grade: 95 },
+            { studentId: 's2', status: 'submitted' },
+            { studentId: 's3', status: 'pending' },
+            { studentId: 's4', status: 'late' },
+        ]
+    },
+    {
+        id: 'asg-2',
+        title: 'Async/Await Practical Exercise',
+        courseId: 'advanced-javascript',
+        dueDate: 'Next Friday',
+        points: 50,
+        submissions: [
+            { studentId: 's1', status: 'submitted' },
+            { studentId: 's4', status: 'pending' },
+        ]
+    }
+]
 
 export const gradebookData: Gradebook[] = [
   {

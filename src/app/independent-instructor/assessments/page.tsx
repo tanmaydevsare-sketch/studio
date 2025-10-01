@@ -5,27 +5,27 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { PlusCircle, Edit, Trash2, HelpCircle, DollarSign } from 'lucide-react';
 import { useState } from 'react';
-import type { Assessment } from '@/lib/types';
+import type { Examination } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ExamEditor } from '@/components/exam-editor';
-import { assessments as initialAssessments, courses } from '@/lib/data';
+import { examinations as initialExaminations, courses } from '@/lib/data';
 import { produce } from 'immer';
 
 
 const instructorId = 'Jane Doe'; // Mock logged-in instructor
 
-export default function AssessmentsPage() {
-  const [exams, setExams] = useState<Assessment[]>(() => 
-    initialAssessments.filter(a => a.instructorId === instructorId)
+export default function ExaminationsPage() {
+  const [exams, setExams] = useState<Examination[]>(() => 
+    initialExaminations.filter(a => a.instructorId === instructorId)
   );
-  const [editingExam, setEditingExam] = useState<Assessment | null>(null);
+  const [editingExam, setEditingExam] = useState<Examination | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
 
   const handleAddNew = () => {
-    const newExam: Assessment = {
+    const newExam: Examination = {
         id: `exam-${Date.now()}`,
         title: 'New Untitled Exam',
         questions: [],
@@ -40,7 +40,7 @@ export default function AssessmentsPage() {
     setIsEditorOpen(true);
   };
 
-  const handleEdit = (exam: Assessment) => {
+  const handleEdit = (exam: Examination) => {
     setEditingExam(exam);
     setIsEditorOpen(true);
   };
@@ -49,7 +49,7 @@ export default function AssessmentsPage() {
     setExams(prev => prev.filter(e => e.id !== examId));
   };
   
-  const handleSave = (examToSave: Assessment) => {
+  const handleSave = (examToSave: Examination) => {
       setExams(produce(draft => {
         const index = draft.findIndex(e => e.id === examToSave.id);
         if (index !== -1) {

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState } from 'react';
@@ -10,7 +11,7 @@ import { ArrowRight, Book, CheckCircle, LineChart, Award, Download, Video, Edit,
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import Image from 'next/image';
-import { courses, userProgress, gradebookData, assessments } from '@/lib/data';
+import { courses, userProgress, gradebookData, examinations } from '@/lib/data';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -47,7 +48,7 @@ export default function StudentDashboardPage() {
         ? Math.round(studentGrades.reduce((acc, s) => acc + s.averageScore, 0) / studentGrades.length) 
         : 0;
 
-    const completedExams = assessments.filter(a => a.status === 'completed' && a.grade);
+    const completedExams = examinations.filter(a => a.status === 'completed' && a.grade);
     const avgExamScore = completedExams.length > 0
         ? Math.round(completedExams.reduce((acc, a) => acc + parseFloat(a.grade || '0'), 0) / completedExams.length)
         : 0;

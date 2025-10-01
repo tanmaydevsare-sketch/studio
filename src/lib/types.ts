@@ -21,26 +21,26 @@ export type Badge = {
     imageUrl: string;
 }
 
-export type AssessmentQuestionOption = {
+export type ExaminationQuestionOption = {
     id: string;
     text: string;
 }
 
-export type AssessmentQuestion = {
+export type ExaminationQuestion = {
     id: string;
     question: string;
     type: 'multiple-choice' | 'true-false' | 'short-answer' | 'essay' | 'matching' | 'ordering' | 'fill-in-the-blanks' | 'word-bank' | 'numeric-entry';
     points: number;
-    options?: AssessmentQuestionOption[]; // for multiple-choice
+    options?: ExaminationQuestionOption[]; // for multiple-choice
     correctOptionId?: string; // for multiple-choice
     answer?: boolean; // for true-false
 }
 
 
-export type Assessment = {
+export type Examination = {
     id: string;
     title: string;
-    questions: AssessmentQuestion[];
+    questions: ExaminationQuestion[];
     proctored?: boolean;
     courseId: string;
     instructorId?: string;
@@ -49,6 +49,21 @@ export type Assessment = {
     grade?: string;
     submittedDate?: string;
     price?: number;
+}
+
+export type Assignment = {
+    id: string;
+    title: string;
+    courseId: string;
+    dueDate: string;
+    points: number;
+    submissions: Submission[];
+}
+
+export type Submission = {
+    studentId: string;
+    status: 'submitted' | 'late' | 'pending' | 'graded';
+    grade?: number;
 }
 
 export type Course = {

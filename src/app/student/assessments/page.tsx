@@ -7,15 +7,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Edit, Check, AlertTriangle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { assessments, courses, userProgress } from '@/lib/data';
+import { examinations, courses, userProgress } from '@/lib/data';
 
-export default function MyAssessmentsPage() {
+export default function MyExaminationsPage() {
   const studentCourseIds = userProgress.map(p => p.courseId);
-  const studentAssessments = assessments.filter(a => studentCourseIds.includes(a.courseId));
+  const studentExaminations = examinations.filter(a => studentCourseIds.includes(a.courseId));
 
-  const upcomingAssessments = studentAssessments.filter(a => a.status === 'upcoming');
-  const pastDueAssessments = studentAssessments.filter(a => a.status === 'past-due');
-  const completedAssessments = studentAssessments.filter(a => a.status === 'completed');
+  const upcomingExaminations = studentExaminations.filter(a => a.status === 'upcoming');
+  const pastDueExaminations = studentExaminations.filter(a => a.status === 'past-due');
+  const completedExaminations = studentExaminations.filter(a => a.status === 'completed');
   
   const getCourseTitle = (courseId: string) => {
     return courses.find(c => c.id === courseId)?.title || 'Unknown Course';
@@ -26,7 +26,7 @@ export default function MyAssessmentsPage() {
       <div>
         <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">My Examinations</h2>
         <p className="mt-2 text-muted-foreground">
-          View and complete your assignments and quizzes.
+          View and complete your formal, proctored, or timed examinations.
         </p>
       </div>
 
@@ -53,7 +53,7 @@ export default function MyAssessmentsPage() {
                         <CardDescription>These examinations are due soon. Plan your time accordingly.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        {upcomingAssessments.map((item, i) => (
+                        {upcomingExaminations.map((item, i) => (
                              <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                                 <div>
                                     <h3 className="font-semibold text-lg">{item.title}</h3>
@@ -64,7 +64,7 @@ export default function MyAssessmentsPage() {
                                 <Button>Start Examination</Button>
                             </div>
                         ))}
-                         {upcomingAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No upcoming examinations.</p>}
+                         {upcomingExaminations.length === 0 && <p className="text-center py-10 text-muted-foreground">No upcoming examinations.</p>}
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -76,7 +76,7 @@ export default function MyAssessmentsPage() {
                         <CardDescription>These examinations are past their due date. Late submission policies may apply.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        {pastDueAssessments.map((item, i) => (
+                        {pastDueExaminations.map((item, i) => (
                              <div key={i} className="border border-destructive/50 p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                                 <div>
                                     <h3 className="font-semibold text-lg">{item.title}</h3>
@@ -87,7 +87,7 @@ export default function MyAssessmentsPage() {
                                 <Button variant="destructive">Submit Late</Button>
                             </div>
                         ))}
-                        {pastDueAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No past due examinations.</p>}
+                        {pastDueExaminations.length === 0 && <p className="text-center py-10 text-muted-foreground">No past due examinations.</p>}
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -99,7 +99,7 @@ export default function MyAssessmentsPage() {
                         <CardDescription>Review your submissions and the feedback you've received.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        {completedAssessments.map((item, i) => (
+                        {completedExaminations.map((item, i) => (
                             <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                                 <div>
                                     <h3 className="font-semibold text-lg">{item.title}</h3>
@@ -116,7 +116,7 @@ export default function MyAssessmentsPage() {
                                 </div>
                             </div>
                         ))}
-                        {completedAssessments.length === 0 && <p className="text-center py-10 text-muted-foreground">No completed examinations yet.</p>}
+                        {completedExaminations.length === 0 && <p className="text-center py-10 text-muted-foreground">No completed examinations yet.</p>}
                     </CardContent>
                 </Card>
             </TabsContent>

@@ -55,6 +55,11 @@ export default function MyCoursesPage() {
     setEditDialogOpen(true);
   }
 
+  const handleEditClick = (e: React.MouseEvent, course: Course) => {
+    e.stopPropagation();
+    handleEditCourse(course);
+  }
+
   const handleSaveCourse = (updatedCourse: Course) => {
       const isNew = updatedCourse.id.startsWith('new-');
 
@@ -184,8 +189,8 @@ export default function MyCoursesPage() {
                                     </div>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2 ml-4" onClick={(e) => e.stopPropagation()}>
-                                <Button variant="outline" size="sm" onClick={() => handleEditCourse(course)}>
+                            <div className="flex items-center gap-2 ml-4">
+                                <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, course)}>
                                     <Edit className="mr-2 h-4 w-4" /> Edit Course
                                 </Button>
                                  <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />

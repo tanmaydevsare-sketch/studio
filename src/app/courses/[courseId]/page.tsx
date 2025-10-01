@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, HelpCircle } from 'lucide-react';
+import { PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, HelpCircle, ChevronDown } from 'lucide-react';
 import type { Lesson } from '@/lib/types';
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
@@ -62,6 +62,7 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
                         <AccordionItem value={`item-${module.id}`} key={module.id}>
                             <AccordionTrigger className="text-lg font-semibold hover:no-underline">
                                 {module.title}
+                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                             </AccordionTrigger>
                             <AccordionContent>
                                 <ul className="space-y-2 p-2">

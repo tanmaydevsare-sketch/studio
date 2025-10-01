@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Edit, Users, Eye } from 'lucide-react';
+import { PlusCircle, Edit, Users, Eye, ChevronDown } from 'lucide-react';
 import { assignments as initialAssignments, courses, gradebookData } from '@/lib/data';
 import type { Assignment, StudentGrade, Submission } from '@/lib/types';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
@@ -105,6 +105,7 @@ export default function AssignmentsPage() {
                                                     </div>
                                                 </div>
                                             </div>
+                                             <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                                         </AccordionTrigger>
                                         <div className="flex-shrink-0 ml-4">
                                             <Button variant="outline" size="sm" onClick={(e) => handleEdit(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>

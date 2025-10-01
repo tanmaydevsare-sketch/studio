@@ -90,6 +90,7 @@ function RecommendedLinksTab() {
                         <AccordionItem value={`course-${courseId}`} key={courseId}>
                             <AccordionTrigger className="text-xl font-semibold hover:no-underline">
                                 {getCourseName(courseId)}
+                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                             </AccordionTrigger>
                             <AccordionContent className="pt-2">
                                 <div className="space-y-3">

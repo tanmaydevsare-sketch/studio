@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, HelpCircle, MessageSquareQuote, Pilcrow, Hash } from 'lucide-react';
+import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, HelpCircle, MessageSquareQuote, Pilcrow, Hash, ChevronDown } from 'lucide-react';
 import type { Lesson, Module } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -152,6 +152,7 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                                     <AccordionItem value={`item-${module.id}`} key={module.id} className="border-b-0">
                                         <AccordionTrigger className="px-4 py-3 text-base font-semibold hover:no-underline bg-muted/50 border-y">
                                             {module.title}
+                                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                                         </AccordionTrigger>
                                         <AccordionContent>
                                             <ul className="space-y-1 p-2">

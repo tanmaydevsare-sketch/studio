@@ -208,6 +208,7 @@ export default function MyStudentsPage() {
                       <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleSendMessage(e, student.name)}><Mail className="h-4 w-4" /></Button>
                       <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleCopyLink(e, student.name)}><LinkIcon className="h-4 w-4" /></Button>
                   </div>
+                   <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                 </AccordionTrigger>
                 <AccordionContent>
                   <div className="p-4 bg-muted/20 rounded-b-lg space-y-4 ml-12 border-l-2 border-primary/20">

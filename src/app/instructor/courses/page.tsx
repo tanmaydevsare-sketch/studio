@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, Table as TableIcon, Edit, Users, BookCopy, HelpCircle } from 'lucide-react';
+import { PlusCircle, Wand2, BookOpen, LayoutGrid, List, Table as TableIcon, Edit, Users, BookCopy, HelpCircle, ChevronDown } from 'lucide-react';
 import { courses as initialCourses } from '@/lib/data';
 import type { Course } from '@/lib/types';
 import { CourseCard } from '@/components/course-card';
@@ -185,6 +185,7 @@ export default function MyCoursesPage() {
                                <Edit className="mr-2 h-4 w-4" /> Edit Course
                             </Button>
                         </div>
+                         <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                      </AccordionTrigger>
                      <AccordionContent>
                         {renderCourseDetails(course)}

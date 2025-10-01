@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
-import { Globe, Save, Upload, Link as LinkIcon, Twitter, Linkedin, Youtube, Paintbrush, PlusCircle, Trash2, Brush } from 'lucide-react';
+import { Globe, Save, Upload, Link as LinkIcon, Twitter, Linkedin, Youtube, Paintbrush, PlusCircle, Trash2, Brush, ChevronDown } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { TemplateModern } from '@/components/website-templates/template-modern';
@@ -147,6 +147,7 @@ export default function MyWebsitePage() {
                              <AccordionItem value="template" className="border-b-0">
                                 <AccordionTrigger className="p-4 hover:no-underline">
                                     <CardTitle className="flex items-center gap-2 text-base"><Paintbrush className="h-5 w-5" /> Select Template</CardTitle>
+                                    <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                                 </AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0">
                                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 gap-2">
@@ -172,7 +173,7 @@ export default function MyWebsitePage() {
                         </Card>
                          <Card>
                             <AccordionItem value="hero" className="border-b-0">
-                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">Hero Section</CardTitle></AccordionTrigger>
+                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">Hero Section</CardTitle><ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
                                     <div className="space-y-2">
                                         <Label htmlFor="heroHeadline">Headline</Label>
@@ -187,7 +188,7 @@ export default function MyWebsitePage() {
                         </Card>
                          <Card>
                             <AccordionItem value="about" className="border-b-0">
-                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">About Me & Branding</CardTitle></AccordionTrigger>
+                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">About Me & Branding</CardTitle><ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
                                      <div className="space-y-2">
                                         <Label htmlFor="instructorName">Your Name</Label>
@@ -223,7 +224,7 @@ export default function MyWebsitePage() {
                         
                         <Card>
                             <AccordionItem value="credibility" className="border-b-0">
-                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">Credibility</CardTitle></AccordionTrigger>
+                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">Credibility</CardTitle><ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
                                      <h4 className="font-semibold text-sm">Testimonials</h4>
                                     {websiteData.testimonials.map((t, index) => (
@@ -254,7 +255,7 @@ export default function MyWebsitePage() {
                         
                          <Card>
                             <AccordionItem value="content" className="border-b-0">
-                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">Content & Contact</CardTitle></AccordionTrigger>
+                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">Content & Contact</CardTitle><ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
                                      <h4 className="font-semibold text-sm">Featured Content</h4>
                                      {websiteData.featuredContent.map((f, index) => (

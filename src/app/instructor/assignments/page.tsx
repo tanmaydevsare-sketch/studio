@@ -9,8 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { PlusCircle, Edit, Users, Eye } from 'lucide-react';
 import { assignments as initialAssignments, courses, gradebookData } from '@/lib/data';
-import type { Assignment, StudentGrade } from '@/lib/types';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import type { Assignment, StudentGrade, Submission } from '@/lib/types';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { AssignmentEditor } from '@/components/assignment-editor';
 import { produce } from 'immer';
 import { format } from 'date-fns';
@@ -31,6 +31,7 @@ export default function AssignmentsPage() {
     const [assignments, setAssignments] = useState<Assignment[]>(initialAssignments);
     const [isEditorOpen, setIsEditorOpen] = useState(false);
     const [selectedAssignment, setSelectedAssignment] = useState<Assignment | null>(null);
+    const [gradingSubmission, setGradingSubmission] = useState<{ student: StudentGrade, assignment: Assignment, submission: Submission } | null>(null);
 
     const handleCreateNew = () => {
         setSelectedAssignment(null);
@@ -59,6 +60,10 @@ export default function AssignmentsPage() {
         const gradedCount = submissions.filter(s => s.status === 'graded').length;
         return { submittedCount, gradedCount, total: submissions.length };
     };
+
+    const handleGradeClick = (student: StudentGrade, assignment: Assignment, submission: Submission) => {
+        setGradingSubmission({ student, assignment, submission });
+    }
 
     return (
         <div className="space-y-8">
@@ -136,14 +141,11 @@ export default function AssignmentsPage() {
                                                                     {sub.status === 'graded' ? `${sub.grade}/${assignment.points}` : 'N/A'}
                                                                 </TableCell>
                                                                 <TableCell className="text-right">
-                                                                <Dialog>
                                                                     <DialogTrigger asChild>
-                                                                        <Button variant="outline" disabled={sub.status === 'pending'}>
+                                                                        <Button variant="outline" disabled={sub.status === 'pending'} onClick={() => handleGradeClick(student, assignment, sub)}>
                                                                             {sub.status === 'graded' ? 'Regrade' : 'Grade'}
                                                                         </Button>
                                                                     </DialogTrigger>
-                                                                    <GradingDialog student={student} assignment={assignment} submission={sub} />
-                                                                </Dialog>
                                                                 </TableCell>
                                                             </TableRow>
                                                         )
@@ -167,6 +169,16 @@ export default function AssignmentsPage() {
                         onClose={() => setIsEditorOpen(false)}
                    />
                 </DialogContent>
+            </Dialog>
+
+            <Dialog open={!!gradingSubmission} onOpenChange={(open) => !open && setGradingSubmission(null)}>
+                {gradingSubmission && (
+                    <GradingDialog 
+                        student={gradingSubmission.student} 
+                        assignment={gradingSubmission.assignment} 
+                        submission={gradingSubmission.submission} 
+                    />
+                )}
             </Dialog>
         </div>
     );

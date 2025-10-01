@@ -102,16 +102,6 @@ export default function InstructorDashboardPage() {
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Conversion Rate</CardTitle>
-                        <LineChartIcon className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">12.5%</div>
-                        <p className="text-xs text-muted-foreground">+2%</p>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Top Course</CardTitle>
                         <Star className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
@@ -140,6 +130,16 @@ export default function InstructorDashboardPage() {
                         <p className="text-xs text-muted-foreground">All attempts</p>
                     </CardContent>
                 </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Conversion Rate</CardTitle>
+                        <LineChartIcon className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">12.5%</div>
+                        <p className="text-xs text-muted-foreground">+2%</p>
+                    </CardContent>
+                </Card>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <Card className="lg:col-span-2">
@@ -147,8 +147,8 @@ export default function InstructorDashboardPage() {
                         <CardTitle>My Agenda</CardTitle>
                         <CardDescription>Your schedule for the upcoming week.</CardDescription>
                     </CardHeader>
-                    <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="md:col-span-1">
+                    <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="md:col-span-1 space-y-4">
                             <CalendarComponent
                                 mode="single"
                                 selected={date}
@@ -161,12 +161,26 @@ export default function InstructorDashboardPage() {
                                     hasEvent: 'bg-primary/20 rounded-full',
                                 }}
                             />
+                             <div>
+                                <h4 className="font-semibold mb-2 text-sm text-muted-foreground">Reminders</h4>
+                                <div className="space-y-2">
+                                  {upcomingClasses.slice(0, 2).map((item, i) => (
+                                      <div key={i} className="flex items-start gap-3 p-2 border rounded-md bg-muted/50">
+                                          <Video className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
+                                          <div>
+                                              <p className="font-semibold text-sm">{item.title}</p>
+                                              <p className="text-xs text-muted-foreground">{item.time}</p>
+                                          </div>
+                                      </div>
+                                  ))}
+                                </div>
+                            </div>
                         </div>
-                        <div className="md:col-span-2">
+                        <div className="md:col-span-1">
                             <h4 className="font-semibold mb-2 text-lg">
                                 {date ? format(date, 'EEEE, LLLL d') : 'Select a date'}
                             </h4>
-                            <ScrollArea className="h-48 border rounded-md p-4">
+                            <ScrollArea className="h-72 border rounded-md p-4">
                                     <div className="space-y-4 pr-2">
                                     {selectedDayEvents.length > 0 ? selectedDayEvents.map((event, i) => (
                                         <div key={i} className="flex items-start gap-4">
@@ -209,6 +223,25 @@ export default function InstructorDashboardPage() {
                                     </li>
                                 ))}
                             </ul>
+                        </CardContent>
+                    </Card>
+                     <h3 className="text-lg font-bold font-heading pt-2">Upcoming Classes</h3>
+                    <Card>
+                        <CardContent className="p-4">
+                            <ul className="space-y-3">
+                                {upcomingClasses.slice(0,2).map((item, i) => (
+                                    <li key={i} className="flex items-start gap-3">
+                                        <Video className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                                        <div>
+                                            <p className="font-semibold text-sm">{item.title}</p>
+                                            <p className="text-xs text-muted-foreground">{item.time}</p>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                            <Button className="w-full mt-4" asChild>
+                                <Link href="/instructor/live-classes">View all classes <ArrowRight className="ml-2 h-4 w-4"/></Link>
+                            </Button>
                         </CardContent>
                     </Card>
                     <Card>
@@ -315,3 +348,5 @@ export default function InstructorDashboardPage() {
     </div>
   );
 }
+
+    

@@ -28,7 +28,12 @@ export function AssignmentEditor({ assignment, onSave, onClose }: AssignmentEdit
     const [title, setTitle] = useState(assignment?.title || '');
     const [instructions, setInstructions] = useState(''); // Assignments don't have instructions yet, adding for future
     const [courseId, setCourseId] = useState(assignment?.courseId || '');
-    const [dueDate, setDueDate] = useState<Date | undefined>(assignment ? new Date(assignment.dueDate) : undefined);
+    
+    const initialDate = assignment?.dueDate ? new Date(assignment.dueDate) : undefined;
+    const [dueDate, setDueDate] = useState<Date | undefined>(
+        initialDate && !isNaN(initialDate.getTime()) ? initialDate : undefined
+    );
+    
     const [points, setPoints] = useState(assignment?.points || 100);
     const { toast } = useToast();
 

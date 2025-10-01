@@ -3,7 +3,7 @@
 
 import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy, Video, MessageSquare, DollarSign, Megaphone, MessagesSquare, CheckCircle } from 'lucide-react';
+import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy, Video, MessageSquare, DollarSign, Megaphone, MessagesSquare, CheckCircle, Calendar, History } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import {
@@ -34,7 +34,8 @@ export function AppHeader() {
     router.push('/');
   }
 
-  const isInstructor = currentRole === 'Instructor' || currentRole === 'Independent Instructor';
+  const isInstructor = currentRole === 'Instructor';
+  const isIndependentInstructor = currentRole === 'Independent Instructor';
   const isStudent = currentRole === 'Student';
 
   return (
@@ -52,23 +53,35 @@ export function AppHeader() {
       )}
       <div className="flex-1"></div>
       <div className="ml-auto flex items-center gap-2">
-        {isInstructor && <LiveClassActions />}
+        {(isInstructor || isIndependentInstructor) && <LiveClassActions />}
 
         {isStudent && (
           <>
-            <Button variant="ghost" size="icon" onClick={() => router.push('/student/live-classes')}>
-              <Video className="h-5 w-5" />
-              <span className="sr-only">Live Classes</span>
-            </Button>
-          </>
-        )}
-
-        {(isInstructor || isStudent) && (
-           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Video className="h-5 w-5" />
+                  <span className="sr-only">Live Classes</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Live Classes</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push('/student/live-classes')}>
+                  <Calendar className="mr-2 h-4 w-4" />
+                  Upcoming
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push('/student/live-classes?tab=past')}>
+                  <History className="mr-2 h-4 w-4" />
+                  Past Classes
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full relative">
-                  <MessageSquare className="h-5 w-5"/>
-                  {(isInstructor || isStudent) && (
+                  <MessageSquare className="h-5 w-5" />
+                  {(isInstructor || isStudent || isIndependentInstructor) && (
                     <>
                     <span className="absolute top-1 right-1 flex h-3 w-3">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
@@ -76,6 +89,34 @@ export function AppHeader() {
                     </span>
                     </>
                   )}
+                  <span className="sr-only">Messages</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Communication</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push('/student/communication')}>
+                  <MessagesSquare className="mr-2 h-4 w-4" />
+                  Direct Messages
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push('/student/communication')}>
+                  <Megaphone className="mr-2 h-4 w-4" />
+                  Announcements
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        )}
+
+        {(isInstructor || isIndependentInstructor) && (
+           <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full relative">
+                  <MessageSquare className="h-5 w-5"/>
+                  <span className="absolute top-1 right-1 flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-primary text-primary-foreground text-[10px] items-center justify-center">2</span>
+                  </span>
                   <span className="sr-only">Messages</span>
                 </Button>
             </DropdownMenuTrigger>

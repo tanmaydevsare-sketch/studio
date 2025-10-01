@@ -1,10 +1,10 @@
 
-
 'use client';
 
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -66,7 +66,10 @@ const renderJoinButton = (item: LiveClass) => {
     )
 }
 
-export default function LiveClassesPage() {
+function LiveClassesPageContent() {
+  const searchParams = useSearchParams();
+  const defaultTab = searchParams.get('tab') || 'upcoming';
+
   return (
     <div className="space-y-8">
       <div>
@@ -75,7 +78,7 @@ export default function LiveClassesPage() {
           Join your scheduled live classes and review past recordings.
         </p>
       </div>
-      <Tabs defaultValue="upcoming" className="w-full">
+      <Tabs defaultValue={defaultTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="upcoming">
                 <Calendar className="mr-2 h-4 w-4" />
@@ -157,4 +160,13 @@ export default function LiveClassesPage() {
       </Tabs>
     </div>
   );
+}
+
+
+export default function LiveClassesPage() {
+    return (
+        <React.Suspense fallback={<div>Loading...</div>}>
+            <LiveClassesPageContent />
+        </React.Suspense>
+    )
 }

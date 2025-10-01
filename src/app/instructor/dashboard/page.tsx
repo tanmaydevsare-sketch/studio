@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { addDays, format, isSameDay } from 'date-fns';
 import { DateRange } from 'react-day-picker';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
-import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Bar, BarChart as RechartsBarChart, Line, LineChart as RechartsLineChart, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
@@ -200,91 +200,87 @@ export default function InstructorDashboardPage() {
                 </Card>
             </div>
              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="lg:col-span-1 space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>My Agenda</CardTitle>
-                            <CardDescription>Your schedule for the upcoming week.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="grid grid-cols-1 gap-6">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <CalendarComponent
-                                    mode="single"
-                                    selected={date}
-                                    onSelect={setDate}
-                                    className="p-0 border rounded-md"
-                                    modifiers={{ hasEvent: scheduleEvents.map(event => event.date) }}
-                                    modifiersClassNames={{ hasEvent: 'bg-primary/20 rounded-full' }}
-                                />
-                                <div className="space-y-4">
-                                    <div>
-                                        <h4 className="font-semibold mb-2 text-base">
-                                            {date ? format(date, 'EEEE, LLLL d') : 'Select a date'}
-                                        </h4>
-                                        <ScrollArea className="h-24 border rounded-md p-2">
-                                            <div className="space-y-2 pr-2">
-                                                {selectedDayEvents.length > 0 ? selectedDayEvents.map((event, i) => (
-                                                    <div key={i} className="flex items-start gap-3">
-                                                        <div className="flex-shrink-0 mt-1">
-                                                            {event.type === 'class' ? <Video className="h-5 w-5 text-primary" /> : <Edit className="h-5 w-5 text-destructive" />}
-                                                        </div>
-                                                        <div>
-                                                            <p className="font-medium text-sm leading-tight">{event.title}</p>
-                                                            <Badge variant="secondary" className="mt-1 text-xs">{event.course}</Badge>
-                                                        </div>
+                <Card className="lg:col-span-1">
+                    <CardHeader>
+                        <CardTitle>My Agenda</CardTitle>
+                        <CardDescription>Your schedule for the upcoming week.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-1 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <CalendarComponent
+                                mode="single"
+                                selected={date}
+                                onSelect={setDate}
+                                className="p-0 border rounded-md"
+                                modifiers={{ hasEvent: scheduleEvents.map(event => event.date) }}
+                                modifiersClassNames={{ hasEvent: 'bg-primary/20 rounded-full' }}
+                            />
+                            <div className="space-y-4">
+                                <div>
+                                    <h4 className="font-semibold mb-2 text-base">
+                                        {date ? format(date, 'EEEE, LLLL d') : 'Select a date'}
+                                    </h4>
+                                    <ScrollArea className="h-24 border rounded-md p-2">
+                                        <div className="space-y-2 pr-2">
+                                            {selectedDayEvents.length > 0 ? selectedDayEvents.map((event, i) => (
+                                                <div key={i} className="flex items-start gap-3">
+                                                    <div className="flex-shrink-0 mt-1">
+                                                        {event.type === 'class' ? <Video className="h-5 w-5 text-primary" /> : <Edit className="h-5 w-5 text-destructive" />}
                                                     </div>
-                                                )) : (
-                                                    <p className="text-muted-foreground text-center text-sm pt-4">No events.</p>
-                                                )}
-                                            </div>
-                                        </ScrollArea>
-                                    </div>
-                                    <div>
-                                        <h4 className="font-semibold mb-2 text-base">Reminders</h4>
-                                        <ul className="space-y-2">
-                                            {upcomingClasses.slice(0, 2).map((item, i) => (
-                                                <li key={i} className="flex items-start gap-3 text-sm">
-                                                    <Video className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
                                                     <div>
-                                                        <p className="font-semibold">{item.title}</p>
-                                                        <p className="text-xs text-muted-foreground">{item.time}</p>
+                                                        <p className="font-medium text-sm leading-tight">{event.title}</p>
+                                                        <Badge variant="secondary" className="mt-1 text-xs">{event.course}</Badge>
                                                     </div>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
+                                                </div>
+                                            )) : (
+                                                <p className="text-muted-foreground text-center text-sm pt-4">No events.</p>
+                                            )}
+                                        </div>
+                                    </ScrollArea>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold mb-2 text-base">Reminders</h4>
+                                    <ul className="space-y-2">
+                                        {upcomingClasses.slice(0, 2).map((item, i) => (
+                                            <li key={i} className="flex items-start gap-3 text-sm">
+                                                <Video className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
+                                                <div>
+                                                    <p className="font-semibold">{item.title}</p>
+                                                    <p className="text-xs text-muted-foreground">{item.time}</p>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
                                 </div>
                             </div>
-                        </CardContent>
-                    </Card>
-                </div>
-                <div className="lg:col-span-1 space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Sales Analytics</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                             <ResponsiveContainer width="100%" height={200}>
-                                <RechartsLineChart data={salesData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" />
-                                    <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={12} />
-                                    <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={(value) => `$${value}`} />
-                                    <Tooltip content={<ChartTooltipContent />} />
-                                    <Line type="monotone" dataKey="sales" stroke="hsl(var(--primary))" dot={false} />
-                                </RechartsLineChart>
-                            </ResponsiveContainer>
-                             <ResponsiveContainer width="100%" height={200}>
-                                <RechartsBarChart data={trafficData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" />
-                                    <XAxis dataKey="source" tickLine={false} axisLine={false} fontSize={12} />
-                                    <YAxis tickLine={false} axisLine={false} fontSize={12} />
-                                    <Tooltip content={<ChartTooltipContent indicator="dot" />} />
-                                    <Bar dataKey="visitors" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                                </RechartsBarChart>
-                            </ResponsiveContainer>
-                        </CardContent>
-                    </Card>
-                </div>
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card className="lg:col-span-1">
+                    <CardHeader>
+                        <CardTitle>Sales Analytics</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <ChartContainer config={chartConfig} className="w-full h-[150px]">
+                             <RechartsLineChart data={salesData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={12} />
+                                <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={(value) => `$${value}`} />
+                                <Tooltip content={<ChartTooltipContent />} />
+                                <Line type="monotone" dataKey="sales" stroke="hsl(var(--primary))" dot={false} />
+                            </RechartsLineChart>
+                        </ChartContainer>
+                         <ChartContainer config={chartConfig} className="w-full h-[150px]">
+                            <RechartsBarChart data={trafficData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="source" tickLine={false} axisLine={false} fontSize={12} />
+                                <YAxis tickLine={false} axisLine={false} fontSize={12} />
+                                <Tooltip content={<ChartTooltipContent indicator="dot" />} />
+                                <Bar dataKey="visitors" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                            </RechartsBarChart>
+                        </ChartContainer>
+                    </CardContent>
+                </Card>
             </div>
         </div>
       ) : (

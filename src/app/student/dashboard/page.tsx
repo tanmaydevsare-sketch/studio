@@ -6,7 +6,7 @@ import { addDays, format, isSameDay } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, Book, CheckCircle, LineChart, Award, Download, Video, Edit, Clock, MessageSquare, Verified, CheckSquare } from 'lucide-react';
+import { ArrowRight, Book, CheckCircle, LineChart, Award, Download, Video, Edit, Clock, MessageSquare, Verified, CheckSquare, Calendar as CalendarIcon } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import Image from 'next/image';
@@ -14,6 +14,8 @@ import { courses, userProgress, gradebookData, assessments } from '@/lib/data';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+
 
 const today = new Date();
 
@@ -101,50 +103,59 @@ export default function StudentDashboardPage() {
       <div className="grid gap-8 lg:grid-cols-2">
          <Card>
             <CardHeader>
-                <CardTitle>My Agenda</CardTitle>
-                <CardDescription>Your schedule for the upcoming week.</CardDescription>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle>My Agenda</CardTitle>
+                        <CardDescription>Your schedule for the upcoming week.</CardDescription>
+                    </div>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button variant="outline">
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {date ? format(date, 'PPP') : <span>View Schedule</span>}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                            <CalendarComponent
+                                mode="single"
+                                selected={date}
+                                onSelect={setDate}
+                                initialFocus
+                                modifiers={{
+                                    hasEvent: scheduleEvents.map(event => event.date),
+                                }}
+                                modifiersClassNames={{
+                                    hasEvent: 'bg-primary/20 rounded-full',
+                                }}
+                            />
+                        </PopoverContent>
+                    </Popover>
+                </div>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="md:col-span-1">
-                     <CalendarComponent
-                        mode="single"
-                        selected={date}
-                        onSelect={setDate}
-                        className="p-0 border rounded-md"
-                        modifiers={{
-                            hasEvent: scheduleEvents.map(event => event.date),
-                        }}
-                        modifiersClassNames={{
-                            hasEvent: 'bg-primary/20 rounded-full',
-                        }}
-                    />
-                </div>
-                 <div className="md:col-span-2">
-                     <h4 className="font-semibold mb-2 text-lg">
-                        {date ? format(date, 'EEEE, LLLL d') : 'Select a date'}
-                    </h4>
-                    <ScrollArea className="h-48 border rounded-md p-4">
-                            <div className="space-y-4 pr-2">
-                            {selectedDayEvents.length > 0 ? selectedDayEvents.map((event, i) => (
-                                <div key={i} className="flex items-start gap-4">
-                                    <div className="flex-shrink-0 mt-1">
-                                        {event.type === 'class' ? <Video className="h-5 w-5 text-primary" /> : <Edit className="h-5 w-5 text-destructive" />}
-                                    </div>
-                                    <div>
-                                        <p className="font-medium text-sm">{event.title}</p>
-                                        <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                                            <Clock className="h-3 w-3"/>
-                                            {event.time}
-                                        </p>
-                                        <Badge variant="secondary" className="mt-1 text-xs">{event.course}</Badge>
-                                    </div>
+            <CardContent>
+                <ScrollArea className="h-48 border rounded-md p-4">
+                        <div className="space-y-4 pr-2">
+                        {selectedDayEvents.length > 0 ? selectedDayEvents.map((event, i) => (
+                            <div key={i} className="flex items-start gap-4">
+                                <div className="flex-shrink-0 mt-1">
+                                    {event.type === 'class' ? <Video className="h-5 w-5 text-primary" /> : <Edit className="h-5 w-5 text-destructive" />}
                                 </div>
-                            )) : (
-                                <p className="text-muted-foreground text-center text-sm pt-8">No events for this day.</p>
-                            )}
+                                <div>
+                                    <p className="font-medium text-sm">{event.title}</p>
+                                    <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                                        <Clock className="h-3 w-3"/>
+                                        {event.time}
+                                    </p>
+                                    <Badge variant="secondary" className="mt-1 text-xs">{event.course}</Badge>
+                                </div>
                             </div>
-                    </ScrollArea>
-                </div>
+                        )) : (
+                            <div className="text-center py-8">
+                                <p className="text-muted-foreground text-sm">No events for {date ? format(date, 'LLLL d') : 'this day'}.</p>
+                            </div>
+                        )}
+                        </div>
+                </ScrollArea>
             </CardContent>
          </Card>
 

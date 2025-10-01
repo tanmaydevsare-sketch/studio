@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, HelpCircle, MessageSquareQuote, Pilcrow, Hash } from 'lucide-react';
 import type { Lesson, Module } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: PlayCircle,
@@ -75,7 +76,7 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                     </div>
                 );
             case 'text':
-                return <div dangerouslySetInnerHTML={{ __html: lesson.content?.text || 'This is the text content for the lesson. It would contain detailed explanations, code snippets, and examples to help you understand the topic better. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.' }} />;
+                return <div className="prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: lesson.content?.text || 'This is the text content for the lesson. It would contain detailed explanations, code snippets, and examples to help you understand the topic better. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.' }} />;
             case 'quiz':
             case 'roleplay':
             case 'flashcard':
@@ -95,68 +96,86 @@ export default function LessonPage({ params }: { params: { courseId: string, les
 
     return (
         <div className="flex flex-col lg:flex-row gap-8 h-full">
-            <div className="flex-1 lg:max-w-[70%]">
-                <div className="space-y-4">
-                     <Link href={`/courses/${course.id}`} className="text-sm text-primary hover:underline flex items-center gap-1">
-                        <ArrowLeft className="h-4 w-4" />
-                        Back to {course.title}
-                    </Link>
-                    <h1 className="text-3xl md:text-4xl font-bold font-heading">{lesson.title}</h1>
-                    <div className="prose dark:prose-invert max-w-none">
+            <div className="flex-1 lg:max-w-[calc(100%-24rem)] xl:max-w-[calc(100%-28rem)]">
+                <div className="space-y-6">
+                    <div className="p-4 bg-background rounded-lg shadow-sm">
                         {renderLessonContent()}
                     </div>
+                    
+                    <div className="p-4 bg-background rounded-lg shadow-sm">
+                        <h1 className="text-2xl md:text-3xl font-bold font-heading">{lesson.title}</h1>
+                        <div className="mt-4 prose dark:prose-invert max-w-none">
+                           <p>A more detailed description for the lesson would appear here, providing context, objectives, and supplementary information.</p>
+                        </div>
+                    </div>
+                    
                     <div className="flex justify-between items-center mt-8 pt-4 border-t">
                         {prev ? (
-                            <Button asChild variant="outline">
+                            <Button asChild variant="outline" size="lg">
                                 <Link href={`/courses/${course.id}/lessons/${prev.lesson.id}`}>
                                     <ArrowLeft className="h-4 w-4 mr-2" />
                                     Previous
                                 </Link>
                             </Button>
                         ) : <div />}
-                        <Button>
-                            <CheckCircle className="h-4 w-4 mr-2" />
-                            Mark as Complete
-                        </Button>
                          {next ? (
-                            <Button asChild variant="outline">
+                            <Button asChild size="lg">
                                 <Link href={`/courses/${course.id}/lessons/${next.lesson.id}`}>
-                                    Next
+                                    Next Lesson
                                     <ArrowRight className="h-4 w-4 ml-2" />
                                 </Link>
                             </Button>
-                        ) : <div />}
+                        ) : (
+                             <Button size="lg">
+                                <CheckCircle className="h-4 w-4 mr-2" />
+                                Complete Course
+                            </Button>
+                        )}
                     </div>
                 </div>
             </div>
-            <aside className="w-full lg:w-[30%] lg:max-w-xs">
+            <aside className="w-full lg:w-96 xl:w-[28rem]">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Course Lessons</CardTitle>
+                        <CardTitle>{course.title}</CardTitle>
+                        <CardDescription>
+                            <Link href={`/courses/${course.id}`} className="text-sm text-primary hover:underline flex items-center gap-1">
+                                <ArrowLeft className="h-4 w-4" />
+                                Back to Course Home
+                            </Link>
+                        </CardDescription>
                     </CardHeader>
                     <CardContent className="p-0">
-                        <ScrollArea className="h-[60vh]">
-                            <ul className="p-2 space-y-1">
-                                {course.modules.map(module => (
-                                    <li key={module.id}>
-                                        <h4 className="font-semibold px-2 py-1 text-muted-foreground text-sm">{module.title}</h4>
-                                        <ul className="space-y-1">
-                                            {module.lessons.map(l => {
-                                                const Icon = lessonTypeIcons[l.type] || FileText;
-                                                const isActive = l.id === params.lessonId;
-                                                return (
-                                                    <li key={l.id}>
-                                                        <Link href={`/courses/${course.id}/lessons/${l.id}`} className={`flex items-center gap-3 p-2 rounded-md transition-colors ${isActive ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-accent/50'}`}>
-                                                            <Icon className="h-5 w-5 flex-shrink-0"/>
-                                                            <span className="text-sm truncate">{l.title}</span>
-                                                        </Link>
-                                                    </li>
-                                                )
-                                            })}
-                                        </ul>
-                                    </li>
+                        <ScrollArea className="h-[70vh]">
+                           <Accordion type="multiple" defaultValue={course.modules.map(m => `item-${m.id}`)} className="w-full">
+                                {course.modules.map((module) => (
+                                    <AccordionItem value={`item-${module.id}`} key={module.id} className="border-b-0">
+                                        <AccordionTrigger className="px-4 py-3 text-base font-semibold hover:no-underline bg-muted/50 border-y">
+                                            {module.title}
+                                        </AccordionTrigger>
+                                        <AccordionContent>
+                                            <ul className="space-y-1 p-2">
+                                                {module.lessons.map(l => {
+                                                    const Icon = lessonTypeIcons[l.type] || FileText;
+                                                    const isActive = l.id === params.lessonId;
+                                                    return (
+                                                        <li key={l.id}>
+                                                            <Link href={`/courses/${course.id}/lessons/${l.id}`} className={`flex items-start gap-3 p-3 rounded-md transition-colors ${isActive ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-accent/50'}`}>
+                                                                <Icon className="h-5 w-5 mt-0.5 flex-shrink-0"/>
+                                                                <div className="flex-1">
+                                                                    <span className="text-sm">{l.title}</span>
+                                                                    <p className="text-xs text-muted-foreground">{l.duration} min</p>
+                                                                </div>
+                                                                 {isActive && <CheckCircle className="h-5 w-5 text-primary" />}
+                                                            </Link>
+                                                        </li>
+                                                    )
+                                                })}
+                                            </ul>
+                                        </AccordionContent>
+                                    </AccordionItem>
                                 ))}
-                            </ul>
+                            </Accordion>
                         </ScrollArea>
                     </CardContent>
                 </Card>

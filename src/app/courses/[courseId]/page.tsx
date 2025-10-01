@@ -33,6 +33,7 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
     }
 
     const totalLessons = course.modules.reduce((acc, module) => acc + module.lessons.length, 0);
+    const firstLessonId = course.modules[0]?.lessons[0]?.id;
 
     return (
         <div className="max-w-4xl mx-auto">
@@ -46,8 +47,8 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
                     <div className="relative aspect-video rounded-lg overflow-hidden shadow-lg">
                         <Image src={course.imageUrl} alt={course.title} fill className="object-cover" data-ai-hint={course.imageHint} />
                     </div>
-                     <Button asChild size="lg" className="w-full mt-4">
-                        <Link href={`/courses/${course.id}/lessons/${course.modules[0]?.lessons[0]?.id || ''}`}>
+                     <Button asChild size="lg" className="w-full mt-4" disabled={!firstLessonId}>
+                        <Link href={`/courses/${course.id}/lessons/${firstLessonId || ''}`}>
                             Start Learning
                         </Link>
                     </Button>
@@ -56,7 +57,7 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
 
             <div className="mt-12">
                 <h2 className="text-2xl font-bold font-heading mb-4">Course Content</h2>
-                <Accordion type="single" collapsible className="w-full" defaultValue={`item-${course.modules[0]?.id}`}>
+                <Accordion type="multiple" collapsible className="w-full" defaultValue={course.modules.map(m => `item-${m.id}`)}>
                     {course.modules.map((module) => (
                         <AccordionItem value={`item-${module.id}`} key={module.id}>
                             <AccordionTrigger className="text-lg font-semibold hover:no-underline">

@@ -156,8 +156,8 @@ export default function InstructorDashboardPage() {
                 </Card>
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-1">
-                 <Card>
+            <div className="grid gap-8 lg:grid-cols-2">
+                <Card>
                     <CardHeader>
                         <CardTitle>My Agenda</CardTitle>
                         <CardDescription>Your schedule for the upcoming week.</CardDescription>
@@ -205,62 +205,59 @@ export default function InstructorDashboardPage() {
                         </div>
                     </CardContent>
                 </Card>
-
-                <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
-                    <div className="lg:col-span-2">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Student Leaderboard</CardTitle>
-                                <CardDescription>Top performers in "Introduction to Web Development".</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead className="w-[50px]">Rank</TableHead>
-                                            <TableHead>Student</TableHead>
-                                            <TableHead>Progress</TableHead>
-                                            <TableHead className="text-right">Score</TableHead>
+                <div className="space-y-8">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Student Leaderboard</CardTitle>
+                            <CardDescription>Top performers in "Introduction to Web Development".</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="w-[50px]">Rank</TableHead>
+                                        <TableHead>Student</TableHead>
+                                        <TableHead>Progress</TableHead>
+                                        <TableHead className="text-right">Score</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {leaderboardData.map(student => (
+                                        <TableRow key={student.rank}>
+                                            <TableCell className="font-bold">{student.rank}</TableCell>
+                                            <TableCell>
+                                                <div className="flex items-center gap-3">
+                                                    <Avatar className="h-8 w-8">
+                                                        <AvatarImage src={student.avatar} />
+                                                        <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                                                    </Avatar>
+                                                    <span>{student.name}</span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Progress value={student.progress} className="h-2"/>
+                                            </TableCell>
+                                            <TableCell className="text-right font-medium">{student.score}%</TableCell>
                                         </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {leaderboardData.map(student => (
-                                            <TableRow key={student.rank}>
-                                                <TableCell className="font-bold">{student.rank}</TableCell>
-                                                <TableCell>
-                                                    <div className="flex items-center gap-3">
-                                                        <Avatar className="h-8 w-8">
-                                                            <AvatarImage src={student.avatar} />
-                                                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-                                                        </Avatar>
-                                                        <span>{student.name}</span>
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <Progress value={student.progress} className="h-2"/>
-                                                </TableCell>
-                                                <TableCell className="text-right font-medium">{student.score}%</TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </CardContent>
-                        </Card>
-                    </div>
-                    <div className="lg:col-span-1 space-y-8">
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                    <div className="grid grid-cols-2 gap-8">
                         <Card>
                             <CardHeader>
-                                <CardTitle className="flex items-center gap-2 text-lg">
+                                <CardTitle className="flex items-center gap-2 text-base">
                                 <Eye className="h-5 w-5" />
-                                Most Viewed Lessons
+                                Most Viewed
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <ul className="space-y-3">
-                                {contentEngagementData.mostViewed.map(lesson => (
+                                <ul className="space-y-2">
+                                {contentEngagementData.mostViewed.slice(0, 2).map(lesson => (
                                     <li key={lesson.title}>
-                                        <p className="font-medium">{lesson.title}</p>
-                                        <p className="text-sm text-muted-foreground">{lesson.views} views</p>
+                                        <p className="font-medium text-sm">{lesson.title}</p>
+                                        <p className="text-xs text-muted-foreground">{lesson.views} views</p>
                                     </li>
                                 ))}
                                 </ul>
@@ -268,17 +265,17 @@ export default function InstructorDashboardPage() {
                         </Card>
                         <Card>
                             <CardHeader>
-                                <CardTitle className="flex items-center gap-2 text-lg">
+                                <CardTitle className="flex items-center gap-2 text-base">
                                 <Edit className="h-5 w-5" />
-                                Quiz/Assignment Analysis
+                                Quiz Analysis
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <ul className="space-y-3">
-                                {contentEngagementData.quizAnalysis.map(quiz => (
+                                <ul className="space-y-2">
+                                {contentEngagementData.quizAnalysis.slice(0,2).map(quiz => (
                                     <li key={quiz.title}>
-                                        <p className="font-medium">{quiz.title}</p>
-                                        <p className="text-sm text-muted-foreground">Average Score: {quiz.avgScore}%</p>
+                                        <p className="font-medium text-sm">{quiz.title}</p>
+                                        <p className="text-xs text-muted-foreground">Avg. Score: {quiz.avgScore}%</p>
                                     </li>
                                 ))}
                                 </ul>

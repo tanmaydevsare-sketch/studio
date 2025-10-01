@@ -6,7 +6,7 @@ import { addDays, format, isSameDay } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, Book, CheckCircle, LineChart, Award, Download, Video, Edit, Clock } from 'lucide-react';
+import { ArrowRight, Book, CheckCircle, LineChart, Award, Download, Video, Edit, Clock, MessageSquare } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import Image from 'next/image';
@@ -90,105 +90,19 @@ export default function StudentDashboardPage() {
         ))}
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-8">
-             <Card>
-                <CardHeader>
-                    <CardTitle>My Learning</CardTitle>
-                    <CardDescription>An overview of your enrolled courses and performance.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                     <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Course</TableHead>
-                                <TableHead className="w-[200px]">Progress</TableHead>
-                                <TableHead className="text-center">Score</TableHead>
-                                <TableHead className="text-center">Grade</TableHead>
-                                 <TableHead className="text-right">Action</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {studentProgressData.map(p => (
-                                p &&
-                                <TableRow key={p.courseId}>
-                                    <TableCell className="font-medium">{p.courseName}</TableCell>
-                                    <TableCell>
-                                        <div className="flex items-center gap-3">
-                                            <Progress value={p.progress} className="h-2 flex-1" />
-                                            <span className="text-xs font-semibold">{p.progress}%</span>
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="text-center font-medium">{p.score}%</TableCell>
-                                    <TableCell className="text-center font-bold">{p.grade}</TableCell>
-                                    <TableCell className="text-right">
-                                        <Button asChild variant="outline" size="sm">
-                                            <Link href={`/courses/${p.courseId}`}>Continue Learning</Link>
-                                        </Button>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                     {studentProgressData.length === 0 && (
-                        <div className="text-center py-12">
-                            <h3 className="text-xl font-semibold">You're not enrolled in any courses yet.</h3>
-                            <p className="mt-2 text-sm text-muted-foreground">
-                                Explore our course catalog to get started.
-                            </p>
-                            <Button asChild className="mt-4">
-                                <Link href="/courses">
-                                    Browse Courses <ArrowRight className="ml-2 h-4 w-4" />
-                                </Link>
-                            </Button>
-                        </div>
-                     )}
-                </CardContent>
-            </Card>
-
-             <Card>
-                <CardHeader>
-                    <CardTitle>My Certificates</CardTitle>
-                    <CardDescription>Download the certificates you've earned upon course completion.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    {certificates.length > 0 ? (
-                        <div className="grid gap-6 md:grid-cols-2">
-                            {certificates.map(cert => (
-                                <div key={cert.courseName} className="border rounded-lg overflow-hidden group">
-                                <div className="relative aspect-video bg-muted">
-                                        <Image src={cert.imageUrl} alt={cert.courseName} fill className="object-cover" data-ai-hint="modern certificate" />
-                                </div>
-                                <div className="p-4 space-y-1">
-                                    <h3 className="font-semibold">{cert.courseName}</h3>
-                                    <p className="text-sm text-muted-foreground">Issued: {cert.date}</p>
-                                    <Button variant="outline" size="sm" className="w-full mt-2">
-                                        <Download className="mr-2 h-4 w-4"/>
-                                        Download
-                                        </Button>
-                                </div>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-center py-10 text-muted-foreground">No certificates earned yet.</p>
-                    )}
-                </CardContent>
-             </Card>
-        </div>
-
-        <div className="lg:col-span-1 space-y-8">
-            <Card>
-                <CardHeader>
-                    <CardTitle>My Agenda</CardTitle>
-                    <CardDescription>Your schedule for the week.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <CalendarComponent
+      <div className="grid gap-8 lg:grid-cols-1">
+         <Card>
+            <CardHeader>
+                <CardTitle>My Agenda</CardTitle>
+                <CardDescription>Your schedule for the upcoming week.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="md:col-span-1">
+                     <CalendarComponent
                         mode="single"
                         selected={date}
                         onSelect={setDate}
-                        className="p-0"
+                        className="p-0 border rounded-md"
                         modifiers={{
                             hasEvent: scheduleEvents.map(event => event.date),
                         }}
@@ -196,35 +110,89 @@ export default function StudentDashboardPage() {
                             hasEvent: 'bg-primary/20 rounded-full',
                         }}
                     />
-                    <div className="mt-4 border-t pt-4">
-                         <h4 className="font-semibold mb-2">
-                            {date ? format(date, 'EEEE, LLLL d') : 'Select a date'}
-                        </h4>
-                        <ScrollArea className="h-48">
-                             <div className="space-y-4 pr-2">
-                                {selectedDayEvents.length > 0 ? selectedDayEvents.map((event, i) => (
-                                    <div key={i} className="flex items-start gap-4">
-                                        <div className="flex-shrink-0 mt-1">
-                                            {event.type === 'class' ? <Video className="h-5 w-5 text-primary" /> : <Edit className="h-5 w-5 text-destructive" />}
-                                        </div>
-                                        <div>
-                                            <p className="font-medium text-sm">{event.title}</p>
-                                            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                                                <Clock className="h-3 w-3"/>
-                                                {event.time}
-                                            </p>
-                                            <Badge variant="secondary" className="mt-1 text-xs">{event.course}</Badge>
-                                        </div>
+                </div>
+                 <div className="md:col-span-2">
+                     <h4 className="font-semibold mb-2 text-lg">
+                        {date ? format(date, 'EEEE, LLLL d') : 'Select a date'}
+                    </h4>
+                    <ScrollArea className="h-48 border rounded-md p-4">
+                            <div className="space-y-4 pr-2">
+                            {selectedDayEvents.length > 0 ? selectedDayEvents.map((event, i) => (
+                                <div key={i} className="flex items-start gap-4">
+                                    <div className="flex-shrink-0 mt-1">
+                                        {event.type === 'class' ? <Video className="h-5 w-5 text-primary" /> : <Edit className="h-5 w-5 text-destructive" />}
                                     </div>
-                                )) : (
-                                    <p className="text-muted-foreground text-center text-sm pt-8">No events for this day.</p>
-                                )}
-                             </div>
-                        </ScrollArea>
+                                    <div>
+                                        <p className="font-medium text-sm">{event.title}</p>
+                                        <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                                            <Clock className="h-3 w-3"/>
+                                            {event.time}
+                                        </p>
+                                        <Badge variant="secondary" className="mt-1 text-xs">{event.course}</Badge>
+                                    </div>
+                                </div>
+                            )) : (
+                                <p className="text-muted-foreground text-center text-sm pt-8">No events for this day.</p>
+                            )}
+                            </div>
+                    </ScrollArea>
+                </div>
+            </CardContent>
+         </Card>
+
+         <Card>
+            <CardHeader>
+                <CardTitle>My Progress</CardTitle>
+                <CardDescription>An overview of your enrolled courses and performance.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                    <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Course</TableHead>
+                            <TableHead className="w-[200px]">Progress</TableHead>
+                            <TableHead className="text-center">Score</TableHead>
+                            <TableHead className="text-center">Grade</TableHead>
+                                <TableHead className="text-right">Action</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {studentProgressData.map(p => (
+                            p &&
+                            <TableRow key={p.courseId}>
+                                <TableCell className="font-medium">{p.courseName}</TableCell>
+                                <TableCell>
+                                    <div className="flex items-center gap-3">
+                                        <Progress value={p.progress} className="h-2 flex-1" />
+                                        <span className="text-xs font-semibold">{p.progress}%</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell className="text-center font-medium">{p.score}%</TableCell>
+                                <TableCell className="text-center font-bold">{p.grade}</TableCell>
+                                <TableCell className="text-right">
+                                    <Button asChild variant="outline" size="sm">
+                                        <Link href={`/courses/${p.courseId}`}>Continue Learning</Link>
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+                    {studentProgressData.length === 0 && (
+                    <div className="text-center py-12">
+                        <h3 className="text-xl font-semibold">You're not enrolled in any courses yet.</h3>
+                        <p className="mt-2 text-sm text-muted-foreground">
+                            Explore our course catalog to get started.
+                        </p>
+                        <Button asChild className="mt-4">
+                            <Link href="/courses">
+                                Browse Courses <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
                     </div>
-                </CardContent>
-            </Card>
-        </div>
+                    )}
+            </CardContent>
+        </Card>
       </div>
     </div>
   );

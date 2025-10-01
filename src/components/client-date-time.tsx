@@ -14,7 +14,12 @@ export function ClientDateTime({ date, formatString }: ClientDateTimeProps) {
 
     useEffect(() => {
         // This code runs only on the client, after hydration
-        setFormattedDate(format(new Date(date), formatString));
+        try {
+            setFormattedDate(format(new Date(date), formatString));
+        } catch (error) {
+            // Fallback for invalid dates
+            setFormattedDate('Invalid Date');
+        }
     }, [date, formatString]);
 
     if (!formattedDate) {

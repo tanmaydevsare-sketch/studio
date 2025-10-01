@@ -12,7 +12,7 @@ import { addDays, format, isSameDay } from 'date-fns';
 import { DateRange } from 'react-day-picker';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { Bar, BarChart as RechartsBarChart, Line, LineChart as RechartsLineChart, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { Bar, BarChart as RechartsBarChart, Line, LineChart as RechartsLineChart, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 
@@ -168,9 +168,65 @@ export default function InstructorDashboardPage() {
                     </CardContent>
                 </Card>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="lg:col-span-1 space-y-6">
                     <Card>
+                        <CardHeader>
+                            <CardTitle>My Agenda</CardTitle>
+                            <CardDescription>Your schedule for the upcoming week.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="grid grid-cols-1 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <CalendarComponent
+                                    mode="single"
+                                    selected={date}
+                                    onSelect={setDate}
+                                    className="p-0 border rounded-md"
+                                    modifiers={{ hasEvent: scheduleEvents.map(event => event.date) }}
+                                    modifiersClassNames={{ hasEvent: 'bg-primary/20 rounded-full' }}
+                                />
+                                <div className="space-y-4">
+                                    <div>
+                                        <h4 className="font-semibold mb-2 text-base">
+                                            {date ? format(date, 'EEEE, LLLL d') : 'Select a date'}
+                                        </h4>
+                                        <ScrollArea className="h-24 border rounded-md p-2">
+                                            <div className="space-y-2 pr-2">
+                                                {selectedDayEvents.length > 0 ? selectedDayEvents.map((event, i) => (
+                                                    <div key={i} className="flex items-start gap-3">
+                                                        <div className="flex-shrink-0 mt-1">
+                                                            {event.type === 'class' ? <Video className="h-5 w-5 text-primary" /> : <Edit className="h-5 w-5 text-destructive" />}
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-medium text-sm leading-tight">{event.title}</p>
+                                                            <Badge variant="secondary" className="mt-1 text-xs">{event.course}</Badge>
+                                                        </div>
+                                                    </div>
+                                                )) : (
+                                                    <p className="text-muted-foreground text-center text-sm pt-4">No events.</p>
+                                                )}
+                                            </div>
+                                        </ScrollArea>
+                                    </div>
+                                    <div>
+                                        <h4 className="font-semibold mb-2 text-base">Reminders</h4>
+                                        <ul className="space-y-2">
+                                            {upcomingClasses.slice(0, 2).map((item, i) => (
+                                                <li key={i} className="flex items-start gap-3 text-sm">
+                                                    <Video className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
+                                                    <div>
+                                                        <p className="font-semibold">{item.title}</p>
+                                                        <p className="text-xs text-muted-foreground">{item.time}</p>
+                                                    </div>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                     <Card>
                         <CardHeader className="flex-row justify-between items-center pb-2">
                             <CardTitle className="text-base">Your Courses</CardTitle>
                             <Button asChild variant="link" size="sm">
@@ -179,7 +235,7 @@ export default function InstructorDashboardPage() {
                         </CardHeader>
                         <CardContent className="p-4 pt-0">
                             <ul className="space-y-3">
-                                {recentCourses.slice(0,2).map(course => (
+                                {recentCourses.map(course => (
                                     <li key={course.id} className="flex items-center justify-between text-sm">
                                         <span className="font-medium truncate">{course.title}</span>
                                         <Button variant="outline" size="sm" asChild>
@@ -190,7 +246,48 @@ export default function InstructorDashboardPage() {
                             </ul>
                         </CardContent>
                     </Card>
-                    <Card>
+                </div>
+                <div className="lg:col-span-1 space-y-6">
+                    <div className="grid grid-cols-3 gap-4">
+                        <Card>
+                            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Total Revenue</CardTitle></CardHeader>
+                            <CardContent><div className="text-2xl font-bold">$12,408</div></CardContent>
+                        </Card>
+                         <Card>
+                            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Enrollments</CardTitle></CardHeader>
+                            <CardContent><div className="text-2xl font-bold">+2,350</div></CardContent>
+                        </Card>
+                         <Card>
+                            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Exams Sold</CardTitle></CardHeader>
+                            <CardContent><div className="text-2xl font-bold">78</div></CardContent>
+                        </Card>
+                    </div>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Sales Analytics</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <ChartContainer config={chartConfig} className="w-full h-[200px]">
+                                 <RechartsLineChart data={salesData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                                    <CartesianGrid strokeDasharray="3 3" />
+                                    <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={12} />
+                                    <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={(value) => `$${value}`} />
+                                    <Tooltip content={<ChartTooltipContent />} />
+                                    <Line type="monotone" dataKey="sales" stroke="hsl(var(--primary))" dot={false} />
+                                </RechartsLineChart>
+                            </ChartContainer>
+                             <ChartContainer config={chartConfig} className="w-full h-[200px]">
+                                <RechartsBarChart data={trafficData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                                    <CartesianGrid strokeDasharray="3 3" />
+                                    <XAxis dataKey="source" tickLine={false} axisLine={false} fontSize={12} />
+                                    <YAxis tickLine={false} axisLine={false} fontSize={12} />
+                                    <Tooltip content={<ChartTooltipContent indicator="dot" />} />
+                                    <Bar dataKey="visitors" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                                </RechartsBarChart>
+                            </ChartContainer>
+                        </CardContent>
+                    </Card>
+                     <Card>
                         <CardHeader className="pb-2">
                             <CardTitle className="text-base">Certificate Management</CardTitle>
                         </CardHeader>
@@ -202,95 +299,6 @@ export default function InstructorDashboardPage() {
                                     Design Certificates
                                 </Link>
                             </Button>
-                        </CardContent>
-                    </Card>
-                </div>
-                <Card className="lg:col-span-1">
-                    <CardHeader>
-                        <CardTitle>My Agenda</CardTitle>
-                        <CardDescription>Your schedule for the upcoming week.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="grid grid-cols-1 gap-6">
-                        <div>
-                             <CalendarComponent
-                                mode="single"
-                                selected={date}
-                                onSelect={setDate}
-                                className="p-0 border rounded-md"
-                                modifiers={{
-                                    hasEvent: scheduleEvents.map(event => event.date),
-                                }}
-                                modifiersClassNames={{
-                                    hasEvent: 'bg-primary/20 rounded-full',
-                                }}
-                            />
-                        </div>
-                        <div>
-                            <h4 className="font-semibold mb-2 text-base">
-                                {date ? format(date, 'EEEE, LLLL d') : 'Select a date'}
-                            </h4>
-                            <ScrollArea className="h-48 border rounded-md p-4">
-                                    <div className="space-y-4 pr-2">
-                                    {selectedDayEvents.length > 0 ? selectedDayEvents.map((event, i) => (
-                                        <div key={i} className="flex items-start gap-4">
-                                            <div className="flex-shrink-0 mt-1">
-                                                {event.type === 'class' ? <Video className="h-5 w-5 text-primary" /> : <Edit className="h-5 w-5 text-destructive" />}
-                                            </div>
-                                            <div>
-                                                <p className="font-medium text-sm">{event.title}</p>
-                                                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                                                    <Clock className="h-3 w-3"/>
-                                                    {event.time}
-                                                </p>
-                                                <Badge variant="secondary" className="mt-1 text-xs">{event.course}</Badge>
-                                            </div>
-                                        </div>
-                                    )) : (
-                                        <p className="text-muted-foreground text-center text-sm pt-8">No events for this day.</p>
-                                    )}
-                                    </div>
-                            </ScrollArea>
-                        </div>
-                        <div>
-                            <h4 className="font-semibold mb-2 text-base">Reminders</h4>
-                            <ul className="space-y-3">
-                            {upcomingClasses.slice(0,2).map((item, i) => (
-                                <li key={i} className="flex items-start gap-3">
-                                    <Video className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
-                                    <div>
-                                        <p className="font-semibold text-sm">{item.title}</p>
-                                        <p className="text-xs text-muted-foreground">{item.time}</p>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                        </div>
-                    </CardContent>
-                </Card>
-                <div className="lg:col-span-1 space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Sales Analytics</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <ChartContainer config={chartConfig} className="w-full h-[150px]">
-                                 <RechartsLineChart data={salesData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" />
-                                    <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={12} />
-                                    <YAxis tickLine={false} axisLine={false} fontSize={12} />
-                                    <Tooltip content={<ChartTooltipContent />} />
-                                    <Line type="monotone" dataKey="sales" stroke="hsl(var(--primary))" dot={false} />
-                                </RechartsLineChart>
-                            </ChartContainer>
-                             <ChartContainer config={chartConfig} className="w-full h-[150px]">
-                                <RechartsBarChart data={trafficData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" />
-                                    <XAxis dataKey="source" tickLine={false} axisLine={false} fontSize={12} />
-                                    <YAxis tickLine={false} axisLine={false} fontSize={12} />
-                                    <Tooltip content={<ChartTooltipContent indicator="dot" />} />
-                                    <Bar dataKey="visitors" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                                </RechartsBarChart>
-                            </ChartContainer>
                         </CardContent>
                     </Card>
                 </div>
@@ -383,3 +391,6 @@ export default function InstructorDashboardPage() {
     </div>
   );
 }
+
+
+    

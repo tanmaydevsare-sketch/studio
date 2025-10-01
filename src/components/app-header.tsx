@@ -53,7 +53,7 @@ export function AppHeader() {
       <div className="ml-auto flex items-center gap-2">
         {isInstructor && <LiveClassActions />}
 
-        {currentRole === 'Independent Instructor' && (
+        {isInstructor && (
            <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full relative">
@@ -68,11 +68,11 @@ export function AppHeader() {
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Communication</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push('/independent-instructor/communication')}>
+                <DropdownMenuItem onClick={() => router.push('/instructor/communication')}>
                   <MessagesSquare className="mr-2 h-4 w-4" />
                   Direct Messages
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push('/independent-instructor/communication')}>
+                <DropdownMenuItem onClick={() => router.push('/instructor/communication')}>
                   <Megaphone className="mr-2 h-4 w-4" />
                   Announcements
                 </DropdownMenuItem>

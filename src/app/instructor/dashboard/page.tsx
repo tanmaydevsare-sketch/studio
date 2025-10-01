@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Calendar, HelpCircle, Users, Video, DollarSign, Star, Download, Calendar as CalendarIcon, LineChart as LineChartIcon, Award, Verified, CheckSquare, Edit, Clock, Globe, Megaphone } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, HelpCircle, Users, Video, DollarSign, Star, Download, Calendar as CalendarIcon, LineChart as LineChartIcon, Award, Verified, CheckSquare, Edit, Clock, Globe, Megaphone, Book, Trophy, Eye, CheckCircle } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { addDays, format, isSameDay } from 'date-fns';
@@ -15,31 +15,39 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import { Bar, BarChart as RechartsBarChart, Line, LineChart as RechartsLineChart, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/components/ui/use-toast';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Progress } from '@/components/ui/progress';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
+const performanceData = {
+    averageScore: 88,
+    completionRate: 72,
+    timeToComplete: '12h 45m',
+    engagementLevel: 92,
+};
 
-const stats = [
-  { title: "Enrolled Students", value: "1,250", icon: Users },
-  { title: "Active Courses", value: "8", icon: BookOpen },
-  { title: "Assignments to Grade", value: "24", icon: HelpCircle },
-  { title: "Next Live Class", value: "Tomorrow, 10:00 AM", icon: Calendar },
+const leaderboardData = [
+    { rank: 1, name: 'Charlie Brown', progress: 95, score: 98, avatar: 'https://picsum.photos/seed/student3/100/100' },
+    { rank: 2, name: 'Alice Johnson', progress: 75, score: 92, avatar: 'https://picsum.photos/seed/student1/100/100' },
+    { rank: 3, name: 'Diana Prince', progress: 20, score: 89, avatar: 'https://picsum.photos/seed/student4/100/100' },
+    { rank: 4, name: 'Bob Williams', progress: 40, score: 85, avatar: 'https://picsum.photos/seed/student2/100/100' },
 ];
 
-const recentCourses = [
-  { id: "intro-to-web-dev", title: "Introduction to Web Development" },
-  { id: "advanced-javascript", title: "Advanced JavaScript Concepts" },
-  { id: "ux-design-fundamentals", title: "UX Design Fundamentals" },
-];
+const contentEngagementData = {
+    mostViewed: [
+        { title: 'The Box Model', views: 102, course: 'Intro to Web Dev' },
+        { title: 'Promises and Async/Await', views: 95, course: 'Advanced JavaScript' },
+        { title: 'HTML Basics', views: 80, course: 'Intro to Web Dev' },
+    ],
+    quizAnalysis: [
+        { title: 'Quiz: HTML Fundamentals', avgScore: 78, course: 'Intro to Web Dev' },
+        { title: 'Promise Chain Exercise', avgScore: 65, course: 'Advanced JavaScript' },
+    ]
+}
 
-const upcomingClasses = [
-    { title: "Advanced CSS Grid", time: "Tomorrow, 10:00 AM", course: "Web Development" },
-    { title: "React Hooks Deep Dive", time: "Friday, 2:00 PM", course: "Advanced JavaScript" },
-];
-
-const recentSubmissions = [
-    { student: "Alice Johnson", course: "Intro to Web Dev", assignment: "HTML Final Project" },
-    { student: "Bob Williams", course: "Advanced JavaScript", assignment: "Promise Chain Exercise" },
-    { student: "Charlie Brown", course: "Intro to Web Dev", assignment: "CSS Box Model HW" },
-];
 
 const today = new Date();
 
@@ -85,6 +93,14 @@ export default function InstructorDashboardPage() {
         from: addDays(new Date(), -29),
         to: new Date(),
     });
+    const { toast } = useToast();
+
+    const handleDownloadReport = (reportType: string) => {
+        toast({
+            title: "Downloading Report",
+            description: `Your "${reportType}" report is being generated and will download shortly.`,
+        });
+    };
 
   useEffect(() => {
     const userRole = localStorage.getItem('userRole');
@@ -241,7 +257,7 @@ export default function InstructorDashboardPage() {
                                 <div>
                                     <h4 className="font-semibold mb-2 text-base">Reminders</h4>
                                     <ul className="space-y-2">
-                                        {upcomingClasses.slice(0, 2).map((item, i) => (
+                                        {scheduleEvents.filter(e => e.type === 'class').slice(0, 2).map((item, i) => (
                                             <li key={i} className="flex items-start gap-3 text-sm">
                                                 <Video className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
                                                 <div>
@@ -284,88 +300,156 @@ export default function InstructorDashboardPage() {
             </div>
         </div>
       ) : (
-        <>
+        <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row gap-4 justify-between sm:items-center">
+                <div className="flex-1">
+                    <Select defaultValue="intro-to-web-dev">
+                        <SelectTrigger className="w-full sm:w-[300px]">
+                            <SelectValue placeholder="Select a course" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All Courses</SelectItem>
+                            <SelectItem value="intro-to-web-dev">Introduction to Web Development</SelectItem>
+                            <SelectItem value="advanced-javascript">Advanced JavaScript Concepts</SelectItem>
+                            <SelectItem value="ux-design-fundamentals">UX Design Fundamentals</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button>
+                            <Download className="mr-2 h-4 w-4" />
+                            Download Reports
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleDownloadReport('Student Performance Summary')}>Student Performance Summary</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDownloadReport('Course Engagement Data')}>Course Engagement Data</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDownloadReport('Full Gradebook Export')}>Full Gradebook Export (.csv)</DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {stats.map((stat) => (
-                <Card key={stat.title}>
+                <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-                    <stat.icon className="h-4 w-4 text-muted-foreground" />
+                        <CardTitle className="text-sm font-medium">Average Score</CardTitle>
+                        <Trophy className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                    <div className="text-2xl font-bold">{stat.value}</div>
+                        <div className="text-2xl font-bold">{performanceData.averageScore}%</div>
                     </CardContent>
                 </Card>
-                ))}
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Completion Rate</CardTitle>
+                        <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{performanceData.completionRate}%</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Avg. Time to Complete</CardTitle>
+                        <Clock className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{performanceData.timeToComplete}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Engagement Level</CardTitle>
+                        <BarChart className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{performanceData.engagementLevel}%</div>
+                    </CardContent>
+                </Card>
             </div>
-            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                <div className="lg:col-span-2 space-y-4">
+
+            <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-5">
+                <div className="lg:col-span-3">
                     <Card>
-                        <CardHeader className="flex flex-row items-center justify-between">
-                            <CardTitle>Your Courses</CardTitle>
-                            <Button asChild variant="link">
-                               <Link href="/instructor/courses">View All</Link>
-                            </Button>
+                        <CardHeader>
+                            <CardTitle>Student Leaderboard</CardTitle>
+                            <CardDescription>Top performers in "Introduction to Web Development".</CardDescription>
                         </CardHeader>
-                        <CardContent className="p-4 pt-0">
-                            <ul className="space-y-3">
-                                {recentCourses.map(course => (
-                                    <li key={course.id} className="flex items-center justify-between">
-                                        <span className="font-medium">{course.title}</span>
-                                        <Button variant="outline" size="sm" asChild>
-                                            <Link href={`/instructor/courses`}>Manage</Link>
-                                        </Button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </CardContent>
-                    </Card>
-
-                    <h3 className="text-xl font-bold font-heading pt-4">Recent Student Submissions</h3>
-                    <Card>
-                        <CardContent className="p-4">
-                            <ul className="space-y-3">
-                                {recentSubmissions.map((sub, i) => (
-                                    <li key={i} className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-                                        <div>
-                                            <span className="font-semibold">{sub.student}</span>
-                                            <span className="text-muted-foreground"> submitted </span>
-                                            <span className="font-medium">{sub.assignment}</span>
-                                        </div>
-                                        <Button asChild variant="secondary" size="sm" className="mt-2 sm:mt-0">
-                                            <Link href="/instructor/grading">Go to Grading</Link>
-                                        </Button>
-                                    </li>
-                                ))}
-                            </ul>
+                        <CardContent>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="w-[50px]">Rank</TableHead>
+                                        <TableHead>Student</TableHead>
+                                        <TableHead>Progress</TableHead>
+                                        <TableHead className="text-right">Score</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {leaderboardData.map(student => (
+                                        <TableRow key={student.rank}>
+                                            <TableCell className="font-bold">{student.rank}</TableCell>
+                                            <TableCell>
+                                                <div className="flex items-center gap-3">
+                                                    <Avatar className="h-8 w-8">
+                                                        <AvatarImage src={student.avatar} />
+                                                        <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                                                    </Avatar>
+                                                    <span>{student.name}</span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Progress value={student.progress} className="h-2"/>
+                                            </TableCell>
+                                            <TableCell className="text-right font-medium">{student.score}%</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
                         </CardContent>
                     </Card>
                 </div>
-
-                <div className="space-y-4">
-                    <h3 className="text-xl font-bold font-heading">Upcoming Classes</h3>
+                <div className="lg:col-span-2 space-y-8">
                     <Card>
-                        <CardContent className="p-4">
-                            <ul className="space-y-4">
-                                {upcomingClasses.map((item, i) => (
-                                    <li key={i} className="flex items-start gap-3">
-                                        <Video className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
-                                        <div>
-                                            <p className="font-semibold">{item.title}</p>
-                                            <p className="text-sm text-muted-foreground">{item.time}</p>
-                                            <p className="text-xs text-muted-foreground/80">{item.course}</p>
-                                        </div>
-                                    </li>
-                                ))}
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-lg">
+                               <Eye className="h-5 w-5" />
+                               Most Viewed Lessons
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <ul className="space-y-3">
+                               {contentEngagementData.mostViewed.map(lesson => (
+                                   <li key={lesson.title}>
+                                       <p className="font-medium">{lesson.title}</p>
+                                       <p className="text-sm text-muted-foreground">{lesson.views} views</p>
+                                   </li>
+                               ))}
                             </ul>
-                            <Button className="w-full mt-4" asChild>
-                                <Link href="/instructor/live-classes">View all classes <ArrowRight className="ml-2 h-4 w-4"/></Link>
-                            </Button>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-lg">
+                               <Edit className="h-5 w-5" />
+                               Quiz/Assignment Analysis
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                             <ul className="space-y-3">
+                               {contentEngagementData.quizAnalysis.map(quiz => (
+                                   <li key={quiz.title}>
+                                       <p className="font-medium">{quiz.title}</p>
+                                       <p className="text-sm text-muted-foreground">Average Score: {quiz.avgScore}%</p>
+                                   </li>
+                               ))}
+                            </ul>
                         </CardContent>
                     </Card>
                 </div>
             </div>
-        </>
+        </div>
       )}
     </div>
   );

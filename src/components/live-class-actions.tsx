@@ -179,9 +179,9 @@ export function LiveClassActions() {
         <>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline">
-                        <Video className="mr-2 h-4 w-4" />
-                        Live Classes
+                    <Button variant="ghost" size="icon">
+                        <Video className="h-5 w-5" />
+                        <span className="sr-only">Live Classes</span>
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">

@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, Book, CheckCircle, LineChart, Award, Download, Video, Edit, Clock, MessageSquare, Trophy, Eye, Verified, BarChart as BarChartIcon } from 'lucide-react';
+import { ArrowRight, Book, CheckCircle, LineChart, Award, Download, Video, Edit, Clock, MessageSquare, Trophy, Eye, Verified, BarChart as BarChartIcon, CheckSquare, Calendar as CalendarIcon } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -13,6 +13,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/components/ui/use-toast';
 import { gradebookData } from '@/lib/data';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
+import { addDays, format, isSameDay } from 'date-fns';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const performanceData = {
     averageScore: 88,
@@ -38,10 +43,19 @@ const contentEngagementData = {
         { title: 'Quiz: HTML Fundamentals', avgScore: 78, course: 'Intro to Web Dev' },
         { title: 'Promise Chain Exercise', avgScore: 65, course: 'Advanced JavaScript' },
     ]
-}
+};
+
+const today = new Date();
+const scheduleEvents = [
+  { date: addDays(today, 1), type: 'class', title: 'Live Class: Advanced CSS Grid', time: '10:00 AM', course: 'Web Development' },
+  { date: addDays(today, 2), type: 'deadline', title: 'Quiz: CSS Fundamentals', time: '11:59 PM', course: 'Web Development' },
+];
+
 
 export default function InstructorDashboardPage() {
     const { toast } = useToast();
+    const [date, setDate] = useState<Date | undefined>(today);
+    const selectedDayEvents = date ? scheduleEvents.filter(event => isSameDay(event.date, date)) : [];
 
     const handleDownloadReport = (reportType: string) => {
         toast({
@@ -142,84 +156,135 @@ export default function InstructorDashboardPage() {
                 </Card>
             </div>
 
-            <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
-                <div className="lg:col-span-2">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Student Leaderboard</CardTitle>
-                            <CardDescription>Top performers in "Introduction to Web Development".</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead className="w-[50px]">Rank</TableHead>
-                                        <TableHead>Student</TableHead>
-                                        <TableHead>Progress</TableHead>
-                                        <TableHead className="text-right">Score</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {leaderboardData.map(student => (
-                                        <TableRow key={student.rank}>
-                                            <TableCell className="font-bold">{student.rank}</TableCell>
-                                            <TableCell>
-                                                <div className="flex items-center gap-3">
-                                                    <Avatar className="h-8 w-8">
-                                                        <AvatarImage src={student.avatar} />
-                                                        <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-                                                    </Avatar>
-                                                    <span>{student.name}</span>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell>
-                                                <Progress value={student.progress} className="h-2"/>
-                                            </TableCell>
-                                            <TableCell className="text-right font-medium">{student.score}%</TableCell>
+            <div className="grid gap-8 lg:grid-cols-1">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>My Agenda</CardTitle>
+                        <CardDescription>Your schedule for the upcoming week.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="md:col-span-1">
+                            <CalendarComponent
+                                mode="single"
+                                selected={date}
+                                onSelect={setDate}
+                                className="p-0 border rounded-md"
+                                modifiers={{
+                                    hasEvent: scheduleEvents.map(event => event.date),
+                                }}
+                                modifiersClassNames={{
+                                    hasEvent: 'bg-primary/20 rounded-full',
+                                }}
+                            />
+                        </div>
+                        <div className="md:col-span-2">
+                            <h4 className="font-semibold mb-2 text-lg">
+                                {date ? format(date, 'EEEE, LLLL d') : 'Select a date'}
+                            </h4>
+                            <ScrollArea className="h-48 border rounded-md p-4">
+                                    <div className="space-y-4 pr-2">
+                                    {selectedDayEvents.length > 0 ? selectedDayEvents.map((event, i) => (
+                                        <div key={i} className="flex items-start gap-4">
+                                            <div className="flex-shrink-0 mt-1">
+                                                {event.type === 'class' ? <Video className="h-5 w-5 text-primary" /> : <Edit className="h-5 w-5 text-destructive" />}
+                                            </div>
+                                            <div>
+                                                <p className="font-medium text-sm">{event.title}</p>
+                                                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                                                    <Clock className="h-3 w-3"/>
+                                                    {event.time}
+                                                </p>
+                                                <Badge variant="secondary" className="mt-1 text-xs">{event.course}</Badge>
+                                            </div>
+                                        </div>
+                                    )) : (
+                                        <p className="text-muted-foreground text-center text-sm pt-8">No events for this day.</p>
+                                    )}
+                                    </div>
+                            </ScrollArea>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
+                    <div className="lg:col-span-2">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Student Leaderboard</CardTitle>
+                                <CardDescription>Top performers in "Introduction to Web Development".</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead className="w-[50px]">Rank</TableHead>
+                                            <TableHead>Student</TableHead>
+                                            <TableHead>Progress</TableHead>
+                                            <TableHead className="text-right">Score</TableHead>
                                         </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </CardContent>
-                    </Card>
-                </div>
-                <div className="lg:col-span-1 space-y-8">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-lg">
-                               <Eye className="h-5 w-5" />
-                               Most Viewed Lessons
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <ul className="space-y-3">
-                               {contentEngagementData.mostViewed.map(lesson => (
-                                   <li key={lesson.title}>
-                                       <p className="font-medium">{lesson.title}</p>
-                                       <p className="text-sm text-muted-foreground">{lesson.views} views</p>
-                                   </li>
-                               ))}
-                            </ul>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-lg">
-                               <Edit className="h-5 w-5" />
-                               Quiz/Assignment Analysis
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                             <ul className="space-y-3">
-                               {contentEngagementData.quizAnalysis.map(quiz => (
-                                   <li key={quiz.title}>
-                                       <p className="font-medium">{quiz.title}</p>
-                                       <p className="text-sm text-muted-foreground">Average Score: {quiz.avgScore}%</p>
-                                   </li>
-                               ))}
-                            </ul>
-                        </CardContent>
-                    </Card>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {leaderboardData.map(student => (
+                                            <TableRow key={student.rank}>
+                                                <TableCell className="font-bold">{student.rank}</TableCell>
+                                                <TableCell>
+                                                    <div className="flex items-center gap-3">
+                                                        <Avatar className="h-8 w-8">
+                                                            <AvatarImage src={student.avatar} />
+                                                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                                                        </Avatar>
+                                                        <span>{student.name}</span>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Progress value={student.progress} className="h-2"/>
+                                                </TableCell>
+                                                <TableCell className="text-right font-medium">{student.score}%</TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </CardContent>
+                        </Card>
+                    </div>
+                    <div className="lg:col-span-1 space-y-8">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-lg">
+                                <Eye className="h-5 w-5" />
+                                Most Viewed Lessons
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <ul className="space-y-3">
+                                {contentEngagementData.mostViewed.map(lesson => (
+                                    <li key={lesson.title}>
+                                        <p className="font-medium">{lesson.title}</p>
+                                        <p className="text-sm text-muted-foreground">{lesson.views} views</p>
+                                    </li>
+                                ))}
+                                </ul>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-lg">
+                                <Edit className="h-5 w-5" />
+                                Quiz/Assignment Analysis
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <ul className="space-y-3">
+                                {contentEngagementData.quizAnalysis.map(quiz => (
+                                    <li key={quiz.title}>
+                                        <p className="font-medium">{quiz.title}</p>
+                                        <p className="text-sm text-muted-foreground">Average Score: {quiz.avgScore}%</p>
+                                    </li>
+                                ))}
+                                </ul>
+                            </CardContent>
+                        </Card>
+                    </div>
                 </div>
             </div>
         </div>

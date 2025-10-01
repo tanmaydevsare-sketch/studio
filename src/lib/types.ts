@@ -51,6 +51,14 @@ export type Examination = {
     price?: number;
 }
 
+export type Submission = {
+    studentId: string;
+    status: 'submitted' | 'late' | 'pending' | 'graded';
+    submittedAt?: string; // ISO String
+    grade?: number;
+    feedback?: string;
+}
+
 export type Assignment = {
     id: string;
     title: string;
@@ -60,12 +68,6 @@ export type Assignment = {
     submissions: Submission[];
 }
 
-export type Submission = {
-    studentId: string;
-    status: 'submitted' | 'late' | 'pending' | 'graded';
-    submittedAt?: string; // ISO String
-    grade?: number;
-}
 
 export type Course = {
   id:string;

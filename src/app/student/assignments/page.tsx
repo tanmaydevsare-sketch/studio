@@ -5,11 +5,12 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookCheck, Check, AlertTriangle, Edit } from 'lucide-react';
+import { BookCheck, Check, AlertTriangle, Edit, Eye } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { assignments, courses } from '@/lib/data';
 import { format, isPast } from 'date-fns';
 import type { Assignment, Submission } from '@/lib/types';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 const getCourseTitle = (courseId: string) => {
     return courses.find(c => c.id === courseId)?.title || 'Unknown Course';
@@ -17,24 +18,20 @@ const getCourseTitle = (courseId: string) => {
 
 const studentId = 's1'; // Demo student
 
-type StudentAssignment = Assignment & {
-    studentSubmission?: Submission;
-}
-
 export default function MyAssignmentsPage() {
-    const studentAssignments: StudentAssignment[] = assignments
-        .map(assignment => {
-            const submission = assignment.submissions.find(s => s.studentId === studentId);
-            return {
-                ...assignment,
-                studentSubmission: submission
-            };
-        })
-        .filter((a): a is StudentAssignment => !!a.studentSubmission);
+    const [viewingFeedback, setViewingFeedback] = React.useState<Submission | null>(null);
 
-    const todo = studentAssignments.filter(a => a.studentSubmission?.status === 'pending' && !isPast(new Date(a.dueDate)));
-    const pastDue = studentAssignments.filter(a => a.studentSubmission?.status === 'pending' && isPast(new Date(a.dueDate)));
-    const completed = studentAssignments.filter(a => a.studentSubmission?.status === 'graded');
+    const studentAssignments = assignments.map(assignment => {
+        const submission = assignment.submissions.find(s => s.studentId === studentId);
+        return {
+            ...assignment,
+            studentSubmission: submission
+        };
+    }).filter((a): a is Assignment & { studentSubmission: Submission } => !!a.studentSubmission);
+
+    const todo = studentAssignments.filter(a => a.studentSubmission.status === 'pending' && !isPast(new Date(a.dueDate)));
+    const pastDue = studentAssignments.filter(a => a.studentSubmission.status === 'pending' && isPast(new Date(a.dueDate)));
+    const completed = studentAssignments.filter(a => a.studentSubmission.status === 'graded');
 
   return (
     <div className="space-y-8">
@@ -127,7 +124,9 @@ export default function MyAssignmentsPage() {
                                         <p className="text-xs text-muted-foreground">Grade</p>
                                         <p className="text-xl font-bold">{item.studentSubmission?.grade}/{item.points}</p>
                                     </div>
-                                    <Button variant="outline">Review Feedback</Button>
+                                    <Button variant="outline" onClick={() => setViewingFeedback(item.studentSubmission)} disabled={!item.studentSubmission.feedback}>
+                                       <Eye className="mr-2 h-4 w-4" /> Review Feedback
+                                    </Button>
                                 </div>
                             </div>
                         ))}
@@ -136,6 +135,17 @@ export default function MyAssignmentsPage() {
                 </Card>
             </TabsContent>
        </Tabs>
+        <Dialog open={!!viewingFeedback} onOpenChange={(open) => !open && setViewingFeedback(null)}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Instructor Feedback</DialogTitle>
+                    <DialogDescription>Feedback for your submission.</DialogDescription>
+                </DialogHeader>
+                <div className="prose dark:prose-invert max-w-none rounded-md border p-4 bg-muted/50">
+                    <p>{viewingFeedback?.feedback || "No feedback provided."}</p>
+                </div>
+            </DialogContent>
+        </Dialog>
     </div>
   );
 }

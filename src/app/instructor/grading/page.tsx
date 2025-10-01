@@ -13,15 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
-import { gradebookData, Gradebook, StudentGrade } from '@/lib/data';
-import type { SavedCertificateTemplate } from '@/lib/types';
+import { gradebookData, Gradebook, StudentGrade, assignments } from '@/lib/data';
+import type { SavedCertificateTemplate, Assignment, Submission } from '@/lib/types';
 import { GradingDialog } from '@/components/grading-dialog';
+import { useToast } from '@/components/ui/use-toast';
 
-const submissions = [
-  { student: { name: "Alice Johnson", id: "s1" }, course: "Intro to Web Dev", assignment: { name: "HTML Final Project" }, submitted: "2 hours ago" },
-  { student: { name: "Bob Williams", id: "s2" }, course: "Advanced JavaScript", assignment: { name: "Promise Chain Exercise" }, submitted: "Yesterday" },
-  { student: { name: "Charlie Brown", id: "s3" }, course: "Intro to Web Dev", assignment: { name: "CSS Box Model HW" }, submitted: "3 days ago" },
-];
 
 function GradebookTabContent() {
     const [selectedCourseId, setSelectedCourseId] = React.useState<string>('intro-to-web-dev');
@@ -125,12 +121,7 @@ function GradebookTabContent() {
                                     {student.gradedAssignments}
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    <Dialog>
-                                        <DialogTrigger asChild>
-                                            <Button variant="outline" size="sm" className="mr-2">View Details</Button>
-                                        </DialogTrigger>
-                                        <GradingDialog student={student} assignment={{ name: 'Example Submission' }} />
-                                    </Dialog>
+                                    <Button variant="outline" size="sm" className="mr-2" disabled>View Details</Button>
                                     <Button variant="ghost" size="sm"><MessageSquare className="mr-2 h-4 w-4" /> Message</Button>
                                 </TableCell>
                             </TableRow>
@@ -147,6 +138,29 @@ function GradebookTabContent() {
 }
 
 export default function GradingPage() {
+    const { toast } = useToast();
+    const [isGradingDialogOpen, setGradingDialogOpen] = React.useState(false);
+    const [selectedSubmission, setSelectedSubmission] = React.useState<{ student: StudentGrade, assignment: Assignment, submission: Submission } | null>(null);
+
+    const getStudentData = (studentId: string): StudentGrade | undefined => {
+        return gradebookData.flatMap(g => g.students).find(s => s.id === studentId);
+    }
+    
+    const submissionsToGrade = assignments.flatMap(assignment => 
+        assignment.submissions
+            .filter(sub => sub.status === 'submitted' || sub.status === 'late')
+            .map(sub => {
+                const student = getStudentData(sub.studentId);
+                return student ? { assignment, submission: sub, student } : null;
+            })
+    ).filter(Boolean);
+
+
+    const handleGradeClick = (data: { student: StudentGrade, assignment: Assignment, submission: Submission }) => {
+        setSelectedSubmission(data);
+        setGradingDialogOpen(true);
+    }
+
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
@@ -179,29 +193,25 @@ export default function GradingPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {submissions.map((sub, i) => {
-                  const studentData = gradebookData.flatMap(g => g.students).find(s => s.id === sub.student.id);
+                {submissionsToGrade.map((item, i) => {
+                  if (!item) return null;
+                  const { student, assignment, submission } = item;
                   return (
                     <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                       <div>
-                        <h3 className="font-semibold text-lg">{sub.assignment.name}</h3>
+                        <h3 className="font-semibold text-lg">{assignment.title}</h3>
                         <p className="text-sm text-muted-foreground">
-                          <span className="font-medium">{sub.student.name}</span> in <span className="italic">{sub.course}</span>
+                          <span className="font-medium">{student.name}</span> in <span className="italic">{gradebookData.find(g => g.courseId === assignment.courseId)?.courseName}</span>
                         </p>
-                        <p className="text-xs text-muted-foreground">Submitted: {sub.submitted}</p>
+                        <p className="text-xs text-muted-foreground">Submitted: {submission.submittedAt ? new Date(submission.submittedAt).toLocaleString() : 'N/A'}</p>
                       </div>
-                      {studentData && (
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button>Grade Now</Button>
-                          </DialogTrigger>
-                          <GradingDialog student={studentData} assignment={sub.assignment} />
-                        </Dialog>
-                      )}
+                       <Button onClick={() => handleGradeClick({ student, assignment, submission })}>
+                        Grade Now
+                      </Button>
                     </div>
                   );
                 })}
-                {submissions.length === 0 && (
+                {submissionsToGrade.length === 0 && (
                     <p className="text-center py-10 text-muted-foreground">No submissions to grade.</p>
                 )}
               </div>
@@ -212,6 +222,16 @@ export default function GradingPage() {
           <GradebookTabContent />
         </TabsContent>
       </Tabs>
+      
+      <Dialog open={isGradingDialogOpen} onOpenChange={setGradingDialogOpen}>
+        {selectedSubmission && (
+          <GradingDialog 
+            student={selectedSubmission.student} 
+            assignment={selectedSubmission.assignment} 
+            submission={selectedSubmission.submission} 
+          />
+        )}
+      </Dialog>
     </div>
   );
 }

@@ -23,13 +23,19 @@ interface GradingDialogProps {
 export function GradingDialog({ student, assignment, submission }: GradingDialogProps) {
     const { toast } = useToast();
     const [grade, setGrade] = React.useState(submission.grade?.toString() || '');
-    const [feedback, setFeedback] = React.useState('');
+    const [feedback, setFeedback] = React.useState(submission.feedback || '');
 
     const handleSubmitGrade = () => {
         if (grade === '') {
             toast({ variant: 'destructive', title: 'Please enter a grade.' });
             return;
         }
+        // In a real app, you would save this to a database
+        console.log({
+            submissionId: submission.studentId, // This is not right, but for demo purposes
+            grade,
+            feedback
+        });
         toast({ title: "Grade Submitted!", description: `${student.name}'s grade for "${assignment.title}" has been saved.` });
     };
 

@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +17,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { GradingDialog } from '@/components/grading-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useState } from 'react';
+import { ClientDateTime } from '@/components/client-date-time';
 
 
 const getCourseTitle = (courseId: string) => {
@@ -98,24 +100,20 @@ export default function AssignmentsPage() {
                             const stats = getSubmissionStats(assignment.submissions);
                             return (
                                 <AccordionItem value={assignment.id} key={assignment.id} className="border rounded-lg">
-                                    <div className="flex items-center justify-between w-full p-4 data-[state=open]:border-b">
-                                        <AccordionTrigger className="p-0 hover:no-underline flex-1">
-                                            <div className="flex justify-between items-center w-full">
-                                                <div className="text-left">
-                                                    <h3 className="font-semibold text-lg">{assignment.title}</h3>
-                                                    <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
-                                                        <span><Badge variant="secondary">{getCourseTitle(assignment.courseId)}</Badge></span>
-                                                        <span>Due: {format(new Date(assignment.dueDate), "MMM d, yyyy 'at' h:mm a")}</span>
-                                                        <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {stats.gradedCount} / {stats.submittedCount} Graded</span>
-                                                    </div>
-                                                </div>
-                                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                    <AccordionTrigger className="p-4 hover:no-underline data-[state=open]:border-b w-full flex justify-between items-center">
+                                        <div className="text-left">
+                                            <h3 className="font-semibold text-lg">{assignment.title}</h3>
+                                            <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
+                                                <span><Badge variant="secondary">{getCourseTitle(assignment.courseId)}</Badge></span>
+                                                <span>Due: <ClientDateTime date={assignment.dueDate} formatString="MMM d, yyyy 'at' h:mm a" /></span>
+                                                <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {stats.gradedCount} / {stats.submittedCount} Graded</span>
                                             </div>
-                                        </AccordionTrigger>
-                                        <div className="flex items-center gap-2 ml-4">
-                                            <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
                                         </div>
-                                    </div>
+                                        <div className="flex items-center gap-2 ml-4" onClick={(e) => e.stopPropagation()}>
+                                            <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+                                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                        </div>
+                                    </AccordionTrigger>
                                     <AccordionContent className="p-0">
                                          <div className="border-t">
                                             <Table>

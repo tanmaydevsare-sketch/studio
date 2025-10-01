@@ -3,7 +3,7 @@
 
 import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy, Video } from 'lucide-react';
+import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy, Video, MessageSquare, DollarSign } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import {
@@ -53,6 +53,17 @@ export function AppHeader() {
       <div className="ml-auto flex items-center gap-2">
         {isInstructor && <LiveClassActions />}
 
+        {currentRole === 'Independent Instructor' && (
+          <Button variant="ghost" size="icon" className="rounded-full relative" onClick={() => router.push('/independent-instructor/communication')}>
+              <MessageSquare className="h-5 w-5"/>
+              <span className="absolute top-1 right-1 flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-primary text-primary-foreground text-[10px] items-center justify-center">2</span>
+              </span>
+              <span className="sr-only">Messages</span>
+          </Button>
+        )}
+
         <Button variant="ghost" size="icon" className="rounded-full">
             <Bell className="h-5 w-5"/>
             <span className="sr-only">Notifications</span>
@@ -76,6 +87,12 @@ export function AppHeader() {
                   <User className="mr-2 h-4 w-4" />
                   Profile
                 </DropdownMenuItem>
+                {currentRole === 'Independent Instructor' && (
+                  <DropdownMenuItem onClick={() => router.push('/independent-instructor/billing')}>
+                    <DollarSign className="mr-2 h-4 w-4" />
+                    Billing
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={() => router.push('/settings')}>
                   <Settings className="mr-2 h-4 w-4" />
                   Settings

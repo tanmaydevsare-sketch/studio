@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Calendar, HelpCircle, Users, Video, DollarSign, Star, Download, Calendar as CalendarIcon, LineChart as LineChartIcon, Award, Verified, CheckSquare, Edit, Clock, BarChart3, Clock10 } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, HelpCircle, Users, Video, DollarSign, Star, Download, Calendar as CalendarIcon, LineChart as LineChartIcon, Award, Verified, CheckSquare, Edit, Clock, BarChart3, Clock10, Globe, Megaphone } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { addDays, format, isSameDay } from 'date-fns';
@@ -168,7 +168,7 @@ export default function InstructorDashboardPage() {
                     </CardContent>
                 </Card>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="lg:col-span-1 space-y-6">
                     <Card>
                         <CardHeader>
@@ -226,6 +226,28 @@ export default function InstructorDashboardPage() {
                             </div>
                         </CardContent>
                     </Card>
+                    <div className="grid grid-cols-3 gap-4">
+                         <Button asChild variant="outline" className="h-full py-4 flex-col gap-2">
+                            <Link href="/independent-instructor/website">
+                                <Globe className="h-6 w-6" />
+                                <span className="font-semibold">Design Website</span>
+                            </Link>
+                         </Button>
+                         <Button asChild variant="outline" className="h-full py-4 flex-col gap-2">
+                             <Link href="/independent-instructor/marketing">
+                                <Megaphone className="h-6 w-6" />
+                                <span className="font-semibold">Marketing</span>
+                            </Link>
+                         </Button>
+                         <Button asChild variant="outline" className="h-full py-4 flex-col gap-2">
+                             <Link href="/instructor/grading">
+                                <Verified className="h-6 w-6" />
+                                <span className="font-semibold">Certificates</span>
+                            </Link>
+                         </Button>
+                    </div>
+                </div>
+                <div className="lg:col-span-1 space-y-6">
                      <Card>
                         <CardHeader className="flex-row justify-between items-center pb-2">
                             <CardTitle className="text-base">Your Courses</CardTitle>
@@ -246,22 +268,6 @@ export default function InstructorDashboardPage() {
                             </ul>
                         </CardContent>
                     </Card>
-                </div>
-                <div className="lg:col-span-1 space-y-6">
-                    <div className="grid grid-cols-3 gap-4">
-                        <Card>
-                            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Total Revenue</CardTitle></CardHeader>
-                            <CardContent><div className="text-2xl font-bold">$12,408</div></CardContent>
-                        </Card>
-                         <Card>
-                            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Enrollments</CardTitle></CardHeader>
-                            <CardContent><div className="text-2xl font-bold">+2,350</div></CardContent>
-                        </Card>
-                         <Card>
-                            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Exams Sold</CardTitle></CardHeader>
-                            <CardContent><div className="text-2xl font-bold">78</div></CardContent>
-                        </Card>
-                    </div>
                      <Card>
                         <CardHeader>
                             <CardTitle>Sales Analytics</CardTitle>
@@ -285,20 +291,6 @@ export default function InstructorDashboardPage() {
                                     <Bar dataKey="visitors" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                                 </RechartsBarChart>
                             </ChartContainer>
-                        </CardContent>
-                    </Card>
-                     <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-base">Certificate Management</CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-4 pt-0">
-                            <p className="text-sm text-muted-foreground mb-3">Create and manage certificates for your students.</p>
-                            <Button className="w-full" asChild>
-                            <Link href="/instructor/grading">
-                                    <Verified className="mr-2 h-4 w-4"/>
-                                    Design Certificates
-                                </Link>
-                            </Button>
                         </CardContent>
                     </Card>
                 </div>

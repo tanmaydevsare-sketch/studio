@@ -59,13 +59,8 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
     'Independent Instructor': [
         { href: '/instructor/dashboard', label: 'Dashboard', icon: Home },
         { href: '/instructor/courses', label: 'My Courses', icon: BookOpen },
-        { href: '/independent-instructor/website', label: 'My Website', icon: Globe },
-        { href: '/independent-instructor/marketing', label: 'Marketing', icon: Star },
         { href: '/independent-instructor/students', label: 'My Students', icon: Users },
         { href: '/independent-instructor/assessments', label: 'Examinations', icon: HelpCircle },
-        { href: '/independent-instructor/communication', label: 'Communication', icon: MessageSquare },
-        { href: '/independent-instructor/analytics', label: 'Analytics', icon: LineChart },
-        { href: '/independent-instructor/billing', label: 'Billing', icon: DollarSign },
     ],
     Student: [
         { href: '/student/dashboard', label: 'Dashboard', icon: Home },

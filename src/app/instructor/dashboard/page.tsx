@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Calendar, HelpCircle, Users, Video, DollarSign, Star, Download, Calendar as CalendarIcon, LineChart as LineChartIcon, Award, Verified, CheckSquare, Edit, Clock, BarChart3, Clock10, Globe, Megaphone } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, HelpCircle, Users, Video, DollarSign, Star, Download, Calendar as CalendarIcon, LineChart as LineChartIcon, Award, Verified, CheckSquare, Edit, Clock, Globe, Megaphone } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { addDays, format, isSameDay } from 'date-fns';
@@ -81,6 +81,10 @@ const chartConfig = {
 export default function InstructorDashboardPage() {
   const [role, setRole] = useState<string | null>(null);
   const [date, setDate] = useState<Date | undefined>(today);
+    const [dateRange, setDateRange] = useState<DateRange | undefined>({
+        from: addDays(new Date(), -29),
+        to: new Date(),
+    });
 
   useEffect(() => {
     const userRole = localStorage.getItem('userRole');
@@ -92,7 +96,7 @@ export default function InstructorDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-start">
         <div>
             <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">
                 {isIndependent ? "Creator Dashboard" : "Instructor Dashboard"}
@@ -101,11 +105,38 @@ export default function InstructorDashboardPage() {
               Your central hub for activities and performance.
             </p>
         </div>
+         {isIndependent && (
+            <div className="flex items-center gap-2 mt-4 sm:mt-0">
+                <Button asChild variant="outline"><Link href="/independent-instructor/website"><Globe className="mr-2 h-4 w-4" /> My Website</Link></Button>
+                <Button asChild variant="outline"><Link href="/independent-instructor/marketing"><Megaphone className="mr-2 h-4 w-4" /> Marketing</Link></Button>
+                <Button asChild variant="outline"><Link href="/instructor/grading"><Award className="mr-2 h-4 w-4" /> Certificates</Link></Button>
+            </div>
+        )}
       </div>
+
+       {isIndependent && (
+          <div className="flex items-center gap-2 mt-4 sm:mt-0">
+            <Popover>
+                <PopoverTrigger asChild>
+                    <Button id="date" variant={"outline"} className="w-full sm:w-auto justify-start text-left font-normal">
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    <span>Last 30 Days</span>
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="end">
+                    <CalendarComponent initialFocus mode="range" numberOfMonths={2} />
+                </PopoverContent>
+            </Popover>
+            <Button>
+                <Download className="mr-2 h-4 w-4" />
+                Report
+            </Button>
+        </div>
+       )}
 
 
       {isIndependent ? (
-        <>
+        <div className="space-y-6">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -226,63 +257,23 @@ export default function InstructorDashboardPage() {
                             </div>
                         </CardContent>
                     </Card>
-                    <div className="grid grid-cols-3 gap-4">
-                         <Button asChild variant="outline" className="h-full py-4 flex-col gap-2">
-                            <Link href="/independent-instructor/website">
-                                <Globe className="h-6 w-6" />
-                                <span className="font-semibold">Design Website</span>
-                            </Link>
-                         </Button>
-                         <Button asChild variant="outline" className="h-full py-4 flex-col gap-2">
-                             <Link href="/independent-instructor/marketing">
-                                <Megaphone className="h-6 w-6" />
-                                <span className="font-semibold">Marketing</span>
-                            </Link>
-                         </Button>
-                         <Button asChild variant="outline" className="h-full py-4 flex-col gap-2">
-                             <Link href="/instructor/grading">
-                                <Verified className="h-6 w-6" />
-                                <span className="font-semibold">Certificates</span>
-                            </Link>
-                         </Button>
-                    </div>
                 </div>
                 <div className="lg:col-span-1 space-y-6">
-                     <Card>
-                        <CardHeader className="flex-row justify-between items-center pb-2">
-                            <CardTitle className="text-base">Your Courses</CardTitle>
-                            <Button asChild variant="link" size="sm">
-                                <Link href="/instructor/courses">View All</Link>
-                            </Button>
-                        </CardHeader>
-                        <CardContent className="p-4 pt-0">
-                            <ul className="space-y-3">
-                                {recentCourses.map(course => (
-                                    <li key={course.id} className="flex items-center justify-between text-sm">
-                                        <span className="font-medium truncate">{course.title}</span>
-                                        <Button variant="outline" size="sm" asChild>
-                                            <Link href={`/instructor/courses`}>Manage</Link>
-                                        </Button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </CardContent>
-                    </Card>
-                     <Card>
+                    <Card>
                         <CardHeader>
                             <CardTitle>Sales Analytics</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <ChartContainer config={chartConfig} className="w-full h-[200px]">
-                                 <RechartsLineChart data={salesData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                             <ResponsiveContainer width="100%" height={200}>
+                                <RechartsLineChart data={salesData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" />
                                     <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={12} />
                                     <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={(value) => `$${value}`} />
                                     <Tooltip content={<ChartTooltipContent />} />
                                     <Line type="monotone" dataKey="sales" stroke="hsl(var(--primary))" dot={false} />
                                 </RechartsLineChart>
-                            </ChartContainer>
-                             <ChartContainer config={chartConfig} className="w-full h-[200px]">
+                            </ResponsiveContainer>
+                             <ResponsiveContainer width="100%" height={200}>
                                 <RechartsBarChart data={trafficData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" />
                                     <XAxis dataKey="source" tickLine={false} axisLine={false} fontSize={12} />
@@ -290,12 +281,12 @@ export default function InstructorDashboardPage() {
                                     <Tooltip content={<ChartTooltipContent indicator="dot" />} />
                                     <Bar dataKey="visitors" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                                 </RechartsBarChart>
-                            </ChartContainer>
+                            </ResponsiveContainer>
                         </CardContent>
                     </Card>
                 </div>
             </div>
-        </>
+        </div>
       ) : (
         <>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -383,6 +374,3 @@ export default function InstructorDashboardPage() {
     </div>
   );
 }
-
-
-    

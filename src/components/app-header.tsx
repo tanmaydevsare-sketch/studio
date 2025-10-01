@@ -3,7 +3,7 @@
 
 import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy, Video, MessageSquare, DollarSign, Megaphone, MessagesSquare, CheckCircle, Mail } from 'lucide-react';
+import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy, Video, MessageSquare, DollarSign, Megaphone, MessagesSquare, CheckCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import {
@@ -60,10 +60,6 @@ export function AppHeader() {
               <Video className="h-5 w-5" />
               <span className="sr-only">Live Classes</span>
             </Button>
-            <Button variant="ghost" size="icon" onClick={() => router.push('/student/communication')}>
-              <Mail className="h-5 w-5" />
-              <span className="sr-only">Communication</span>
-            </Button>
           </>
         )}
 
@@ -72,7 +68,7 @@ export function AppHeader() {
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full relative">
                   <MessageSquare className="h-5 w-5"/>
-                  {isInstructor && (
+                  {(isInstructor || isStudent) && (
                     <>
                     <span className="absolute top-1 right-1 flex h-3 w-3">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>

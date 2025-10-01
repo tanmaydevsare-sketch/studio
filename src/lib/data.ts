@@ -1,6 +1,9 @@
 
 
 import type { Course, UserCourseProgress, Gradebook, StudentGrade, Examination, RecommendedLink, Assignment } from '@/lib/types';
+import { addDays } from 'date-fns';
+
+const now = new Date();
 
 export const courses: Course[] = [
   {
@@ -154,23 +157,23 @@ export const assignments: Assignment[] = [
         id: 'asg-1',
         title: 'Final Project: Build a Portfolio Website',
         courseId: 'intro-to-web-dev',
-        dueDate: 'Next Monday',
+        dueDate: addDays(now, 7).toISOString(),
         points: 100,
         submissions: [
-            { studentId: 's1', status: 'graded', grade: 95 },
-            { studentId: 's2', status: 'submitted' },
+            { studentId: 's1', status: 'graded', submittedAt: addDays(now, -1).toISOString(), grade: 95 },
+            { studentId: 's2', status: 'submitted', submittedAt: new Date().toISOString() },
             { studentId: 's3', status: 'pending' },
-            { studentId: 's4', status: 'late' },
+            { studentId: 's4', status: 'late', submittedAt: addDays(now, 1).toISOString() },
         ]
     },
     {
         id: 'asg-2',
         title: 'Async/Await Practical Exercise',
         courseId: 'advanced-javascript',
-        dueDate: 'Next Friday',
+        dueDate: addDays(now, 14).toISOString(),
         points: 50,
         submissions: [
-            { studentId: 's1', status: 'submitted' },
+            { studentId: 's1', status: 'submitted', submittedAt: new Date().toISOString() },
             { studentId: 's4', status: 'pending' },
         ]
     }

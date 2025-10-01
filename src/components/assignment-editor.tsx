@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState } from 'react';
@@ -29,16 +30,14 @@ export function AssignmentEditor({ assignment, onSave, onClose }: AssignmentEdit
     const [instructions, setInstructions] = useState(''); // Assignments don't have instructions yet, adding for future
     const [courseId, setCourseId] = useState(assignment?.courseId || '');
     
-    const initialDate = assignment?.dueDate ? new Date(assignment.dueDate) : undefined;
-    const [dueDate, setDueDate] = useState<Date | undefined>(
-        initialDate && !isNaN(initialDate.getTime()) ? initialDate : undefined
-    );
-    
+    const [date, setDate] = useState<Date | undefined>(assignment ? new Date(assignment.dueDate) : new Date());
+    const [time, setTime] = useState(assignment ? format(new Date(assignment.dueDate), 'HH:mm') : '23:59');
+
     const [points, setPoints] = useState(assignment?.points || 100);
     const { toast } = useToast();
 
     const handleSave = () => {
-        if (!title || !courseId || !dueDate) {
+        if (!title || !courseId || !date) {
             toast({
                 variant: 'destructive',
                 title: 'Missing Fields',
@@ -47,11 +46,15 @@ export function AssignmentEditor({ assignment, onSave, onClose }: AssignmentEdit
             return;
         }
 
+        const [hours, minutes] = time.split(':');
+        const combinedDueDate = new Date(date);
+        combinedDueDate.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0);
+
         const assignmentToSave: Assignment = {
             id: assignment?.id || `asg-${Date.now()}`,
             title,
             courseId,
-            dueDate: format(dueDate, 'PPP'), // Format date for display
+            dueDate: combinedDueDate.toISOString(),
             points,
             submissions: assignment?.submissions || [],
         };
@@ -91,21 +94,24 @@ export function AssignmentEditor({ assignment, onSave, onClose }: AssignmentEdit
                     </div>
                 </div>
                  <div className="space-y-2">
-                    <Label>Due Date</Label>
-                    <Popover>
-                        <PopoverTrigger asChild>
-                            <Button
-                                variant="outline"
-                                className={cn("w-full justify-start text-left font-normal", !dueDate && "text-muted-foreground")}
-                            >
-                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                {dueDate ? format(dueDate, "PPP") : <span>Pick a date</span>}
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0">
-                            <Calendar mode="single" selected={dueDate} onSelect={setDueDate} initialFocus />
-                        </PopoverContent>
-                    </Popover>
+                    <Label>Due Date & Time</Label>
+                    <div className="flex gap-2">
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    className={cn("flex-1 justify-start text-left font-normal", !date && "text-muted-foreground")}
+                                >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {date ? format(date, "PPP") : <span>Pick a date</span>}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                                <Calendar mode="single" selected={date} onSelect={setDate} initialFocus />
+                            </PopoverContent>
+                        </Popover>
+                        <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-[120px]" />
+                    </div>
                 </div>
             </div>
             <DialogFooter>

@@ -55,7 +55,7 @@ export type Assignment = {
     id: string;
     title: string;
     courseId: string;
-    dueDate: string;
+    dueDate: string; // ISO String
     points: number;
     submissions: Submission[];
 }
@@ -63,6 +63,7 @@ export type Assignment = {
 export type Submission = {
     studentId: string;
     status: 'submitted' | 'late' | 'pending' | 'graded';
+    submittedAt?: string; // ISO String
     grade?: number;
 }
 

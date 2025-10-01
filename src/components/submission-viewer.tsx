@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React from 'react';
@@ -69,7 +70,7 @@ export function SubmissionViewer({ assignment }: SubmissionViewerProps) {
                                                     {sub.status === 'graded' ? 'Regrade' : 'Grade'}
                                                  </Button>
                                             </DialogTrigger>
-                                            <GradingDialog student={student} assignment={assignment} />
+                                            <GradingDialog student={student} assignment={assignment} submission={sub} />
                                         </Dialog>
                                     </TableCell>
                                 </TableRow>

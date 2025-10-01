@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React from 'react';
@@ -10,32 +11,39 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
-import type { StudentGrade } from '@/lib/types';
+import type { StudentGrade, Submission } from '@/lib/types';
+import { format, formatDistanceToNow } from 'date-fns';
 
 interface GradingDialogProps {
   student: StudentGrade;
-  assignment: { name: string };
+  assignment: { name: string, points: number };
+  submission: Submission;
 }
 
-export function GradingDialog({ student, assignment }: GradingDialogProps) {
+export function GradingDialog({ student, assignment, submission }: GradingDialogProps) {
     const { toast } = useToast();
-    const [grade, setGrade] = React.useState('');
+    const [grade, setGrade] = React.useState(submission.grade || '');
     const [feedback, setFeedback] = React.useState('');
 
     const handleSubmitGrade = () => {
-        if (!grade) {
+        if (grade === '') {
             toast({ variant: 'destructive', title: 'Please enter a grade.' });
             return;
         }
         toast({ title: "Grade Submitted!", description: `${student.name}'s grade for "${assignment.name}" has been saved.` });
     };
 
+    const submittedAt = submission.submittedAt ? new Date(submission.submittedAt) : null;
+
     return (
         <DialogContent className="max-w-4xl h-[80vh] flex flex-col">
             <DialogHeader>
-                <DialogTitle>Grade Submission</DialogTitle>
+                <DialogTitle>Grade Submission: {assignment.name}</DialogTitle>
                 <DialogDescription>
-                    Reviewing "{assignment.name}" for {student.name}.
+                    Reviewing submission from {student.name}.
+                    {submittedAt && (
+                        <span className="block text-xs mt-1">Submitted {format(submittedAt, "MMM d, yyyy 'at' h:mm a")} ({formatDistanceToNow(submittedAt, { addSuffix: true })})</span>
+                    )}
                 </DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-grow min-h-0">
@@ -50,8 +58,8 @@ export function GradingDialog({ student, assignment }: GradingDialogProps) {
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div className="space-y-2">
-                                <Label htmlFor="grade-input">Grade (%)</Label>
-                                <Input id="grade-input" type="number" placeholder="e.g., 95" value={grade} onChange={e => setGrade(e.target.value)} />
+                                <Label htmlFor="grade-input">Grade (out of {assignment.points})</Label>
+                                <Input id="grade-input" type="number" placeholder={`e.g., ${Math.round(assignment.points * 0.95)}`} value={grade} onChange={e => setGrade(e.target.value)} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="feedback-input">Feedback</Label>

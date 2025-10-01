@@ -14,6 +14,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { AssignmentEditor } from '@/components/assignment-editor';
 import { SubmissionViewer } from '@/components/submission-viewer';
 import { produce } from 'immer';
+import { format } from 'date-fns';
 
 const getCourseTitle = (courseId: string) => {
     return courses.find(c => c.id === courseId)?.title || 'Unknown Course';
@@ -53,9 +54,9 @@ export default function AssignmentsPage() {
     }
 
     const getSubmissionStats = (submissions: any[]) => {
-        const submitted = submissions.filter(s => s.status === 'submitted' || s.status === 'late').length;
-        const graded = submissions.filter(s => s.status === 'graded').length;
-        return { submitted, graded, total: submissions.length };
+        const submittedCount = submissions.filter(s => s.status === 'submitted' || s.status === 'late' || s.status === 'graded').length;
+        const gradedCount = submissions.filter(s => s.status === 'graded').length;
+        return { submittedCount, gradedCount, total: submissions.length };
     };
 
     return (
@@ -97,11 +98,11 @@ export default function AssignmentsPage() {
                                     <TableRow key={assignment.id}>
                                         <TableCell className="font-medium">{assignment.title}</TableCell>
                                         <TableCell><Badge variant="secondary">{getCourseTitle(assignment.courseId)}</Badge></TableCell>
-                                        <TableCell>{assignment.dueDate}</TableCell>
+                                        <TableCell>{format(new Date(assignment.dueDate), "MMM d, yyyy 'at' h:mm a")}</TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-1">
                                                 <Users className="h-4 w-4 text-muted-foreground" />
-                                                <span>{stats.submitted + stats.graded} / {stats.total}</span>
+                                                <span>{stats.gradedCount} / {stats.submittedCount} Graded</span>
                                             </div>
                                         </TableCell>
                                         <TableCell className="text-right">

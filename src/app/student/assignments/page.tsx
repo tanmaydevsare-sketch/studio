@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { BookCheck, Check, AlertTriangle, Edit } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { assignments, courses } from '@/lib/data';
+import { format, isPast } from 'date-fns';
 
 const getCourseTitle = (courseId: string) => {
     return courses.find(c => c.id === courseId)?.title || 'Unknown Course';
@@ -23,8 +24,8 @@ const studentAssignments = assignments.map(assignment => {
     };
 }).filter(a => a.studentSubmission);
 
-const todo = studentAssignments.filter(a => a.studentSubmission?.status === 'pending');
-const pastDue = studentAssignments.filter(a => a.studentSubmission?.status === 'late');
+const todo = studentAssignments.filter(a => a.studentSubmission?.status === 'pending' && !isPast(new Date(a.dueDate)));
+const pastDue = studentAssignments.filter(a => a.studentSubmission?.status === 'pending' && isPast(new Date(a.dueDate)));
 const completed = studentAssignments.filter(a => a.studentSubmission?.status === 'graded');
 
 export default function MyAssignmentsPage() {
@@ -65,7 +66,7 @@ export default function MyAssignmentsPage() {
                                 <div>
                                     <h3 className="font-semibold text-lg">{item.title}</h3>
                                     <p className="text-sm text-muted-foreground">
-                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Due: <span className="font-medium">{item.dueDate}</span>
+                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Due: <span className="font-medium">{format(new Date(item.dueDate), "MMM d 'at' h:mm a")}</span>
                                     </p>
                                 </div>
                                 <Button>Start Assignment</Button>
@@ -88,7 +89,7 @@ export default function MyAssignmentsPage() {
                                 <div>
                                     <h3 className="font-semibold text-lg">{item.title}</h3>
                                     <p className="text-sm text-muted-foreground">
-                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Due: <span className="font-medium text-destructive">{item.dueDate}</span>
+                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Due: <span className="font-medium text-destructive">{format(new Date(item.dueDate), "MMM d 'at' h:mm a")}</span>
                                     </p>
                                 </div>
                                 <Button variant="destructive">Submit Late</Button>
@@ -111,7 +112,7 @@ export default function MyAssignmentsPage() {
                                 <div>
                                     <h3 className="font-semibold text-lg">{item.title}</h3>
                                     <p className="text-sm text-muted-foreground">
-                                        <span className="italic">{getCourseTitle(item.courseId)}</span>
+                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Submitted: {item.studentSubmission?.submittedAt ? format(new Date(item.studentSubmission.submittedAt), "MMM d") : 'N/A'}
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-4">

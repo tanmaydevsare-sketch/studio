@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -66,6 +66,12 @@ export default function InstructorDashboardPage() {
 
     return (
         <div className="space-y-8">
+            <div>
+                <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Dashboard</h2>
+                <p className="mt-2 text-muted-foreground">
+                    An overview of your course performance and student engagement.
+                </p>
+            </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-between sm:items-center">
                 <div className="flex-1">
                     <Select defaultValue="intro-to-web-dev">

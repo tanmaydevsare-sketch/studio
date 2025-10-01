@@ -52,7 +52,6 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/instructor/courses', label: 'My Courses', icon: BookOpen },
         { href: '/instructor/students', label: 'My Students', icon: Users },
         { href: '/instructor/assessments', label: 'Examinations', icon: HelpCircle },
-        { href: '/instructor/grading', label: 'Grading', icon: GraduationCap },
     ],
     'Independent Instructor': [
         { href: '/instructor/dashboard', label: 'Dashboard', icon: Home },

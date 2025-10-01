@@ -72,6 +72,11 @@ export default function InstructorDashboardPage() {
                             <Award className="mr-2 h-4 w-4" /> Go to Grading
                         </Link>
                     </Button>
+                    <Button asChild variant="outline">
+                        <Link href="/instructor/certificates">
+                            <Award className="mr-2 h-4 w-4" /> Manage Certificates
+                        </Link>
+                    </Button>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button>

@@ -147,41 +147,19 @@ function GradebookTabContent() {
 }
 
 export default function GradingPage() {
-  const [designerOpen, setDesignerOpen] = React.useState(false);
-  const [designerContent, setDesignerContent] = React.useState<'gallery' | 'designer'>('designer');
-  const [selectedTemplate, setSelectedTemplate] = React.useState<SavedCertificateTemplate | null>(null);
-
-  const handleCreateNew = () => {
-    setSelectedTemplate(null);
-    setDesignerContent('designer');
-    setDesignerOpen(true);
-  }
-  
-  const handleOpenGallery = () => {
-      setSelectedTemplate(null);
-      setDesignerContent('gallery');
-      setDesignerOpen(true);
-  }
-
-  const handleSelectTemplate = (template: SavedCertificateTemplate) => {
-    setSelectedTemplate(template);
-    setDesignerContent('designer');
-    // The dialog is already open, we just change its content
-  }
-
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Grading & Certificates</h2>
+          <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Grading</h2>
           <p className="mt-2 text-muted-foreground">
-            A unified hub for all grading tasks and certificate management.
+            A unified hub for all grading tasks.
           </p>
         </div>
       </div>
 
       <Tabs defaultValue="queue" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="queue">
             <BookCheck className="mr-2 h-4 w-4" />
             Submission Queue
@@ -189,10 +167,6 @@ export default function GradingPage() {
           <TabsTrigger value="gradebook">
             <CircleDotDashed className="mr-2 h-4 w-4" />
             Gradebook
-          </TabsTrigger>
-          <TabsTrigger value="certificates">
-            <Verified className="mr-2 h-4 w-4" />
-            Certificate Management
           </TabsTrigger>
         </TabsList>
         <TabsContent value="queue" className="mt-6">
@@ -237,57 +211,7 @@ export default function GradingPage() {
         <TabsContent value="gradebook" className="mt-6">
           <GradebookTabContent />
         </TabsContent>
-        <TabsContent value="certificates" className="mt-6">
-            <Card>
-              <CardHeader className="flex flex-row justify-between items-start">
-                <div>
-                  <CardTitle>Certificate Management</CardTitle>
-                  <CardDescription>
-                    Manage your existing certificate templates or create a new one.
-                  </CardDescription>
-                </div>
-                <div className="flex gap-2">
-                    <Button variant="secondary" onClick={handleOpenGallery}>Use a Template</Button>
-                    <Button onClick={handleCreateNew}><PlusCircle className="mr-2 h-4 w-4" />Create New</Button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                 <div className="text-center py-20 border-dashed border-2 rounded-lg">
-                    <p className="text-muted-foreground">You don't have any templates yet.</p>
-                    <p className="text-sm text-muted-foreground mt-2">Use the buttons above to create or select a template.</p>
-                </div>
-              </CardContent>
-            </Card>
-        </TabsContent>
       </Tabs>
-      
-      <Dialog open={designerOpen} onOpenChange={setDesignerOpen}>
-        <DialogContent className="max-w-7xl h-[90vh] flex flex-col p-0 gap-0">
-          <DialogHeader className="p-4 border-b">
-            <DialogTitle>
-                {designerContent === 'gallery' ? 'Select a Template' : 'Certificate Designer'}
-            </DialogTitle>
-             <DialogDescription>
-                {designerContent === 'gallery' ? 'Choose a pre-made template to get started quickly.' : 'Design your certificate. Your changes are saved automatically.'}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="flex-grow min-h-0">
-            {designerContent === 'gallery' ? (
-                <SavedTemplatesGallery 
-                    onSelectTemplate={handleSelectTemplate} 
-                    onBack={() => setDesignerContent('designer')}
-                />
-            ) : (
-                <CertificateDesigner 
-                    key={selectedTemplate?.id || 'new'}
-                    template={selectedTemplate}
-                    onClose={() => setDesignerOpen(false)} 
-                />
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

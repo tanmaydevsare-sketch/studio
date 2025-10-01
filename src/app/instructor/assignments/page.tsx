@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -28,12 +28,12 @@ const getStudentData = (studentId: string): StudentGrade | undefined => {
 }
 
 export default function AssignmentsPage() {
-    const [assignments, setAssignments] = useState<Assignment[]>(initialAssignments);
-    const [isEditorOpen, setIsEditorOpen] = useState(false);
-    const [selectedAssignment, setSelectedAssignment] = useState<Assignment | null>(null);
+    const [assignments, setAssignments] = React.useState<Assignment[]>(initialAssignments);
+    const [isEditorOpen, setIsEditorOpen] = React.useState(false);
+    const [selectedAssignment, setSelectedAssignment] = React.useState<Assignment | null>(null);
     
-    const [isGradingDialogOpen, setGradingDialogOpen] = useState(false);
-    const [gradingSubmission, setGradingSubmission] = useState<{ student: StudentGrade, assignment: Assignment, submission: Submission } | null>(null);
+    const [isGradingDialogOpen, setGradingDialogOpen] = React.useState(false);
+    const [gradingSubmission, setGradingSubmission] = React.useState<{ student: StudentGrade, assignment: Assignment, submission: Submission } | null>(null);
 
 
     const handleCreateNew = () => {
@@ -98,8 +98,8 @@ export default function AssignmentsPage() {
                             const stats = getSubmissionStats(assignment.submissions);
                             return (
                                 <AccordionItem value={assignment.id} key={assignment.id} className="border rounded-lg">
-                                    <AccordionTrigger className="p-4 hover:no-underline w-full">
-                                        <div className="flex justify-between items-center w-full">
+                                    <div className="flex justify-between items-center w-full p-4 hover:bg-accent/50">
+                                        <AccordionTrigger className="flex-1 text-left p-0 hover:no-underline">
                                             <div className="text-left">
                                                 <h3 className="font-semibold text-lg">{assignment.title}</h3>
                                                 <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
@@ -108,12 +108,11 @@ export default function AssignmentsPage() {
                                                     <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {stats.gradedCount} / {stats.submittedCount} Graded</span>
                                                 </div>
                                             </div>
-                                            <div className="flex items-center gap-2">
-                                                <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
-                                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                                            </div>
+                                        </AccordionTrigger>
+                                        <div className="flex items-center gap-2 ml-4">
+                                            <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
                                         </div>
-                                    </AccordionTrigger>
+                                    </div>
                                     <AccordionContent className="p-0">
                                          <div className="border-t">
                                             <Table>

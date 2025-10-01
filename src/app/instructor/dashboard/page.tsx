@@ -50,6 +50,33 @@ const scheduleEvents = [
   { date: addDays(today, 5), type: 'deadline', title: 'Promise Chain Exercise', time: '11:59 PM', course: 'Advanced JavaScript' },
 ];
 
+const salesData = [
+  { month: 'Jan', sales: 400 },
+  { month: 'Feb', sales: 300 },
+  { month: 'Mar', sales: 500 },
+  { month: 'Apr', sales: 450 },
+  { month: 'May', sales: 600 },
+  { month: 'Jun', sales: 700 },
+];
+
+const trafficData = [
+  { source: 'Direct', visitors: 3000 },
+  { source: 'Social', visitors: 1800 },
+  { source: 'Referral', visitors: 1200 },
+  { source: 'Organic', visitors: 2500 },
+];
+
+const chartConfig = {
+  sales: {
+    label: 'Sales',
+    color: 'hsl(var(--primary))',
+  },
+  visitors: {
+    label: 'Visitors',
+    color: 'hsl(var(--primary))',
+  },
+};
+
 
 export default function InstructorDashboardPage() {
   const [role, setRole] = useState<string | null>(null);
@@ -142,6 +169,61 @@ export default function InstructorDashboardPage() {
                 </Card>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <Card className="lg:col-span-1">
+                    <CardHeader>
+                        <CardTitle className="text-base">Your Courses</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-4 pt-0">
+                        <ul className="space-y-3">
+                            {recentCourses.slice(0,2).map(course => (
+                                <li key={course.id} className="flex items-center justify-between text-sm">
+                                    <span className="font-medium truncate">{course.title}</span>
+                                    <Button variant="outline" size="sm" asChild>
+                                        <Link href={`/instructor/courses`}>Manage</Link>
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                         <Button className="w-full mt-4" asChild variant="secondary">
+                            <Link href="/instructor/courses">View All Courses <ArrowRight className="ml-2 h-4 w-4"/></Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+                <Card className="lg:col-span-1">
+                     <CardHeader>
+                        <CardTitle className="text-base">Upcoming Classes</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-4 pt-0">
+                        <ul className="space-y-3">
+                            {upcomingClasses.slice(0,2).map((item, i) => (
+                                <li key={i} className="flex items-start gap-3">
+                                    <Video className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                                    <div>
+                                        <p className="font-semibold text-sm">{item.title}</p>
+                                        <p className="text-xs text-muted-foreground">{item.time}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                        <Button className="w-full mt-4" asChild variant="secondary">
+                            <Link href="/instructor/live-classes">View all classes <ArrowRight className="ml-2 h-4 w-4"/></Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+                <Card className="lg:col-span-1">
+                    <CardHeader>
+                        <CardTitle className="text-base">Certificate Management</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-4 pt-0">
+                        <p className="text-sm text-muted-foreground mb-3">Create and manage certificates for your students.</p>
+                        <Button className="w-full" asChild>
+                        <Link href="/instructor/grading">
+                                <Verified className="mr-2 h-4 w-4"/>
+                                Design Certificates
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
                 <Card className="lg:col-span-2">
                     <CardHeader>
                         <CardTitle>My Agenda</CardTitle>
@@ -161,20 +243,6 @@ export default function InstructorDashboardPage() {
                                     hasEvent: 'bg-primary/20 rounded-full',
                                 }}
                             />
-                             <div>
-                                <h4 className="font-semibold mb-2 text-sm text-muted-foreground">Reminders</h4>
-                                <div className="space-y-2">
-                                  {upcomingClasses.slice(0, 2).map((item, i) => (
-                                      <div key={i} className="flex items-start gap-3 p-2 border rounded-md bg-muted/50">
-                                          <Video className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
-                                          <div>
-                                              <p className="font-semibold text-sm">{item.title}</p>
-                                              <p className="text-xs text-muted-foreground">{item.time}</p>
-                                          </div>
-                                      </div>
-                                  ))}
-                                </div>
-                            </div>
                         </div>
                         <div className="md:col-span-1">
                             <h4 className="font-semibold mb-2 text-lg">
@@ -204,61 +272,31 @@ export default function InstructorDashboardPage() {
                         </div>
                     </CardContent>
                 </Card>
-                <div className="lg:col-span-1 space-y-4">
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between">
-                            <CardTitle className="text-base">Your Courses</CardTitle>
-                            <Button asChild variant="link" className="text-xs -my-2 -mx-4">
-                                <Link href="/instructor/courses">View All</Link>
-                            </Button>
-                        </CardHeader>
-                        <CardContent className="p-4 pt-0">
-                            <ul className="space-y-3">
-                                {recentCourses.slice(0,2).map(course => (
-                                    <li key={course.id} className="flex items-center justify-between text-sm">
-                                        <span className="font-medium truncate">{course.title}</span>
-                                        <Button variant="outline" size="sm" asChild>
-                                            <Link href={`/instructor/courses`}>Manage</Link>
-                                        </Button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </CardContent>
-                    </Card>
-                     <h3 className="text-lg font-bold font-heading pt-2">Upcoming Classes</h3>
-                    <Card>
-                        <CardContent className="p-4">
-                            <ul className="space-y-3">
-                                {upcomingClasses.slice(0,2).map((item, i) => (
-                                    <li key={i} className="flex items-start gap-3">
-                                        <Video className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
-                                        <div>
-                                            <p className="font-semibold text-sm">{item.title}</p>
-                                            <p className="text-xs text-muted-foreground">{item.time}</p>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                            <Button className="w-full mt-4" asChild>
-                                <Link href="/instructor/live-classes">View all classes <ArrowRight className="ml-2 h-4 w-4"/></Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                        <CardTitle className="text-base">Certificate Management</CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-4 pt-0">
-                            <p className="text-sm text-muted-foreground mb-3">Create and manage certificates for your students.</p>
-                            <Button className="w-full" asChild>
-                            <Link href="/instructor/grading">
-                                    <Verified className="mr-2 h-4 w-4"/>
-                                    Design Certificates
-                                </Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-                </div>
+                 <Card className="lg:col-span-1">
+                    <CardHeader>
+                        <CardTitle>Sales Analytics</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <ChartContainer config={chartConfig} className="w-full h-[150px]">
+                             <RechartsLineChart data={salesData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={12} />
+                                <YAxis tickLine={false} axisLine={false} fontSize={12} />
+                                <Tooltip content={<ChartTooltipContent />} />
+                                <Line type="monotone" dataKey="sales" stroke="hsl(var(--primary))" dot={false} />
+                            </RechartsLineChart>
+                        </ChartContainer>
+                         <ChartContainer config={chartConfig} className="w-full h-[150px]">
+                            <RechartsBarChart data={trafficData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="source" tickLine={false} axisLine={false} fontSize={12} />
+                                <YAxis tickLine={false} axisLine={false} fontSize={12} />
+                                <Tooltip content={<ChartTooltipContent indicator="dot" />} />
+                                <Bar dataKey="visitors" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                            </RechartsBarChart>
+                        </ChartContainer>
+                    </CardContent>
+                </Card>
             </div>
         </>
       ) : (
@@ -348,5 +386,3 @@ export default function InstructorDashboardPage() {
     </div>
   );
 }
-
-    

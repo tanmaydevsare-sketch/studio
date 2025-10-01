@@ -145,7 +145,7 @@ export default function MyWebsitePage() {
                     <Accordion type="multiple" defaultValue={['template', 'hero', 'about']} className="w-full space-y-4">
                         <Card>
                              <AccordionItem value="template" className="border-b-0">
-                                <AccordionTrigger className="p-4">
+                                <AccordionTrigger className="p-4 hover:no-underline">
                                     <CardTitle className="flex items-center gap-2 text-base"><Paintbrush className="h-5 w-5" /> Select Template</CardTitle>
                                 </AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0">
@@ -172,7 +172,7 @@ export default function MyWebsitePage() {
                         </Card>
                          <Card>
                             <AccordionItem value="hero" className="border-b-0">
-                                <AccordionTrigger className="p-4"><CardTitle className="text-base">Hero Section</CardTitle></AccordionTrigger>
+                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">Hero Section</CardTitle></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
                                     <div className="space-y-2">
                                         <Label htmlFor="heroHeadline">Headline</Label>
@@ -187,7 +187,7 @@ export default function MyWebsitePage() {
                         </Card>
                          <Card>
                             <AccordionItem value="about" className="border-b-0">
-                                <AccordionTrigger className="p-4"><CardTitle className="text-base">About Me & Branding</CardTitle></AccordionTrigger>
+                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">About Me & Branding</CardTitle></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
                                      <div className="space-y-2">
                                         <Label htmlFor="instructorName">Your Name</Label>
@@ -223,7 +223,7 @@ export default function MyWebsitePage() {
                         
                         <Card>
                             <AccordionItem value="credibility" className="border-b-0">
-                                <AccordionTrigger className="p-4"><CardTitle className="text-base">Credibility</CardTitle></AccordionTrigger>
+                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">Credibility</CardTitle></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
                                      <h4 className="font-semibold text-sm">Testimonials</h4>
                                     {websiteData.testimonials.map((t, index) => (
@@ -254,7 +254,7 @@ export default function MyWebsitePage() {
                         
                          <Card>
                             <AccordionItem value="content" className="border-b-0">
-                                <AccordionTrigger className="p-4"><CardTitle className="text-base">Content & Contact</CardTitle></AccordionTrigger>
+                                <AccordionTrigger className="p-4 hover:no-underline"><CardTitle className="text-base">Content & Contact</CardTitle></AccordionTrigger>
                                 <AccordionContent className="p-4 pt-0 space-y-4">
                                      <h4 className="font-semibold text-sm">Featured Content</h4>
                                      {websiteData.featuredContent.map((f, index) => (

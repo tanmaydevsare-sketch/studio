@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Edit, Users } from 'lucide-react';
+import { PlusCircle, Edit, Users, Eye } from 'lucide-react';
 import { assignments as initialAssignments, courses, gradebookData } from '@/lib/data';
 import type { Assignment, StudentGrade, Submission } from '@/lib/types';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
@@ -38,7 +38,8 @@ export default function AssignmentsPage() {
         setIsEditorOpen(true);
     }
     
-    const handleEdit = (assignment: Assignment) => {
+    const handleEdit = (e: React.MouseEvent, assignment: Assignment) => {
+        e.stopPropagation();
         setSelectedAssignment(assignment);
         setIsEditorOpen(true);
     }
@@ -106,7 +107,7 @@ export default function AssignmentsPage() {
                                             </div>
                                         </AccordionTrigger>
                                         <div className="flex-shrink-0 ml-4">
-                                            <Button variant="outline" size="sm" onClick={() => handleEdit(assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+                                            <Button variant="outline" size="sm" onClick={(e) => handleEdit(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
                                         </div>
                                     </div>
                                     <AccordionContent className="p-0">
@@ -171,12 +172,13 @@ export default function AssignmentsPage() {
                 </DialogContent>
             </Dialog>
 
-             <Dialog open={!!gradingSubmission} onOpenChange={(open) => !open && setGradingSubmission(null)}>
+            <Dialog open={!!gradingSubmission} onOpenChange={(open) => !open && setGradingSubmission(null)}>
                 {gradingSubmission && (
                     <GradingDialog 
                         student={gradingSubmission.student} 
                         assignment={gradingSubmission.assignment} 
-                        submission={gradingSubmission.submission} 
+                        submission={gradingSubmission.submission}
+                        onOpenChange={(open) => !open && setGradingSubmission(null)}
                     />
                 )}
             </Dialog>

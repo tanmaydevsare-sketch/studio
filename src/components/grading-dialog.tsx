@@ -18,9 +18,10 @@ interface GradingDialogProps {
   student: StudentGrade;
   assignment: Assignment;
   submission: Submission;
+  onOpenChange: (open: boolean) => void;
 }
 
-export function GradingDialog({ student, assignment, submission }: GradingDialogProps) {
+export function GradingDialog({ student, assignment, submission, onOpenChange }: GradingDialogProps) {
     const { toast } = useToast();
     const [grade, setGrade] = React.useState(submission.grade?.toString() || '');
     const [feedback, setFeedback] = React.useState(submission.feedback || '');
@@ -37,6 +38,7 @@ export function GradingDialog({ student, assignment, submission }: GradingDialog
             feedback
         });
         toast({ title: "Grade Submitted!", description: `${student.name}'s grade for "${assignment.title}" has been saved.` });
+        onOpenChange(false);
     };
 
     const submittedAt = submission.submittedAt ? new Date(submission.submittedAt) : null;

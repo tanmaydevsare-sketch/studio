@@ -28,7 +28,7 @@ export default function MyAssignmentsPage() {
             studentSubmission: submission
         };
     }).filter((a): a is Assignment & { studentSubmission: Submission } => !!a.studentSubmission);
-
+    
     const todo = studentAssignments.filter(a => a.studentSubmission.status === 'pending' && !isPast(new Date(a.dueDate)));
     const pastDue = studentAssignments.filter(a => a.studentSubmission.status === 'pending' && isPast(new Date(a.dueDate)));
     const completed = studentAssignments.filter(a => a.studentSubmission.status === 'graded');

@@ -5,7 +5,6 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { PlusCircle, Edit, Users } from 'lucide-react';
 import { assignments as initialAssignments, courses, gradebookData } from '@/lib/data';
@@ -17,6 +16,7 @@ import { format } from 'date-fns';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { GradingDialog } from '@/components/grading-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 
 const getCourseTitle = (courseId: string) => {
@@ -143,20 +143,9 @@ export default function AssignmentsPage() {
                                                                     {sub.status === 'graded' ? `${sub.grade}/${assignment.points}` : 'N/A'}
                                                                 </TableCell>
                                                                 <TableCell className="text-right">
-                                                                    <Dialog>
-                                                                        <DialogTrigger asChild>
-                                                                            <Button variant="outline" disabled={sub.status === 'pending'} onClick={() => handleGradeClick(student, assignment, sub)}>
-                                                                                {sub.status === 'graded' ? 'Regrade' : 'Grade'}
-                                                                            </Button>
-                                                                        </DialogTrigger>
-                                                                        {gradingSubmission?.submission === sub && (
-                                                                            <GradingDialog 
-                                                                                student={student} 
-                                                                                assignment={assignment} 
-                                                                                submission={sub} 
-                                                                            />
-                                                                        )}
-                                                                    </Dialog>
+                                                                    <Button variant="outline" disabled={sub.status === 'pending'} onClick={() => handleGradeClick(student, assignment, sub)}>
+                                                                        {sub.status === 'graded' ? 'Regrade' : 'Grade'}
+                                                                    </Button>
                                                                 </TableCell>
                                                             </TableRow>
                                                         )

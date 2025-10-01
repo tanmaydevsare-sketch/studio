@@ -95,17 +95,15 @@ export default function AssignmentsPage() {
                                 <AccordionItem value={assignment.id} key={assignment.id} className="border rounded-lg">
                                     <div className="flex items-center justify-between w-full p-4 data-[state=open]:border-b">
                                         <AccordionTrigger className="p-0 hover:no-underline flex-1">
-                                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full text-left gap-4">
-                                                <div className="flex-1">
-                                                    <h3 className="font-semibold text-lg">{assignment.title}</h3>
-                                                    <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
-                                                        <span><Badge variant="secondary">{getCourseTitle(assignment.courseId)}</Badge></span>
-                                                        <span>Due: {format(new Date(assignment.dueDate), "MMM d, yyyy 'at' h:mm a")}</span>
-                                                        <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {stats.gradedCount} / {stats.submittedCount} Graded</span>
-                                                    </div>
+                                            <div className="flex-1 text-left">
+                                                <h3 className="font-semibold text-lg">{assignment.title}</h3>
+                                                <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
+                                                    <span><Badge variant="secondary">{getCourseTitle(assignment.courseId)}</Badge></span>
+                                                    <span>Due: {format(new Date(assignment.dueDate), "MMM d, yyyy 'at' h:mm a")}</span>
+                                                    <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {stats.gradedCount} / {stats.submittedCount} Graded</span>
                                                 </div>
                                             </div>
-                                             <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 ml-4" />
                                         </AccordionTrigger>
                                         <div className="flex-shrink-0 ml-4">
                                             <Button variant="outline" size="sm" onClick={(e) => handleEdit(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>

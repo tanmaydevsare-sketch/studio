@@ -18,6 +18,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { CourseEditor } from '@/components/course-editor';
 import { GenerateIdeaDialog } from '@/components/generate-idea-dialog';
 import Image from 'next/image';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 type ViewType = 'list' | 'grid' | 'table';
 
@@ -91,7 +92,7 @@ export default function MyCoursesPage() {
   }
 
   const renderCourseDetails = (course: Course) => (
-    <div className="p-4 space-y-4">
+    <div className="p-4 space-y-4 bg-muted/50 border-t">
       <h4 className="font-semibold text-base mb-2">Course Overview</h4>
       <p className="text-sm text-muted-foreground mb-4">{course.description}</p>
       <h4 className="font-semibold text-base mb-2">Structure</h4>
@@ -202,48 +203,47 @@ export default function MyCoursesPage() {
                         <TableHead>Modules</TableHead>
                         <TableHead>Lessons</TableHead>
                         <TableHead>Category</TableHead>
-                        <TableHead className="text-right w-[200px]">Actions</TableHead>
+                        <TableHead className="text-right w-[120px]">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {courses.map(course => (
-                         <TableRow key={course.id}>
-                            <TableCell>
-                                <div className="flex items-center gap-3">
-                                    <Image
-                                        src={course.imageUrl}
-                                        alt={course.title}
-                                        width={100}
-                                        height={56}
-                                        className="rounded-md object-cover"
-                                        data-ai-hint={course.imageHint}
-                                    />
-                                    <span className="flex-1 text-left font-medium">{course.title}</span>
-                                </div>
-                            </TableCell>
-                            <TableCell>{course.modules.length}</TableCell>
-                            <TableCell>{course.modules.reduce((acc, m) => acc + m.lessons.length,0)}</TableCell>
-                            <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
-                            <TableCell className="text-right">
-                                <div className="flex items-center justify-end gap-2">
-                                     <Sheet>
-                                        <SheetTrigger asChild>
-                                            <Button variant="ghost" size="sm">View</Button>
-                                        </SheetTrigger>
-                                        <SheetContent>
-                                            <SheetHeader>
-                                                <SheetTitle>{course.title}</SheetTitle>
-                                                <SheetDescription>{course.category}</SheetDescription>
-                                            </SheetHeader>
+                        <Collapsible asChild key={course.id}>
+                            <>
+                                <CollapsibleTrigger asChild>
+                                     <TableRow className="cursor-pointer">
+                                        <TableCell>
+                                            <div className="flex items-center gap-3">
+                                                <Image
+                                                    src={course.imageUrl}
+                                                    alt={course.title}
+                                                    width={100}
+                                                    height={56}
+                                                    className="rounded-md object-cover"
+                                                    data-ai-hint={course.imageHint}
+                                                />
+                                                <span className="flex-1 text-left font-medium">{course.title}</span>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>{course.modules.length}</TableCell>
+                                        <TableCell>{course.modules.reduce((acc, m) => acc + m.lessons.length,0)}</TableCell>
+                                        <TableCell><Badge variant="secondary">{course.category}</Badge></TableCell>
+                                        <TableCell className="text-right">
+                                            <Button variant="outline" size="sm" onClick={(e) => {e.stopPropagation(); handleEditCourse(course);}}>
+                                                <Edit className="mr-2 h-4 w-4" /> Edit
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                </CollapsibleTrigger>
+                                <CollapsibleContent asChild>
+                                    <tr>
+                                        <td colSpan={5}>
                                             {renderCourseDetails(course)}
-                                        </SheetContent>
-                                    </Sheet>
-                                    <Button variant="outline" size="sm" onClick={() => handleEditCourse(course)}>
-                                        <Edit className="mr-2 h-4 w-4" /> Edit
-                                    </Button>
-                                </div>
-                            </TableCell>
-                        </TableRow>
+                                        </td>
+                                    </tr>
+                                </CollapsibleContent>
+                            </>
+                        </Collapsible>
                     ))}
                 </TableBody>
              </UiTable>

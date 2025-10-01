@@ -8,22 +8,28 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { PlusCircle, Edit, Users, Eye } from 'lucide-react';
-import { assignments as initialAssignments, courses } from '@/lib/data';
-import type { Assignment } from '@/lib/types';
+import { assignments as initialAssignments, courses, gradebookData } from '@/lib/data';
+import type { Assignment, StudentGrade } from '@/lib/types';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { AssignmentEditor } from '@/components/assignment-editor';
-import { SubmissionViewer } from '@/components/submission-viewer';
 import { produce } from 'immer';
 import { format } from 'date-fns';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { GradingDialog } from '@/components/grading-dialog';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
 
 const getCourseTitle = (courseId: string) => {
     return courses.find(c => c.id === courseId)?.title || 'Unknown Course';
 }
 
+const getStudentData = (studentId: string): StudentGrade | undefined => {
+    return gradebookData.flatMap(gb => gb.students).find(s => s.id === studentId);
+}
+
 export default function AssignmentsPage() {
     const [assignments, setAssignments] = useState<Assignment[]>(initialAssignments);
     const [isEditorOpen, setIsEditorOpen] = useState(false);
-    const [isViewerOpen, setIsViewerOpen] = useState(false);
     const [selectedAssignment, setSelectedAssignment] = useState<Assignment | null>(null);
 
     const handleCreateNew = () => {
@@ -34,11 +40,6 @@ export default function AssignmentsPage() {
     const handleEdit = (assignment: Assignment) => {
         setSelectedAssignment(assignment);
         setIsEditorOpen(true);
-    }
-    
-    const handleViewSubmissions = (assignment: Assignment) => {
-        setSelectedAssignment(assignment);
-        setIsViewerOpen(true);
     }
     
     const handleSaveAssignment = (assignmentToSave: Assignment) => {
@@ -81,41 +82,80 @@ export default function AssignmentsPage() {
                     </Button>
                 </CardHeader>
                 <CardContent>
-                     <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Title</TableHead>
-                                <TableHead>Course</TableHead>
-                                <TableHead>Due Date</TableHead>
-                                <TableHead>Submissions</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {assignments.map(assignment => {
-                                const stats = getSubmissionStats(assignment.submissions);
-                                return (
-                                    <TableRow key={assignment.id}>
-                                        <TableCell className="font-medium">{assignment.title}</TableCell>
-                                        <TableCell><Badge variant="secondary">{getCourseTitle(assignment.courseId)}</Badge></TableCell>
-                                        <TableCell>{format(new Date(assignment.dueDate), "MMM d, yyyy 'at' h:mm a")}</TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-1">
-                                                <Users className="h-4 w-4 text-muted-foreground" />
-                                                <span>{stats.gradedCount} / {stats.submittedCount} Graded</span>
+                     <Accordion type="single" collapsible className="w-full space-y-4">
+                        {assignments.map(assignment => {
+                            const stats = getSubmissionStats(assignment.submissions);
+                            return (
+                                <AccordionItem value={assignment.id} key={assignment.id} className="border rounded-lg">
+                                    <AccordionTrigger className="p-4 hover:no-underline data-[state=open]:border-b">
+                                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full text-left gap-4">
+                                            <div className="flex-1">
+                                                <h3 className="font-semibold text-lg">{assignment.title}</h3>
+                                                <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
+                                                    <span><Badge variant="secondary">{getCourseTitle(assignment.courseId)}</Badge></span>
+                                                    <span>Due: {format(new Date(assignment.dueDate), "MMM d, yyyy 'at' h:mm a")}</span>
+                                                     <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {stats.gradedCount} / {stats.submittedCount} Graded</span>
+                                                </div>
                                             </div>
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                           <div className="flex justify-end gap-2">
-                                             <Button variant="outline" size="icon" onClick={() => handleViewSubmissions(assignment)}><Eye className="h-4 w-4" /></Button>
-                                             <Button variant="outline" size="icon" onClick={() => handleEdit(assignment)}><Edit className="h-4 w-4" /></Button>
-                                           </div>
-                                        </TableCell>
-                                    </TableRow>
-                                )
-                            })}
-                        </TableBody>
-                    </Table>
+                                            <div className="flex-shrink-0" onClick={e => e.stopPropagation()}>
+                                                 <Button variant="outline" size="sm" onClick={() => handleEdit(assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+                                            </div>
+                                        </div>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="p-0">
+                                         <div className="border-t">
+                                            <Table>
+                                                <TableHeader>
+                                                    <TableRow>
+                                                        <TableHead>Student</TableHead>
+                                                        <TableHead>Status</TableHead>
+                                                        <TableHead>Grade</TableHead>
+                                                        <TableHead className="text-right">Actions</TableHead>
+                                                    </TableRow>
+                                                </TableHeader>
+                                                <TableBody>
+                                                    {assignment.submissions.map(sub => {
+                                                        const student = getStudentData(sub.studentId);
+                                                        if (!student) return null;
+
+                                                        return (
+                                                            <TableRow key={sub.studentId}>
+                                                                <TableCell>
+                                                                    <div className="flex items-center gap-3">
+                                                                        <Avatar className="h-9 w-9">
+                                                                            <AvatarImage src={student.avatar} />
+                                                                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                                                                        </Avatar>
+                                                                        <span className="font-medium">{student.name}</span>
+                                                                    </div>
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    <Badge variant={sub.status === 'graded' ? 'default' : 'secondary'} className="capitalize">{sub.status}</Badge>
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    {sub.status === 'graded' ? `${sub.grade}/${assignment.points}` : 'N/A'}
+                                                                </TableCell>
+                                                                <TableCell className="text-right">
+                                                                <Dialog>
+                                                                    <DialogTrigger asChild>
+                                                                        <Button variant="outline" disabled={sub.status === 'pending'}>
+                                                                            {sub.status === 'graded' ? 'Regrade' : 'Grade'}
+                                                                        </Button>
+                                                                    </DialogTrigger>
+                                                                    <GradingDialog student={student} assignment={assignment} submission={sub} />
+                                                                </Dialog>
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        )
+                                                    })}
+                                                </TableBody>
+                                            </Table>
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            )
+                        })}
+                    </Accordion>
                 </CardContent>
             </Card>
 
@@ -128,13 +168,6 @@ export default function AssignmentsPage() {
                    />
                 </DialogContent>
             </Dialog>
-
-            <Dialog open={isViewerOpen} onOpenChange={setIsViewerOpen}>
-                 <DialogContent className="max-w-2xl">
-                   {selectedAssignment && <SubmissionViewer assignment={selectedAssignment} />}
-                </DialogContent>
-            </Dialog>
-
         </div>
     );
 }

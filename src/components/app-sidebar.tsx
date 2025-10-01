@@ -37,15 +37,16 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/superadmin/billing', label: 'Billing', icon: DollarSign },
     ],
     Admin: [
-        { href: '/dashboard', label: 'Dashboard', icon: Home },
+        { href: '/admin/dashboard', label: 'Dashboard', icon: Home },
         { href: '/admin/users', label: 'Manage Users', icon: Users },
         { href: '/admin/enrollments', label: 'Enrollments', icon: UserCheck },
-        { href: '/courses', label: 'Course Catalog', icon: BookOpen },
+        { href: '/admin/courses', label: 'Courses', icon: BookOpen },
         { href: '/admin/communication', label: 'Communication', icon: MessageSquare },
         { href: '/admin/analytics', label: 'Analytics', icon: LineChart },
         { href: '/admin/reports', label: 'Reports', icon: BarChart },
         { href: '/admin/billing', label: 'Billing', icon: DollarSign },
         { href: '/admin/grading', label: 'Grading & Certs', icon: GraduationCap },
+        { href: '/admin/settings', label: 'Settings', icon: Settings },
     ],
     Instructor: [
         { href: '/instructor/dashboard', label: 'Dashboard', icon: Home },
@@ -116,7 +117,7 @@ export function AppSidebar() {
   const isActive = (href: string) => {
     if (href ==='#') return false;
     // Special case for dashboard to avoid matching all sub-routes
-    if (href === '/dashboard' || href === '/instructor/dashboard' || href === '/student/dashboard') {
+    if (href.endsWith('/dashboard')) {
         return pathname === href;
     }
     if (href !== '/' && pathname.startsWith(href)) {

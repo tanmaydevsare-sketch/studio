@@ -1,5 +1,17 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DollarSign } from 'lucide-react';
+
+'use client';
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { DollarSign, CreditCard, Users, Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+
+const invoices = [
+    { id: 'INV-2024-006', date: '2024-06-01', amount: '$5,000.00', status: 'Paid' },
+    { id: 'INV-2024-005', date: '2024-05-01', amount: '$5,000.00', status: 'Paid' },
+    { id: 'INV-2024-004', date: '2024-04-01', amount: '$4,500.00', status: 'Paid' },
+];
 
 export default function BillingPage() {
   return (
@@ -10,15 +22,91 @@ export default function BillingPage() {
           Manage your institution's subscription and payment details.
         </p>
       </div>
+
+       <div className="grid gap-6 md:grid-cols-3">
+           <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <CreditCard className="h-5 w-5" />
+                        Current Plan
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                     <div>
+                        <h4 className="font-semibold text-xl">Enterprise Plan</h4>
+                        <p className="text-muted-foreground">$5,000 / month</p>
+                    </div>
+                    <Button className="w-full">Manage Subscription</Button>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Users className="h-5 w-5" />
+                        Licensed Users
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                     <div>
+                        <h4 className="font-semibold text-xl">1,250 / 2,000</h4>
+                        <p className="text-muted-foreground">Active users</p>
+                    </div>
+                    <Button variant="outline" className="w-full mt-4">Add More Seats</Button>
+                </CardContent>
+            </Card>
+             <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <DollarSign className="h-5 w-5" />
+                        Next Billing Date
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                     <div>
+                        <h4 className="font-semibold text-xl">July 1, 2024</h4>
+                        <p className="text-muted-foreground">Next invoice for $5,000.00</p>
+                    </div>
+                     <Button variant="secondary" className="w-full mt-4">Update Payment Method</Button>
+                </CardContent>
+            </Card>
+       </div>
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <DollarSign className="h-6 w-6" />
-            Subscription Details
+            Billing History
           </CardTitle>
+          <CardDescription>Review your past invoices and payment history.</CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground">Billing information and history for the institution will be displayed here.</p>
+          <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Invoice ID</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {invoices.map(invoice => (
+                    <TableRow key={invoice.id}>
+                        <TableCell className="font-medium">{invoice.id}</TableCell>
+                        <TableCell>{invoice.date}</TableCell>
+                        <TableCell>{invoice.amount}</TableCell>
+                        <TableCell><Badge variant={invoice.status === 'Paid' ? 'default' : 'secondary'}>{invoice.status}</Badge></TableCell>
+                        <TableCell className="text-right">
+                            <Button variant="outline" size="sm">
+                                <Download className="mr-2 h-4 w-4" />
+                                Download
+                            </Button>
+                        </TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>

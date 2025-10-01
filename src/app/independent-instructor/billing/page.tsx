@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { DollarSign, Download, Banknote, Landmark } from 'lucide-react';
+import { DollarSign, Download, Banknote, Landmark, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -125,6 +125,28 @@ export default function BillingPage() {
                     ))}
                 </TableBody>
             </Table>
+        </CardContent>
+      </Card>
+        <Card>
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5" />
+                Subscription Management
+            </CardTitle>
+            <CardDescription>Manage your plan and payment method for the Academix platform.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+             <div className="p-4 border rounded-lg flex flex-col sm:flex-row justify-between items-start gap-4">
+                <div>
+                    <h4 className="font-semibold">Creator Pro Plan</h4>
+                    <p className="text-sm text-muted-foreground">$29.99 / month</p>
+                    <p className="text-xs text-muted-foreground mt-1">Next payment on July 15, 2024</p>
+                </div>
+                <div className="flex gap-2">
+                     <Button variant="outline">Update Payment</Button>
+                     <Button>Change Plan</Button>
+                </div>
+            </div>
         </CardContent>
       </Card>
     </div>

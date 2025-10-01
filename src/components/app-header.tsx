@@ -3,7 +3,7 @@
 
 import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy, Video, MessageSquare, DollarSign, Megaphone, MessagesSquare } from 'lucide-react';
+import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy, Video, MessageSquare, DollarSign, Megaphone, MessagesSquare, CheckCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import {
@@ -80,10 +80,37 @@ export function AppHeader() {
         </DropdownMenu>
         )}
 
-        <Button variant="ghost" size="icon" className="rounded-full">
-            <Bell className="h-5 w-5"/>
-            <span className="sr-only">Notifications</span>
-        </Button>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full">
+                    <Bell className="h-5 w-5"/>
+                    <span className="sr-only">Notifications</span>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <div className="flex items-start gap-3">
+                    <CheckCircle className="h-4 w-4 text-green-500 mt-1" />
+                    <div>
+                      <p className="font-medium text-sm">New student enrolled!</p>
+                      <p className="text-xs text-muted-foreground">2 minutes ago</p>
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                 <DropdownMenuItem>
+                  <div className="flex items-start gap-3">
+                    <DollarSign className="h-4 w-4 text-blue-500 mt-1" />
+                    <div>
+                      <p className="font-medium text-sm">Payout of $3,500.00 processed.</p>
+                      <p className="text-xs text-muted-foreground">1 hour ago</p>
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+
 
         <ThemeToggle />
 

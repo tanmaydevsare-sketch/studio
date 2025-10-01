@@ -9,6 +9,7 @@ import { BookCheck, Check, AlertTriangle, Edit } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { assignments, courses } from '@/lib/data';
 import { format, isPast } from 'date-fns';
+import type { Assignment, Submission } from '@/lib/types';
 
 const getCourseTitle = (courseId: string) => {
     return courses.find(c => c.id === courseId)?.title || 'Unknown Course';
@@ -16,19 +17,25 @@ const getCourseTitle = (courseId: string) => {
 
 const studentId = 's1'; // Demo student
 
-const studentAssignments = assignments.map(assignment => {
-    const submission = assignment.submissions.find(s => s.studentId === studentId);
-    return {
-        ...assignment,
-        studentSubmission: submission
-    };
-}).filter(a => a.studentSubmission);
-
-const todo = studentAssignments.filter(a => a.studentSubmission?.status === 'pending' && !isPast(new Date(a.dueDate)));
-const pastDue = studentAssignments.filter(a => a.studentSubmission?.status === 'pending' && isPast(new Date(a.dueDate)));
-const completed = studentAssignments.filter(a => a.studentSubmission?.status === 'graded');
+type StudentAssignment = Assignment & {
+    studentSubmission?: Submission;
+}
 
 export default function MyAssignmentsPage() {
+    const studentAssignments: StudentAssignment[] = assignments
+        .map(assignment => {
+            const submission = assignment.submissions.find(s => s.studentId === studentId);
+            return {
+                ...assignment,
+                studentSubmission: submission
+            };
+        })
+        .filter((a): a is StudentAssignment => !!a.studentSubmission);
+
+    const todo = studentAssignments.filter(a => a.studentSubmission?.status === 'pending' && !isPast(new Date(a.dueDate)));
+    const pastDue = studentAssignments.filter(a => a.studentSubmission?.status === 'pending' && isPast(new Date(a.dueDate)));
+    const completed = studentAssignments.filter(a => a.studentSubmission?.status === 'graded');
+
   return (
     <div className="space-y-8">
       <div>
@@ -112,7 +119,7 @@ export default function MyAssignmentsPage() {
                                 <div>
                                     <h3 className="font-semibold text-lg">{item.title}</h3>
                                     <p className="text-sm text-muted-foreground">
-                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Submitted: {item.studentSubmission?.submittedAt ? format(new Date(item.studentSubmission.submittedAt), "MMM d") : 'N/A'}
+                                        <span className="italic">{getCourseTitle(item.courseId)}</span> | Submitted: {item.studentSubmission?.submittedAt ? format(new Date(item.studentSubmission.submittedAt), "MMM d, yyyy") : 'N/A'}
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-4">

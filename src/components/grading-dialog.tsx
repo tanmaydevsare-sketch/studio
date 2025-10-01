@@ -11,18 +11,18 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
-import type { StudentGrade, Submission } from '@/lib/types';
+import type { StudentGrade, Submission, Assignment } from '@/lib/types';
 import { format, formatDistanceToNow } from 'date-fns';
 
 interface GradingDialogProps {
   student: StudentGrade;
-  assignment: { name: string, points: number };
+  assignment: Assignment;
   submission: Submission;
 }
 
 export function GradingDialog({ student, assignment, submission }: GradingDialogProps) {
     const { toast } = useToast();
-    const [grade, setGrade] = React.useState(submission.grade || '');
+    const [grade, setGrade] = React.useState(submission.grade?.toString() || '');
     const [feedback, setFeedback] = React.useState('');
 
     const handleSubmitGrade = () => {
@@ -30,7 +30,7 @@ export function GradingDialog({ student, assignment, submission }: GradingDialog
             toast({ variant: 'destructive', title: 'Please enter a grade.' });
             return;
         }
-        toast({ title: "Grade Submitted!", description: `${student.name}'s grade for "${assignment.name}" has been saved.` });
+        toast({ title: "Grade Submitted!", description: `${student.name}'s grade for "${assignment.title}" has been saved.` });
     };
 
     const submittedAt = submission.submittedAt ? new Date(submission.submittedAt) : null;
@@ -38,7 +38,7 @@ export function GradingDialog({ student, assignment, submission }: GradingDialog
     return (
         <DialogContent className="max-w-4xl h-[80vh] flex flex-col">
             <DialogHeader>
-                <DialogTitle>Grade Submission: {assignment.name}</DialogTitle>
+                <DialogTitle>Grade Submission: {assignment.title}</DialogTitle>
                 <DialogDescription>
                     Reviewing submission from {student.name}.
                     {submittedAt && (

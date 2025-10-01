@@ -12,7 +12,7 @@ import { addDays, format } from 'date-fns';
 import { DateRange } from 'react-day-picker';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { BarChart as RechartsBarChart, Line, LineChart as RechartsLineChart, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { Bar, BarChart as RechartsBarChart, Line, LineChart as RechartsLineChart, XAxis, YAxis, CartesianGrid } from 'recharts';
 
 const stats = [
   { title: "Enrolled Students", value: "1,250", icon: Users },
@@ -195,7 +195,7 @@ const IndependentInstructorAnalytics = () => {
                                 <XAxis dataKey="source" />
                                 <YAxis />
                                 <ChartTooltipContent />
-                                <RechartsBarChart dataKey="visitors" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="visitors" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                             </RechartsBarChart>
                         </ChartContainer>
                     </CardContent>
@@ -312,3 +312,5 @@ export default function InstructorDashboardPage() {
     </div>
   );
 }
+
+    

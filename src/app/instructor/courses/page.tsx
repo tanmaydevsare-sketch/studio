@@ -168,35 +168,33 @@ export default function MyCoursesPage() {
                 const totalQuizzes = course.modules.reduce((acc, m) => acc + m.lessons.filter(l => l.type === 'quiz').length, 0);
                 return (
                    <AccordionItem value={`course-${course.id}`} key={course.id} className="border rounded-lg overflow-hidden">
-                    <div className="p-4 hover:bg-accent/50 flex justify-between items-center w-full">
+                    <div className="p-4 hover:bg-accent/50 flex justify-between items-center w-full cursor-pointer">
                         <AccordionTrigger className="hover:no-underline p-0 flex-1 text-left">
-                            <div className="flex justify-between items-center w-full">
-                                <div className="flex flex-col sm:flex-row items-start gap-4 text-left w-full">
-                                    <Image
-                                        src={course.imageUrl}
-                                        alt={course.title}
-                                        width={160}
-                                        height={90}
-                                        className="rounded-md object-cover w-full sm:w-40"
-                                        data-ai-hint={course.imageHint}
-                                    />
-                                    <div className="flex-1">
-                                        <h3 className="font-semibold text-lg">{course.title}</h3>
-                                        <div className="flex items-center flex-wrap gap-4 text-sm text-muted-foreground mt-2">
-                                            <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
-                                            <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
-                                            <span className="flex items-center gap-1.5"><HelpCircle className="h-4 w-4" /> {totalQuizzes} Quizzes</span>
-                                            <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
-                                        </div>
+                            <div className="flex flex-col sm:flex-row items-start gap-4 text-left w-full">
+                                <Image
+                                    src={course.imageUrl}
+                                    alt={course.title}
+                                    width={160}
+                                    height={90}
+                                    className="rounded-md object-cover w-full sm:w-40"
+                                    data-ai-hint={course.imageHint}
+                                />
+                                <div className="flex-1">
+                                    <h3 className="font-semibold text-lg">{course.title}</h3>
+                                    <div className="flex items-center flex-wrap gap-4 text-sm text-muted-foreground mt-2">
+                                        <span className="flex items-center gap-1.5"><BookCopy className="h-4 w-4" /> {course.modules.length} Modules</span>
+                                        <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> {totalLessons} Lessons</span>
+                                        <span className="flex items-center gap-1.5"><HelpCircle className="h-4 w-4" /> {totalQuizzes} Quizzes</span>
+                                        <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> 123 Students</span>
                                     </div>
                                 </div>
-                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                             </div>
                         </AccordionTrigger>
                         <div className="flex items-center gap-2 ml-4">
                             <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, course)}>
                                 <Edit className="mr-2 h-4 w-4" /> Edit Course
                             </Button>
+                             <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                         </div>
                     </div>
                      <AccordionContent>

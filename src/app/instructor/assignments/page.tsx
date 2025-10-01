@@ -103,10 +103,10 @@ export default function AssignmentsPage() {
                                                     <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {stats.gradedCount} / {stats.submittedCount} Graded</span>
                                                 </div>
                                             </div>
-                                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 ml-4" />
                                         </AccordionTrigger>
-                                        <div className="flex-shrink-0 ml-4">
+                                        <div className="flex items-center gap-2 ml-4">
                                             <Button variant="outline" size="sm" onClick={(e) => handleEdit(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+                                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                                         </div>
                                     </div>
                                     <AccordionContent className="p-0">

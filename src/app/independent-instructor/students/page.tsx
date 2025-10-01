@@ -193,7 +193,7 @@ export default function MyStudentsPage() {
           <Accordion type="single" collapsible className="w-full space-y-2">
             {students.map(student => (
               <AccordionItem value={student.email} key={student.email} className="border rounded-lg hover:bg-accent/50">
-                 <div className="flex items-center justify-between w-full p-2 pr-4">
+                <div className="flex items-center w-full p-2 pr-4">
                     <AccordionTrigger className="flex-1 hover:no-underline p-0">
                         <div className="flex items-center gap-4">
                             <Avatar className="h-10 w-10">
@@ -205,11 +205,11 @@ export default function MyStudentsPage() {
                                 <p className="text-sm text-muted-foreground">{student.email}</p>
                             </div>
                         </div>
-                        <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                     </AccordionTrigger>
                     <div className="flex items-center gap-2 ml-4 flex-shrink-0">
                       <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleSendMessage(e, student.name)}><Mail className="h-4 w-4" /></Button>
                       <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleCopyLink(e, student.name)}><LinkIcon className="h-4 w-4" /></Button>
+                      <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                     </div>
                 </div>
                 <AccordionContent>

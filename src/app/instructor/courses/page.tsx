@@ -163,7 +163,7 @@ export default function MyCoursesPage() {
                 const totalQuizzes = course.modules.reduce((acc, m) => acc + m.lessons.filter(l => l.type === 'quiz').length, 0);
                 return (
                    <AccordionItem value={`course-${course.id}`} key={course.id} className="border rounded-lg overflow-hidden">
-                    <div className="flex items-center p-4 data-[state=open]:border-b">
+                    <div className="flex items-center justify-between w-full p-4 data-[state=open]:border-b">
                         <AccordionTrigger className="hover:no-underline flex-1 p-0">
                             <div className="flex flex-col sm:flex-row items-start gap-4 text-left w-full">
                                 <Image
@@ -184,12 +184,12 @@ export default function MyCoursesPage() {
                                     </div>
                                 </div>
                             </div>
-                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                         </AccordionTrigger>
-                        <div className="ml-4">
+                        <div className="flex items-center gap-2 ml-4">
                             <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); handleEditCourse(course); }}>
                                 <Edit className="mr-2 h-4 w-4" /> Edit Course
                             </Button>
+                             <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                         </div>
                     </div>
                      <AccordionContent>

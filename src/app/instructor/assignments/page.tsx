@@ -2,20 +2,56 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { PlusCircle, Edit, Users, Eye } from 'lucide-react';
-import { assignments, courses } from '@/lib/data';
+import { assignments as initialAssignments, courses } from '@/lib/data';
+import type { Assignment } from '@/lib/types';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { AssignmentEditor } from '@/components/assignment-editor';
+import { SubmissionViewer } from '@/components/submission-viewer';
+import { produce } from 'immer';
 
 const getCourseTitle = (courseId: string) => {
     return courses.find(c => c.id === courseId)?.title || 'Unknown Course';
 }
 
 export default function AssignmentsPage() {
+    const [assignments, setAssignments] = useState<Assignment[]>(initialAssignments);
+    const [isEditorOpen, setIsEditorOpen] = useState(false);
+    const [isViewerOpen, setIsViewerOpen] = useState(false);
+    const [selectedAssignment, setSelectedAssignment] = useState<Assignment | null>(null);
+
+    const handleCreateNew = () => {
+        setSelectedAssignment(null);
+        setIsEditorOpen(true);
+    }
     
+    const handleEdit = (assignment: Assignment) => {
+        setSelectedAssignment(assignment);
+        setIsEditorOpen(true);
+    }
+    
+    const handleViewSubmissions = (assignment: Assignment) => {
+        setSelectedAssignment(assignment);
+        setIsViewerOpen(true);
+    }
+    
+    const handleSaveAssignment = (assignmentToSave: Assignment) => {
+        setAssignments(produce(draft => {
+            const index = draft.findIndex(a => a.id === assignmentToSave.id);
+            if (index !== -1) {
+                draft[index] = assignmentToSave;
+            } else {
+                draft.unshift(assignmentToSave); // Add to the top of the list
+            }
+        }));
+        setIsEditorOpen(false);
+    }
+
     const getSubmissionStats = (submissions: any[]) => {
         const submitted = submissions.filter(s => s.status === 'submitted' || s.status === 'late').length;
         const graded = submissions.filter(s => s.status === 'graded').length;
@@ -39,7 +75,7 @@ export default function AssignmentsPage() {
                           A list of all assignments you've created for your courses.
                         </CardDescription>
                     </div>
-                    <Button>
+                    <Button onClick={handleCreateNew}>
                         <PlusCircle className="mr-2 h-4 w-4" /> Create New Assignment
                     </Button>
                 </CardHeader>
@@ -70,8 +106,8 @@ export default function AssignmentsPage() {
                                         </TableCell>
                                         <TableCell className="text-right">
                                            <div className="flex justify-end gap-2">
-                                             <Button variant="outline" size="sm"><Eye className="mr-2 h-4 w-4" /> View Submissions</Button>
-                                             <Button variant="outline" size="sm"><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+                                             <Button variant="outline" size="icon" onClick={() => handleViewSubmissions(assignment)}><Eye className="h-4 w-4" /></Button>
+                                             <Button variant="outline" size="icon" onClick={() => handleEdit(assignment)}><Edit className="h-4 w-4" /></Button>
                                            </div>
                                         </TableCell>
                                     </TableRow>
@@ -81,6 +117,23 @@ export default function AssignmentsPage() {
                     </Table>
                 </CardContent>
             </Card>
+
+            <Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
+                <DialogContent>
+                   <AssignmentEditor 
+                        assignment={selectedAssignment}
+                        onSave={handleSaveAssignment}
+                        onClose={() => setIsEditorOpen(false)}
+                   />
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={isViewerOpen} onOpenChange={setIsViewerOpen}>
+                 <DialogContent className="max-w-2xl">
+                   {selectedAssignment && <SubmissionViewer assignment={selectedAssignment} />}
+                </DialogContent>
+            </Dialog>
+
         </div>
     );
 }

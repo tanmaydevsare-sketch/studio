@@ -98,22 +98,22 @@ export default function AssignmentsPage() {
                             const stats = getSubmissionStats(assignment.submissions);
                             return (
                                 <AccordionItem value={assignment.id} key={assignment.id} className="border rounded-lg">
-                                    <div className="flex justify-between items-center w-full p-4 hover:bg-accent/50 cursor-pointer">
-                                        <AccordionTrigger className="flex-1 text-left p-0 hover:no-underline">
-                                                <div className="text-left">
-                                                    <h3 className="font-semibold text-lg">{assignment.title}</h3>
-                                                    <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
-                                                        <span><Badge variant="secondary">{getCourseTitle(assignment.courseId)}</Badge></span>
-                                                        <span>Due: <ClientDateTime date={assignment.dueDate} formatString="MMM d, yyyy 'at' h:mm a" /></span>
-                                                        <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {stats.gradedCount} / {stats.submittedCount} Graded</span>
-                                                    </div>
+                                    <AccordionTrigger className="w-full p-4 hover:no-underline">
+                                        <div className="flex justify-between items-center w-full">
+                                            <div className="text-left">
+                                                <h3 className="font-semibold text-lg">{assignment.title}</h3>
+                                                <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
+                                                    <span><Badge variant="secondary">{getCourseTitle(assignment.courseId)}</Badge></span>
+                                                    <span>Due: <ClientDateTime date={assignment.dueDate} formatString="MMM d, yyyy 'at' h:mm a" /></span>
+                                                    <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {stats.gradedCount} / {stats.submittedCount} Graded</span>
                                                 </div>
-                                        </AccordionTrigger>
-                                        <div className="flex items-center gap-2 ml-4">
-                                            <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
-                                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                            </div>
+                                            <div className="flex items-center gap-2 ml-4">
+                                                <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+                                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                            </div>
                                         </div>
-                                    </div>
+                                    </AccordionTrigger>
                                     <AccordionContent className="p-0">
                                          <div className="border-t">
                                             <Table>

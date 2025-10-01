@@ -168,8 +168,8 @@ export default function MyCoursesPage() {
                 const totalQuizzes = course.modules.reduce((acc, m) => acc + m.lessons.filter(l => l.type === 'quiz').length, 0);
                 return (
                    <AccordionItem value={`course-${course.id}`} key={course.id} className="border rounded-lg overflow-hidden">
-                    <div className="p-4 hover:bg-accent/50 flex justify-between items-center w-full cursor-pointer">
-                        <AccordionTrigger className="hover:no-underline p-0 flex-1 text-left">
+                      <AccordionTrigger className="p-4 hover:no-underline hover:bg-accent/50 w-full">
+                        <div className="flex justify-between items-center w-full">
                             <div className="flex flex-col sm:flex-row items-start gap-4 text-left w-full">
                                 <Image
                                     src={course.imageUrl}
@@ -189,14 +189,14 @@ export default function MyCoursesPage() {
                                     </div>
                                 </div>
                             </div>
-                        </AccordionTrigger>
-                        <div className="flex items-center gap-2 ml-4">
-                            <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, course)}>
-                                <Edit className="mr-2 h-4 w-4" /> Edit Course
-                            </Button>
-                             <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                            <div className="flex items-center gap-2 ml-4">
+                                <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, course)}>
+                                    <Edit className="mr-2 h-4 w-4" /> Edit Course
+                                </Button>
+                                 <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                            </div>
                         </div>
-                    </div>
+                    </AccordionTrigger>
                      <AccordionContent>
                         {renderCourseDetails(course)}
                      </AccordionContent>

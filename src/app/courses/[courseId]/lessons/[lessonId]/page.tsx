@@ -4,7 +4,7 @@ import { courses } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CheckCircle, ArrowLeft, ArrowRight, PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, HelpCircle, MessageSquareQuote, Pilcrow, Hash } from 'lucide-react';
 import type { Lesson, Module } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';

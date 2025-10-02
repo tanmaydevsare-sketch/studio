@@ -116,8 +116,8 @@ export default function ManageUsersPage() {
               <AccordionItem value={user.email} key={user.email} className="border rounded-lg hover:bg-accent/50 data-[state=open]:bg-accent/50">
                 <div className="flex items-center w-full p-2 pr-4 font-medium text-left">
                     <AccordionTrigger className="flex-1 hover:no-underline p-0">
-                      <div className="grid grid-cols-[1fr,100px,100px] items-center w-full">
-                          <div className="flex items-center gap-3">
+                      <div className="grid grid-cols-4 items-center w-full">
+                          <div className="flex items-center gap-3 col-span-2">
                               <Avatar>
                                   <AvatarImage src={user.avatar} />
                                   <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>

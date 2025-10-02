@@ -1,60 +1,235 @@
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { GraduationCap, Award, Percent, Users, CheckSquare } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 
-const stats = [
-    { title: 'Overall Average', value: '86%', icon: Percent },
-    { title: 'Graded Assignments', value: '4,320', icon: CheckSquare },
-    { title: 'Certificates Issued', value: '890', icon: Award },
-    { title: 'Students with Passing Grades', value: '1,150', icon: Users },
-];
+'use client';
+
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { BookCheck, CircleDotDashed, Verified, LineChart, Users, Percent, MessageSquare, Download, PlusCircle } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Progress } from '@/components/ui/progress';
+import { gradebookData, Gradebook, StudentGrade, assignments } from '@/lib/data';
+import type { Assignment, Submission } from '@/lib/types';
+import { GradingDialog } from '@/components/grading-dialog';
+import { useToast } from '@/components/ui/use-toast';
+
+function GradebookTabContent() {
+    const [selectedCourseId, setSelectedCourseId] = React.useState<string>('intro-to-web-dev');
+    
+    const selectedGradebook: Gradebook | undefined = gradebookData.find(g => g.courseId === selectedCourseId);
+
+    const handleCourseChange = (courseId: string) => {
+        setSelectedCourseId(courseId);
+    };
+
+    return (
+        <Card>
+            <CardHeader className="border-b">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                    <div>
+                        <CardTitle>Gradebook</CardTitle>
+                        <CardDescription>
+                            Review student performance and track progress across your courses.
+                        </CardDescription>
+                    </div>
+                     <div className="flex items-center gap-4">
+                        <Select onValueChange={handleCourseChange} defaultValue={selectedCourseId}>
+                            <SelectTrigger className="w-full sm:w-[300px]">
+                                <SelectValue placeholder="Select a course" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {gradebookData.map(g => (
+                                     <SelectItem key={g.courseId} value={g.courseId}>{g.courseName}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <Button variant="outline">
+                            <Download className="mr-2 h-4 w-4" />
+                            Export
+                        </Button>
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent className="pt-6 space-y-6">
+                 {/* Stats Cards */}
+                <div className="grid gap-4 md:grid-cols-3">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Class Average</CardTitle>
+                            <LineChart className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{selectedGradebook?.classAverage ?? 'N/A'}%</div>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Enrolled Students</CardTitle>
+                            <Users className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{selectedGradebook?.students.length ?? 0}</div>
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Completion Rate</CardTitle>
+                            <Percent className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{selectedGradebook?.completionRate ?? 'N/A'}%</div>
+                        </CardContent>
+                    </Card>
+                </div>
+                
+                {/* Student Table */}
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Student</TableHead>
+                            <TableHead>Progress</TableHead>
+                            <TableHead>Avg. Score</TableHead>
+                            <TableHead>Graded Assignments</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {selectedGradebook?.students.map((student: StudentGrade) => (
+                            <TableRow key={student.id}>
+                                <TableCell>
+                                    <div className="flex items-center gap-3">
+                                        <Avatar className="h-9 w-9">
+                                            <AvatarImage src={student.avatar} />
+                                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <span className="font-medium">{student.name}</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    <Progress value={student.progress} className="h-2 w-[100px]" />
+                                </TableCell>
+                                <TableCell>
+                                    <span className="font-medium">{student.averageScore}%</span>
+                                </TableCell>
+                                <TableCell>
+                                    {student.gradedAssignments}
+                                </TableCell>
+                                <TableCell className="text-right">
+                                    <Button variant="outline" size="sm" className="mr-2" disabled>View Details</Button>
+                                    <Button variant="ghost" size="sm"><MessageSquare className="mr-2 h-4 w-4" /> Message</Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+                {selectedGradebook?.students.length === 0 && (
+                     <p className="text-center py-10 text-muted-foreground">No students in this course yet.</p>
+                )}
+
+            </CardContent>
+        </Card>
+    );
+}
 
 export default function GradingPage() {
+    const [isGradingDialogOpen, setGradingDialogOpen] = React.useState(false);
+    const [selectedSubmission, setSelectedSubmission] = React.useState<{ student: StudentGrade, assignment: Assignment, submission: Submission } | null>(null);
+
+    const getStudentData = (studentId: string): StudentGrade | undefined => {
+        return gradebookData.flatMap(g => g.students).find(s => s.id === studentId);
+    }
+    
+    const submissionsToGrade = assignments.flatMap(assignment => 
+        assignment.submissions
+            .filter(sub => sub.status === 'submitted' || sub.status === 'late')
+            .map(sub => {
+                const student = getStudentData(sub.studentId);
+                return student ? { assignment, submission: sub, student } : null;
+            })
+    ).filter(Boolean);
+
+
+    const handleGradeClick = (data: { student: StudentGrade, assignment: Assignment, submission: Submission }) => {
+        setSelectedSubmission(data);
+        setGradingDialogOpen(true);
+    }
+
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Grading & Certificates</h2>
-        <p className="mt-2 text-muted-foreground">
-          Oversee grading and certificate issuance for your institution.
-        </p>
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Grading & Certificates</h2>
+          <p className="mt-2 text-muted-foreground">
+            Oversee grading and certificate issuance for your institution.
+          </p>
+        </div>
       </div>
 
-       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {stats.map(stat => (
-              <Card key={stat.title}>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                      <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-                      <stat.icon className="h-4 w-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                      <div className="text-2xl font-bold">{stat.value}</div>
-                  </CardContent>
-              </Card>
-          ))}
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <GraduationCap className="h-6 w-6" />
-            Grading Dashboard
-          </CardTitle>
-          <CardDescription>High-level overview of grading status and certificate issuance across the institution.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-            <p className="text-muted-foreground">A more detailed dashboard with charts and tables for institutional grading, student progress, and certificate management would be displayed here.</p>
-            <div className="flex gap-4">
-                <Button asChild>
-                    <Link href="/instructor/grading">Go to Instructor Grading View</Link>
-                </Button>
-                <Button asChild variant="outline">
-                    <Link href="/instructor/certificates">Manage Certificate Templates</Link>
-                </Button>
-            </div>
-        </CardContent>
-      </Card>
+      <Tabs defaultValue="queue" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="queue">
+            <BookCheck className="mr-2 h-4 w-4" />
+            Submission Queue
+          </TabsTrigger>
+          <TabsTrigger value="gradebook">
+            <CircleDotDashed className="mr-2 h-4 w-4" />
+            Gradebook
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="queue" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Submission Queue</CardTitle>
+              <CardDescription>
+                A centralized list of all pending student submissions that require manual grading.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {submissionsToGrade.map((item, i) => {
+                  if (!item) return null;
+                  const { student, assignment, submission } = item;
+                  return (
+                    <div key={i} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                      <div>
+                        <h3 className="font-semibold text-lg">{assignment.title}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          <span className="font-medium">{student.name}</span> in <span className="italic">{gradebookData.find(g => g.courseId === assignment.courseId)?.courseName}</span>
+                        </p>
+                        <p className="text-xs text-muted-foreground">Submitted: {submission.submittedAt ? new Date(submission.submittedAt).toLocaleString() : 'N/A'}</p>
+                      </div>
+                       <Button onClick={() => handleGradeClick({ student, assignment, submission })}>
+                        Grade Now
+                      </Button>
+                    </div>
+                  );
+                })}
+                {submissionsToGrade.length === 0 && (
+                    <p className="text-center py-10 text-muted-foreground">No submissions to grade.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="gradebook" className="mt-6">
+          <GradebookTabContent />
+        </TabsContent>
+      </Tabs>
+      
+      <Dialog open={isGradingDialogOpen} onOpenChange={setGradingDialogOpen}>
+        {selectedSubmission && (
+          <GradingDialog 
+            student={selectedSubmission.student} 
+            assignment={selectedSubmission.assignment} 
+            submission={selectedSubmission.submission} 
+            onOpenChange={setGradingDialogOpen}
+          />
+        )}
+      </Dialog>
     </div>
   );
 }

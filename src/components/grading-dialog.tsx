@@ -3,7 +3,7 @@
 'use client';
 
 import React from 'react';
-import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -73,14 +73,17 @@ export function GradingDialog({ student, assignment, submission, onOpenChange }:
                                 <Label htmlFor="feedback-input">Feedback</Label>
                                 <Textarea id="feedback-input" placeholder="Provide constructive feedback..." className="min-h-[150px]" value={feedback} onChange={e => setFeedback(e.target.value)} />
                             </div>
-                            <Button className="w-full" onClick={handleSubmitGrade}>
-                                <Check className="mr-2 h-4 w-4" />
-                                Submit Grade & Feedback
-                            </Button>
                         </CardContent>
                     </Card>
                 </div>
             </div>
+             <DialogFooter>
+                <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+                 <Button className="w-full sm:w-auto" onClick={handleSubmitGrade}>
+                    <Check className="mr-2 h-4 w-4" />
+                    Submit Grade & Feedback
+                </Button>
+            </DialogFooter>
         </DialogContent>
     );
 };

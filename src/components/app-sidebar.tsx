@@ -60,7 +60,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/independent-instructor/assessments', label: 'Examinations', icon: HelpCircle },
     ],
     Student: [
-        { href: '/student/dashboard', label: 'My Learning', icon: Home },
+        { href: '/dashboard', label: 'My Learning', icon: Home },
         { href: '/courses', label: 'Browse Courses', icon: Book },
         { href: '/student/assignments', label: 'My Assignments', icon: BookCheck },
         { href: '/student/assessments', label: 'My Examinations', icon: Edit },
@@ -68,17 +68,17 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
     'Independent Student': [
         { href: '/courses', label: 'Browse Courses', icon: Search },
         { href: '/independent-student/live-classes', label: 'Live Classes', icon: MonitorPlay },
-        { href: '/student/dashboard', label: 'My Learning', icon: BookOpen },
+        { href: '/dashboard', label: 'My Learning', icon: BookOpen },
     ],
     Parent: [
-        { href: '/dashboard', label: 'Dashboard', icon: Home },
+        { href: '/parent/dashboard', label: 'Dashboard', icon: Home },
         { href: '/parent/children', label: 'My Children', icon: Users2 },
         { href: '/parent/progress', label: 'Progress', icon: LineChart },
         { href: '/parent/meetings', label: 'Meetings', icon: Calendar },
         { href: '/parent/messages', label: 'Messages', icon: Mail },
     ],
     Staff: [
-        { href: '/dashboard', label: 'Dashboard', icon: Home },
+        { href: '/staff/dashboard', label: 'Dashboard', icon: Home },
         { href: '/staff/enrollments', label: 'Enrollments', icon: UserCheck },
         { href: '/staff/directory', label: 'Student Directory', icon: Folder },
         { href: '/staff/support', label: 'Student Support', icon: Wrench },

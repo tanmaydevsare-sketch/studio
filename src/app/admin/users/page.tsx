@@ -115,25 +115,22 @@ export default function ManageUsersPage() {
             {users.map(user => (
               <AccordionItem value={user.email} key={user.email} className="border rounded-lg hover:bg-accent/50 data-[state=open]:bg-accent/50">
                 <div className="flex items-center w-full p-2 pr-4 font-medium text-left">
-                  <AccordionTrigger className="flex-1 p-0 hover:no-underline">
-                    <div className="grid grid-cols-[auto,1fr,1fr,1fr] items-center w-full gap-4 text-left">
-                      <div className="flex items-center gap-3">
-                          <Avatar>
-                              <AvatarImage src={user.avatar} />
-                              <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                          </Avatar>
-                          <div>
-                              <p className="font-medium">{user.name}</p>
-                              <p className="text-xs text-muted-foreground">{user.email}</p>
-                          </div>
-                      </div>
-                      <div>{user.role}</div>
-                      <div>
-                          <Badge variant={user.status === 'Active' ? 'default' : 'secondary'}>{user.status}</Badge>
-                      </div>
+                  <div className="grid grid-cols-[auto,1fr,1fr,1fr,auto] items-center w-full gap-4 text-left flex-1">
+                    <div className="flex items-center gap-3">
+                        <Avatar>
+                            <AvatarImage src={user.avatar} />
+                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <p className="font-medium">{user.name}</p>
+                            <p className="text-xs text-muted-foreground">{user.email}</p>
+                        </div>
                     </div>
-                  </AccordionTrigger>
-                  <div className="flex items-center justify-end gap-2 ml-4">
+                    <div>{user.role}</div>
+                    <div>
+                        <Badge variant={user.status === 'Active' ? 'default' : 'secondary'}>{user.status}</Badge>
+                    </div>
+                    <div className="flex justify-end">
                       <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon" onClick={(e) => e.stopPropagation()}>
@@ -147,9 +144,10 @@ export default function ManageUsersPage() {
                           <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
                           </DropdownMenuContent>
                       </DropdownMenu>
-                       <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
-                          <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                      </AccordionTrigger>
+                    </div>
+                     <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
+                        <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                    </AccordionTrigger>
                   </div>
                 </div>
                 <AccordionContent>

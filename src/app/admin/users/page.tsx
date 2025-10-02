@@ -114,9 +114,9 @@ export default function ManageUsersPage() {
            <Accordion type="single" collapsible className="w-full space-y-2">
             {users.map(user => (
               <AccordionItem value={user.email} key={user.email} className="border rounded-lg hover:bg-accent/50 data-[state=open]:bg-accent/50">
-                <div className="flex items-center w-full p-2 pr-4 font-medium text-left">
-                  <AccordionTrigger className="flex-1 hover:no-underline p-0">
-                    <div className="grid grid-cols-4 items-center w-full gap-4 text-left">
+                <div className="flex w-full items-center p-2 pr-4 font-medium text-left">
+                  <AccordionTrigger className="flex-1 p-0 hover:no-underline">
+                     <div className="flex w-full items-center gap-4 text-left">
                         <div className="flex items-center gap-3">
                             <Avatar>
                                 <AvatarImage src={user.avatar} />
@@ -127,13 +127,13 @@ export default function ManageUsersPage() {
                                 <p className="text-xs text-muted-foreground">{user.email}</p>
                             </div>
                         </div>
-                        <div className="text-center">{user.role}</div>
-                        <div className="text-center">
+                        <div className="flex-1 text-center">{user.role}</div>
+                        <div className="flex-1 text-center">
                             <Badge variant={user.status === 'Active' ? 'default' : 'secondary'}>{user.status}</Badge>
                         </div>
-                    </div>
+                     </div>
                   </AccordionTrigger>
-                  <div className="flex items-center justify-end gap-2 ml-auto">
+                   <div className="flex items-center justify-end gap-2 ml-4">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon" onClick={(e) => e.stopPropagation()}>

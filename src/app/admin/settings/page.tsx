@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Settings, Brush, Shield, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -46,22 +46,29 @@ function hexToHsl(hex: string): string {
 export default function AdminSettingsPage() {
   const { toast } = useToast();
   const [primaryColor, setPrimaryColor] = useState('#1E40AF'); // Default color
-
-  useEffect(() => {
-    // On component mount, get the computed style for the primary color
-    if (typeof window !== 'undefined') {
-        const rootStyle = getComputedStyle(document.documentElement);
-        const primaryHsl = rootStyle.getPropertyValue('--primary').trim();
-        // This is a simplification. A full conversion from HSL string to hex would be complex.
-        // For this demo, we will just manage the state from the color picker.
-    }
-  }, []);
+  const [logoUrl, setLogoUrl] = useState('https://picsum.photos/seed/university-logo/100/100');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     // When primaryColor state changes, update the CSS variable
     const hslValue = hexToHsl(primaryColor);
     document.documentElement.style.setProperty('--primary', hslValue);
   }, [primaryColor]);
+
+  const handleLogoChangeClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (logoUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(logoUrl);
+      }
+      const newLogoUrl = URL.createObjectURL(file);
+      setLogoUrl(newLogoUrl);
+    }
+  };
 
   const handleSave = () => {
     toast({
@@ -98,14 +105,21 @@ export default function AdminSettingsPage() {
                     <Label>Institution Logo</Label>
                      <div className="flex items-center gap-4">
                         <div className="w-24 h-24 bg-muted rounded-md flex items-center justify-center">
-                             <Image src="https://picsum.photos/seed/university-logo/100/100" alt="Logo" width={96} height={96} className="object-contain" />
+                             <Image src={logoUrl} alt="Logo" width={96} height={96} className="object-contain" />
                         </div>
-                        <Button variant="outline"><Upload className="mr-2 h-4 w-4" /> Change Logo</Button>
+                        <Button variant="outline" onClick={handleLogoChangeClick}><Upload className="mr-2 h-4 w-4" /> Change Logo</Button>
+                        <Input 
+                          type="file"
+                          ref={fileInputRef}
+                          onChange={handleFileChange}
+                          className="hidden"
+                          accept="image/png, image/jpeg, image/gif, image/svg+xml"
+                        />
                     </div>
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="primary-color">Primary Color</Label>
-                    <Input id="primary-color" type="color" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} />
+                    <Input id="primary-color" type="color" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="w-24 h-10 p-1" />
                 </div>
             </CardContent>
         </Card>

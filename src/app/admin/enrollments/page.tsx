@@ -11,11 +11,12 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Progress } from '@/components/ui/progress';
 
 const enrollments = [
-    { studentName: 'Alice Johnson', studentAvatar: 'https://picsum.photos/seed/user3/100/100', courseName: 'Introduction to Web Development', enrollmentDate: '2023-08-15' },
-    { studentName: 'Bob Williams', studentAvatar: 'https://picsum.photos/seed/user4/100/100', courseName: 'Introduction to Web Development', enrollmentDate: '2023-09-01' },
-    { studentName: 'Alice Johnson', studentAvatar: 'https://picsum.photos/seed/user3/100/100', courseName: 'Advanced JavaScript', enrollmentDate: '2023-10-05' },
+    { studentName: 'Alice Johnson', studentEmail: 'alice.j@institution.com', studentAvatar: 'https://picsum.photos/seed/user3/100/100', courseName: 'Introduction to Web Development', enrollmentDate: '2023-08-15', progress: 90, grade: 'A-' },
+    { studentName: 'Bob Williams', studentEmail: 'bob.w@institution.com', studentAvatar: 'https://picsum.photos/seed/user4/100/100', courseName: 'Introduction to Web Development', enrollmentDate: '2023-09-01', progress: 75, grade: 'B' },
+    { studentName: 'Alice Johnson', studentEmail: 'alice.j@institution.com', studentAvatar: 'https://picsum.photos/seed/user3/100/100', courseName: 'Advanced JavaScript', enrollmentDate: '2023-10-05', progress: 60, grade: 'B+' },
 ];
 
 export default function EnrollmentsPage() {
@@ -101,7 +102,7 @@ export default function EnrollmentsPage() {
             {enrollments.map((enrollment, index) => (
                 <AccordionItem value={`enrollment-${index}`} key={index} className="border rounded-lg hover:bg-accent/50 data-[state=open]:bg-accent/50">
                     <div className="flex items-center w-full p-4 font-medium text-left">
-                        <div className="flex-1 grid grid-cols-3 items-center gap-4">
+                        <div className="flex-1 grid grid-cols-3 items-center gap-4 cursor-pointer">
                             <div className="flex items-center gap-3">
                                 <Avatar>
                                     <AvatarImage src={enrollment.studentAvatar} />
@@ -112,18 +113,32 @@ export default function EnrollmentsPage() {
                             <div>{enrollment.courseName}</div>
                             <div>{enrollment.enrollmentDate}</div>
                         </div>
-                        <div className="flex items-center justify-end gap-2 ml-4">
-                            <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
-                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                            </AccordionTrigger>
-                        </div>
+                        <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
+                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                        </AccordionTrigger>
                     </div>
                     <AccordionContent>
                         <div className="p-4 bg-muted/20 rounded-b-lg ml-12 border-l-2 border-primary/20 flex justify-between items-center">
-                            <p className="text-sm text-muted-foreground">Detailed enrollment information would appear here.</p>
+                            <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm">
+                                <div>
+                                    <p className="font-semibold">Student Email</p>
+                                    <p className="text-muted-foreground">{enrollment.studentEmail}</p>
+                                </div>
+                                 <div>
+                                    <p className="font-semibold">Current Grade</p>
+                                    <p className="text-muted-foreground">{enrollment.grade}</p>
+                                </div>
+                                <div className="col-span-2">
+                                    <p className="font-semibold mb-1">Course Progress</p>
+                                    <div className="flex items-center gap-2">
+                                        <Progress value={enrollment.progress} className="w-48 h-2" />
+                                        <span>{enrollment.progress}%</span>
+                                    </div>
+                                </div>
+                            </div>
                             <Button variant="destructive" size="sm">
                                 <Trash2 className="mr-2 h-4 w-4" />
-                                Delete Enrollment
+                                Unenroll Student
                             </Button>
                         </div>
                     </AccordionContent>

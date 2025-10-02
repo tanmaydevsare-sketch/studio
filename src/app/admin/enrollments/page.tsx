@@ -3,14 +3,14 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { UserCheck, Search, PlusCircle } from 'lucide-react';
+import { UserCheck, Search, PlusCircle, Trash2, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const enrollments = [
     { studentName: 'Alice Johnson', studentAvatar: 'https://picsum.photos/seed/user3/100/100', courseName: 'Introduction to Web Development', enrollmentDate: '2023-08-15' },
@@ -97,19 +97,11 @@ export default function EnrollmentsPage() {
             </div>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-                <TableRow>
-                    <TableHead>Student</TableHead>
-                    <TableHead>Course</TableHead>
-                    <TableHead>Enrollment Date</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {enrollments.map((enrollment, index) => (
-                    <TableRow key={index}>
-                        <TableCell>
+          <Accordion type="single" collapsible className="w-full space-y-2">
+            {enrollments.map((enrollment, index) => (
+                <AccordionItem value={`enrollment-${index}`} key={index} className="border rounded-lg hover:bg-accent/50 data-[state=open]:bg-accent/50">
+                    <div className="flex items-center w-full p-4 font-medium text-left">
+                        <div className="flex-1 grid grid-cols-3 items-center gap-4">
                             <div className="flex items-center gap-3">
                                 <Avatar>
                                     <AvatarImage src={enrollment.studentAvatar} />
@@ -117,16 +109,27 @@ export default function EnrollmentsPage() {
                                 </Avatar>
                                 <span className="font-medium">{enrollment.studentName}</span>
                             </div>
-                        </TableCell>
-                        <TableCell>{enrollment.courseName}</TableCell>
-                        <TableCell>{enrollment.enrollmentDate}</TableCell>
-                        <TableCell className="text-right">
-                            <Button variant="outline" size="sm">View Details</Button>
-                        </TableCell>
-                    </TableRow>
-                ))}
-            </TableBody>
-          </Table>
+                            <div>{enrollment.courseName}</div>
+                            <div>{enrollment.enrollmentDate}</div>
+                        </div>
+                        <div className="flex items-center justify-end gap-2 ml-4">
+                            <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
+                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                            </AccordionTrigger>
+                        </div>
+                    </div>
+                    <AccordionContent>
+                        <div className="p-4 bg-muted/20 rounded-b-lg ml-12 border-l-2 border-primary/20 flex justify-between items-center">
+                            <p className="text-sm text-muted-foreground">Detailed enrollment information would appear here.</p>
+                            <Button variant="destructive" size="sm">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete Enrollment
+                            </Button>
+                        </div>
+                    </AccordionContent>
+                </AccordionItem>
+            ))}
+          </Accordion>
         </CardContent>
       </Card>
     </div>

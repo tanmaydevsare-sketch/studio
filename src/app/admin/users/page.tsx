@@ -147,7 +147,7 @@ export default function ManageUsersPage() {
                             <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
-                        <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
+                         <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
                             <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                         </AccordionTrigger>
                     </div>

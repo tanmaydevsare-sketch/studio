@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { Bar as RechartsBar, BarChart as RechartsBarChart, XAxis, YAxis, Tooltip } from 'recharts';
+import { Bar as RechartsBar, BarChart as RechartsBarChart, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
 
 const revenueBreakdownData = [

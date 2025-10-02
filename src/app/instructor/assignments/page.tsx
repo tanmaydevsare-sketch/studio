@@ -98,8 +98,8 @@ export default function AssignmentsPage() {
                             const stats = getSubmissionStats(assignment.submissions);
                             return (
                                 <AccordionItem value={assignment.id} key={assignment.id} className="border rounded-lg">
-                                    <AccordionTrigger className="w-full p-4 hover:no-underline">
-                                        <div className="flex justify-between items-center w-full">
+                                    <div className="flex items-center w-full p-4 font-medium text-left">
+                                        <AccordionTrigger className="flex-1 p-0 hover:no-underline [&[data-state=open]>svg]:hidden">
                                             <div className="text-left">
                                                 <h3 className="font-semibold text-lg">{assignment.title}</h3>
                                                 <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
@@ -108,12 +108,14 @@ export default function AssignmentsPage() {
                                                     <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> {stats.gradedCount} / {stats.submittedCount} Graded</span>
                                                 </div>
                                             </div>
-                                            <div className="flex items-center gap-2 ml-4">
-                                                <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+                                        </AccordionTrigger>
+                                        <div className="flex items-center gap-2 ml-4">
+                                            <Button variant="outline" size="sm" onClick={(e) => handleEditClick(e, assignment)}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+                                            <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
                                                 <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                                            </div>
+                                            </AccordionTrigger>
                                         </div>
-                                    </AccordionTrigger>
+                                    </div>
                                     <AccordionContent className="p-0">
                                          <div className="border-t">
                                             <Table>

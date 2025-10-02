@@ -82,18 +82,16 @@ export default function ManageCoursesPage() {
             {courses.map(course => (
               <AccordionItem value={course.id} key={course.id} className="border rounded-lg hover:bg-accent/50 data-[state=open]:bg-accent/50">
                  <div className="flex items-center w-full p-2 pr-4 font-medium text-left">
-                    <AccordionTrigger className="flex-1 hover:no-underline p-0">
-                        <div className="grid grid-cols-[auto,1fr,1fr,auto] items-center w-full gap-4">
-                            <Image src={course.imageUrl} alt={course.title} width={100} height={56} className="rounded-md object-cover" />
-                            <div className="font-medium">{course.title}</div>
-                            <div>{course.instructor}</div>
-                            <div><Badge variant="default">Published</Badge></div>
-                        </div>
-                    </AccordionTrigger>
+                    <div className="flex-1 grid grid-cols-[auto,1fr,1fr,auto] items-center w-full gap-4 cursor-pointer">
+                        <Image src={course.imageUrl} alt={course.title} width={100} height={56} className="rounded-md object-cover" />
+                        <div className="font-medium">{course.title}</div>
+                        <div>{course.instructor}</div>
+                        <div><Badge variant="default">Published</Badge></div>
+                    </div>
                     <div className="flex items-center justify-end gap-2 ml-4">
                        <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" onClick={(e) => e.stopPropagation()}>
+                            <Button variant="ghost" size="icon">
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>

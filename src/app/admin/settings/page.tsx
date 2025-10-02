@@ -11,49 +11,10 @@ import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
 import { useToast } from '@/components/ui/use-toast';
 
-// Function to convert hex to HSL string
-function hexToHsl(hex: string): string {
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    if (!result) {
-        return '0 0% 0%'; // fallback to black
-    }
-    let r = parseInt(result[1], 16) / 255;
-    let g = parseInt(result[2], 16) / 255;
-    let b = parseInt(result[3], 16) / 255;
-
-    const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    let h = 0, s = 0, l = (max + min) / 2;
-
-    if (max !== min) {
-        const d = max - min;
-        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-        switch (max) {
-            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-            case g: h = (b - r) / d + 2; break;
-            case b: h = (r - g) / d + 4; break;
-        }
-        h /= 6;
-    }
-    
-    h = Math.round(h * 360);
-    s = Math.round(s * 100);
-    l = Math.round(l * 100);
-
-    return `${h} ${s}% ${l}%`;
-}
-
-
 export default function AdminSettingsPage() {
   const { toast } = useToast();
-  const [primaryColor, setPrimaryColor] = useState('#1E40AF'); // Default color
   const [logoUrl, setLogoUrl] = useState('https://picsum.photos/seed/university-logo/100/100');
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    // When primaryColor state changes, update the CSS variable
-    const hslValue = hexToHsl(primaryColor);
-    document.documentElement.style.setProperty('--primary', hslValue);
-  }, [primaryColor]);
 
   const handleLogoChangeClick = () => {
     fileInputRef.current?.click();
@@ -119,7 +80,7 @@ export default function AdminSettingsPage() {
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="primary-color">Primary Color</Label>
-                    <Input id="primary-color" type="color" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="w-24 h-10 p-1" />
+                    <Input id="primary-color" type="color" defaultValue="#000000" className="w-24 h-10 p-1" />
                 </div>
             </CardContent>
         </Card>

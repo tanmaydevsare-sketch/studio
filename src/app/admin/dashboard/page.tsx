@@ -1,14 +1,16 @@
 
 'use client';
 
-import { BarChart, BookOpen, DollarSign, Users, CheckCircle, Activity, MessageSquare, ArrowRight } from 'lucide-react';
+import { BarChart as BarChartIcon, BookOpen, DollarSign, Users, CheckCircle, Activity, ArrowRight, Download, LineChart as LineChartIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { Bar, BarChart as RechartsBarChart, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { Bar, BarChart, Line, LineChart, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
 
 const stats = [
     { title: 'Total Students', value: '1,250', icon: Users },
@@ -23,18 +25,36 @@ const recentActivity = [
     { description: '50 new students enrolled in "Intro to Web Dev".', time: '1 day ago' },
 ];
 
-const chartData = [
-  { name: 'Jan', value: 65 },
-  { name: 'Feb', value: 59 },
-  { name: 'Mar', value: 80 },
-  { name: 'Apr', value: 81 },
-  { name: 'May', value: 56 },
-  { name: 'Jun', value: 55 },
+const enrollmentData = [
+  { month: 'Jan', enrollments: 400 },
+  { month: 'Feb', enrollments: 300 },
+  { month: 'Mar', enrollments: 500 },
+  { month: 'Apr', enrollments: 450 },
+  { month: 'May', enrollments: 600 },
+  { month: 'Jun', enrollments: 700 },
+];
+
+const completionData = [
+  { course: 'Web Dev', rate: 85 },
+  { course: 'Adv. JS', rate: 72 },
+  { course: 'UX Design', rate: 91 },
+  { course: 'Data Sci', rate: 68 },
+];
+
+const reports = [
+    { title: 'Student Progress Summary', description: 'Overall progress and scores for all students.', icon: Users },
+    { title: 'Course Engagement Report', description: 'Detailed analytics on how students interact with course materials.', icon: Activity },
+    { title: 'Completion Rate Analysis', description: 'Breakdown of course completion rates by course and cohort.', icon: CheckCircle },
+    { title: 'Full Gradebook Export', description: 'A complete CSV export of all grades for all students.', icon: BarChartIcon },
 ];
 
 const chartConfig = {
-  value: {
-    label: 'Completions',
+  enrollments: {
+    label: 'Enrollments',
+    color: 'hsl(var(--primary))',
+  },
+  rate: {
+    label: 'Completion Rate',
     color: 'hsl(var(--primary))',
   },
 };
@@ -63,46 +83,100 @@ export default function AdminDashboardPage() {
                 ))}
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-3">
-                 <Card className="lg:col-span-2">
-                    <CardHeader>
-                        <CardTitle>Course Completion Trends</CardTitle>
-                        <CardDescription>Monthly course completions for the last 6 months.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <ChartContainer config={chartConfig} className="w-full h-[300px]">
-                             <RechartsBarChart data={chartData} margin={{ top: 20, right: 20, left: -10, bottom: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} />
-                                <YAxis tickLine={false} axisLine={false} fontSize={12} />
-                                <Tooltip content={<ChartTooltipContent />} />
-                                <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                            </RechartsBarChart>
-                        </ChartContainer>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Activity className="h-5 w-5" />
-                            Recent Activity
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <ul className="space-y-4">
-                            {recentActivity.map((activity, index) => (
-                                <li key={index} className="flex items-start gap-3">
-                                    <div className="mt-1 flex-shrink-0 h-2.5 w-2.5 rounded-full bg-primary" />
-                                    <div>
-                                        <p className="text-sm">{activity.description}</p>
-                                        <p className="text-xs text-muted-foreground">{activity.time}</p>
+            <Tabs defaultValue="analytics">
+                <TabsList>
+                    <TabsTrigger value="analytics">Analytics</TabsTrigger>
+                    <TabsTrigger value="reports">Reports</TabsTrigger>
+                    <TabsTrigger value="activity">Recent Activity</TabsTrigger>
+                </TabsList>
+                <TabsContent value="analytics" className="mt-4">
+                     <div className="grid gap-6 md:grid-cols-2">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Enrollment Trends</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <ChartContainer config={chartConfig} className="w-full h-[250px]">
+                                    <LineChart data={enrollmentData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                                        <CartesianGrid strokeDasharray="3 3" />
+                                        <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={12} />
+                                        <YAxis tickLine={false} axisLine={false} fontSize={12} />
+                                        <Tooltip content={<ChartTooltipContent />} />
+                                        <Line type="monotone" dataKey="enrollments" stroke="hsl(var(--primary))" dot={false} />
+                                    </LineChart>
+                                </ChartContainer>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Course Completion Rates</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <ChartContainer config={chartConfig} className="w-full h-[250px]">
+                                    <BarChart data={completionData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                                        <CartesianGrid strokeDasharray="3 3" />
+                                        <XAxis dataKey="course" tickLine={false} axisLine={false} fontSize={12} />
+                                        <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={(value) => `${value}%`}/>
+                                        <Tooltip content={<ChartTooltipContent indicator="dot" />} />
+                                        <Bar dataKey="rate" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                                    </BarChart>
+                                </ChartContainer>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </TabsContent>
+                <TabsContent value="reports" className="mt-4">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <BarChartIcon className="h-6 w-6" />
+                                Institution Reports
+                            </CardTitle>
+                            <CardDescription>Download detailed reports on various aspects of your institution.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="grid gap-4 md:grid-cols-2">
+                            {reports.map(report => (
+                                <div key={report.title} className="flex items-center justify-between rounded-lg border p-4">
+                                    <div className="flex items-start gap-4">
+                                        <report.icon className="h-6 w-6 text-muted-foreground mt-1" />
+                                        <div>
+                                            <h3 className="font-semibold">{report.title}</h3>
+                                            <p className="text-sm text-muted-foreground">{report.description}</p>
+                                        </div>
                                     </div>
-                                </li>
+                                    <Button variant="outline" size="sm">
+                                        <Download className="mr-2 h-4 w-4" />
+                                        Download
+                                    </Button>
+                                </div>
                             ))}
-                        </ul>
-                    </CardContent>
-                </Card>
-            </div>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+                 <TabsContent value="activity" className="mt-4">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <Activity className="h-5 w-5" />
+                                Recent Activity
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <ul className="space-y-4">
+                                {recentActivity.map((activity, index) => (
+                                    <li key={index} className="flex items-start gap-3">
+                                        <div className="mt-1 flex-shrink-0 h-2.5 w-2.5 rounded-full bg-primary" />
+                                        <div>
+                                            <p className="text-sm">{activity.description}</p>
+                                            <p className="text-xs text-muted-foreground">{activity.time}</p>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            </Tabs>
         </div>
     );
 }

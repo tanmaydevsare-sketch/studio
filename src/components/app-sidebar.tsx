@@ -42,8 +42,6 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/admin/enrollments', label: 'Enrollments', icon: UserCheck },
         { href: '/admin/courses', label: 'Courses', icon: BookOpen },
         { href: '/admin/communication', label: 'Communication', icon: MessageSquare },
-        { href: '/admin/analytics', label: 'Analytics', icon: LineChart },
-        { href: '/admin/reports', label: 'Reports', icon: BarChart },
         { href: '/admin/billing', label: 'Billing', icon: DollarSign },
         { href: '/admin/grading', label: 'Grading & Certs', icon: GraduationCap },
         { href: '/admin/settings', label: 'Settings', icon: Settings },

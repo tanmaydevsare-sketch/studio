@@ -150,10 +150,12 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                            <Accordion type="multiple" defaultValue={course.modules.map(m => `item-${m.id}`)} className="w-full">
                                 {course.modules.map((module) => (
                                     <AccordionItem value={`item-${module.id}`} key={module.id} className="border-b-0">
-                                        <AccordionTrigger className="px-4 py-3 text-base font-semibold hover:no-underline bg-muted/50 border-y">
-                                            {module.title}
-                                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                                        </AccordionTrigger>
+                                        <div className="px-4 py-3 bg-muted/50 border-y flex items-center justify-between">
+                                            <span className="text-base font-semibold">{module.title}</span>
+                                            <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
+                                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                            </AccordionTrigger>
+                                        </div>
                                         <AccordionContent>
                                             <ul className="space-y-1 p-2">
                                                 {module.lessons.map(l => {

@@ -26,7 +26,7 @@ import {
 
 const roleNavItems: Record<string, { href: string; label: string; icon: React.ElementType }[]> = {
     Superadmin: [
-        { href: '/dashboard', label: 'Dashboard', icon: Home },
+        { href: '/superadmin/dashboard', label: 'Dashboard', icon: Home },
         { href: '/superadmin/platform', label: 'Platform Mgt.', icon: Settings },
         { href: '/superadmin/users', label: 'Global Users', icon: Globe },
         { href: '/superadmin/admins', label: 'Manage Admins', icon: ShieldCheck },
@@ -117,6 +117,9 @@ export function AppSidebar() {
     // Special case for dashboard to avoid matching all sub-routes
     if (href.endsWith('/dashboard')) {
         return pathname === href;
+    }
+    if (href.startsWith('/superadmin') && pathname.startsWith('/superadmin')) {
+      return pathname === href;
     }
     if (href !== '/' && pathname.startsWith(href)) {
       return true;

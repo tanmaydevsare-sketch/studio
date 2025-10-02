@@ -1,5 +1,15 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Wrench } from 'lucide-react';
+
+'use client';
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Wrench, LifeBuoy, Book, PlusCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+const supportLinks = [
+    { title: 'Create Support Ticket', description: 'Create a ticket for a technical issue.', icon: PlusCircle, href: '#' },
+    { title: 'View Knowledge Base', description: 'Find help articles and tutorials.', icon: Book, href: '#' },
+    { title: 'Contact IT', description: 'Get in touch with the IT department for urgent issues.', icon: LifeBuoy, href: '#' },
+]
 
 export default function StudentSupportPage() {
   return (
@@ -7,7 +17,7 @@ export default function StudentSupportPage() {
       <div>
         <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Student Support</h2>
         <p className="mt-2 text-muted-foreground">
-          Provide non-academic support to students.
+          Provide non-academic support and guidance to students.
         </p>
       </div>
       <Card>
@@ -16,9 +26,21 @@ export default function StudentSupportPage() {
             <Wrench className="h-6 w-6" />
             Student Support Center
           </CardTitle>
+          <CardDescription>
+            Access resources and tools to assist students with their non-academic needs.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">Resources and tools for providing student support will be available here.</p>
+        <CardContent className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+           {supportLinks.map(link => (
+            <div key={link.title} className="p-6 border rounded-lg hover:shadow-lg transition-shadow">
+                <link.icon className="h-8 w-8 text-primary mb-4" />
+                <h3 className="text-lg font-semibold">{link.title}</h3>
+                <p className="text-sm text-muted-foreground mt-2 mb-4">{link.description}</p>
+                <Button asChild>
+                    <a href={link.href}>Go to Page</a>
+                </Button>
+            </div>
+           ))}
         </CardContent>
       </Card>
     </div>

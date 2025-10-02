@@ -40,7 +40,7 @@ const allUsers = [
     role: 'Instructor',
     institution: 'Northwood University',
     status: 'Active',
-    avatar: 'https://i.pravatar.cc/150?u=jane.doe',
+    avatar: 'https://picsum.photos/seed/user1/100/100',
   },
   {
     id: 'user-2',
@@ -49,7 +49,7 @@ const allUsers = [
     role: 'Instructor',
     institution: 'Southlake College',
     status: 'Active',
-    avatar: 'https://i.pravatar.cc/150?u=john.smith',
+    avatar: 'https://picsum.photos/seed/user2/100/100',
   },
   {
     id: 'user-3',
@@ -58,7 +58,7 @@ const allUsers = [
     role: 'Student',
     institution: 'Northwood University',
     status: 'Active',
-    avatar: 'https://i.pravatar.cc/150?u=alice.j',
+    avatar: 'https://picsum.photos/seed/user3/100/100',
   },
   {
     id: 'user-4',
@@ -67,7 +67,7 @@ const allUsers = [
     role: 'Admin',
     institution: 'Westfield Academy',
     status: 'Inactive',
-    avatar: 'https://i.pravatar.cc/150?u=peter.jones',
+    avatar: 'https://picsum.photos/seed/user4/100/100',
   },
 ];
 

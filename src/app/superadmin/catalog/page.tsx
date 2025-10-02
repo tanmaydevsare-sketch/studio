@@ -39,7 +39,7 @@ const allCourses = [
     institution: 'Northwood University',
     category: 'Programming',
     status: 'Published',
-    imageUrl: 'https://i.pravatar.cc/150?u=course-1',
+    imageUrl: 'https://picsum.photos/seed/course1/100/100',
   },
   {
     id: 'course-2',
@@ -48,7 +48,7 @@ const allCourses = [
     institution: 'Southlake College',
     category: 'Programming',
     status: 'Published',
-    imageUrl: 'https://i.pravatar.cc/150?u=course-2',
+    imageUrl: 'https://picsum.photos/seed/course2/100/100',
   },
   {
     id: 'course-3',
@@ -57,7 +57,7 @@ const allCourses = [
     institution: 'Westfield Academy',
     category: 'Design',
     status: 'Draft',
-    imageUrl: 'https://i.pravatar.cc/150?u=course-3',
+    imageUrl: 'https://picsum.photos/seed/course3/100/100',
   },
 ];
 

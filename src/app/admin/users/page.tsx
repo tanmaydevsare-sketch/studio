@@ -6,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Users, PlusCircle, Search, Mail, MoreHorizontal, ChevronDown, User as UserIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu';
@@ -115,26 +114,29 @@ export default function ManageUsersPage() {
            <Accordion type="single" collapsible className="w-full space-y-2">
             {users.map(user => (
               <AccordionItem value={user.email} key={user.email} className="border rounded-lg hover:bg-accent/50 data-[state=open]:bg-accent/50">
-                <AccordionTrigger className="w-full p-2 pr-4 font-medium text-left hover:no-underline">
-                  <div className="grid grid-cols-[1fr,100px,100px,100px] items-center w-full">
-                      <div className="flex items-center gap-3">
-                          <Avatar>
-                              <AvatarImage src={user.avatar} />
-                              <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                          </Avatar>
-                          <div>
-                              <p className="font-medium">{user.name}</p>
-                              <p className="text-xs text-muted-foreground">{user.email}</p>
+                <div className="flex items-center w-full p-2 pr-4 font-medium text-left">
+                    <AccordionTrigger className="flex-1 hover:no-underline p-0">
+                      <div className="grid grid-cols-[1fr,100px,100px] items-center w-full">
+                          <div className="flex items-center gap-3">
+                              <Avatar>
+                                  <AvatarImage src={user.avatar} />
+                                  <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                              </Avatar>
+                              <div>
+                                  <p className="font-medium">{user.name}</p>
+                                  <p className="text-xs text-muted-foreground">{user.email}</p>
+                              </div>
                           </div>
+                        <div>{user.role}</div>
+                        <div>
+                            <Badge variant={user.status === 'Active' ? 'default' : 'secondary'}>{user.status}</Badge>
+                        </div>
                       </div>
-                    <TableCell>{user.role}</TableCell>
-                    <TableCell>
-                        <Badge variant={user.status === 'Active' ? 'default' : 'secondary'}>{user.status}</Badge>
-                    </TableCell>
-                    <div className="flex items-center justify-end gap-2">
+                    </AccordionTrigger>
+                    <div className="flex items-center justify-end gap-2 ml-4">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button variant="ghost" size="icon" onClick={(e) => e.stopPropagation()}>
                                 <MoreHorizontal className="h-4 w-4" />
                             </Button>
                             </DropdownMenuTrigger>
@@ -145,10 +147,11 @@ export default function ManageUsersPage() {
                             <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
-                        <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                        <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
+                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                        </AccordionTrigger>
                     </div>
-                  </div>
-                </AccordionTrigger>
+                </div>
                 <AccordionContent>
                   <div className="p-4 bg-muted/20 rounded-b-lg space-y-4 ml-12 border-l-2 border-primary/20">
                     <h4 className="font-semibold">User Details</h4>

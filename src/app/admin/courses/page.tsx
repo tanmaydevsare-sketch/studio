@@ -6,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { BookOpen, PlusCircle, Search, MoreHorizontal, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
@@ -82,33 +81,38 @@ export default function ManageCoursesPage() {
           <Accordion type="single" collapsible className="w-full space-y-2">
             {courses.map(course => (
               <AccordionItem value={course.id} key={course.id} className="border rounded-lg hover:bg-accent/50 data-[state=open]:bg-accent/50">
-                 <AccordionTrigger className="w-full p-2 pr-4 font-medium text-left hover:no-underline">
-                    <div className="grid grid-cols-[2fr,1fr,1fr,1fr,auto] items-center w-full gap-4">
-                        <div className="flex items-center gap-4">
-                            <Image src={course.imageUrl} alt={course.title} width={100} height={56} className="rounded-md object-cover" />
-                            <div className="font-medium">{course.title}</div>
+                 <div className="flex items-center w-full p-2 pr-4 font-medium text-left">
+                    <AccordionTrigger className="flex-1 hover:no-underline p-0">
+                        <div className="grid grid-cols-[2fr,1fr,1fr,1fr,auto] items-center w-full gap-4">
+                            <div className="flex items-center gap-4">
+                                <Image src={course.imageUrl} alt={course.title} width={100} height={56} className="rounded-md object-cover" />
+                                <div className="font-medium">{course.title}</div>
+                            </div>
+                            <div>{course.instructor}</div>
+                            <div>150</div>
+                            <div><Badge variant="default">Published</Badge></div>
+                            <div className="flex items-center justify-end gap-2">
+                                {/* The chevron is now part of the trigger */}
+                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                            </div>
                         </div>
-                        <div>{course.instructor}</div>
-                        <div>150</div>
-                        <div><Badge variant="default">Published</Badge></div>
-                         <div className="flex items-center justify-end gap-2">
-                           <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon">
-                                  <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem>View Details</DropdownMenuItem>
-                                <DropdownMenuItem>Unpublish</DropdownMenuItem>
-                                <DropdownMenuSeparator/>
-                                <DropdownMenuItem className="text-red-600">Archive</DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                        </div>
+                    </AccordionTrigger>
+                    <div className="flex items-center justify-end gap-2 ml-4">
+                       <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" onClick={(e) => e.stopPropagation()}>
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem>View Details</DropdownMenuItem>
+                            <DropdownMenuItem>Unpublish</DropdownMenuItem>
+                            <DropdownMenuSeparator/>
+                            <DropdownMenuItem className="text-red-600">Archive</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
-                </AccordionTrigger>
+                 </div>
                 <AccordionContent>
                     <div className="p-4 bg-muted/20 rounded-b-lg ml-12 border-l-2 border-primary/20">
                          <h4 className="font-semibold mb-2">Course Description</h4>

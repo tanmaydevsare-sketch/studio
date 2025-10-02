@@ -116,7 +116,7 @@ export default function ManageUsersPage() {
               <AccordionItem value={user.email} key={user.email} className="border rounded-lg hover:bg-accent/50 data-[state=open]:bg-accent/50">
                 <div className="flex w-full items-center p-2 pr-4 font-medium text-left">
                   <AccordionTrigger className="flex-1 p-0 hover:no-underline">
-                     <div className="flex w-full items-center gap-4 text-left">
+                     <div className="grid grid-cols-4 w-full items-center gap-4 text-left">
                         <div className="flex items-center gap-3">
                             <Avatar>
                                 <AvatarImage src={user.avatar} />
@@ -127,30 +127,30 @@ export default function ManageUsersPage() {
                                 <p className="text-xs text-muted-foreground">{user.email}</p>
                             </div>
                         </div>
-                        <div className="flex-1 text-center">{user.role}</div>
-                        <div className="flex-1 text-center">
+                        <div className="text-center">{user.role}</div>
+                        <div className="text-center">
                             <Badge variant={user.status === 'Active' ? 'default' : 'secondary'}>{user.status}</Badge>
+                        </div>
+                        <div className="flex items-center justify-end gap-2 ml-4">
+                           <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" onClick={(e) => e.stopPropagation()}>
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem>Edit</DropdownMenuItem>
+                                <DropdownMenuItem>Deactivate</DropdownMenuItem>
+                                <DropdownMenuSeparator/>
+                                <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                            <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
+                              <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                            </AccordionTrigger>
                         </div>
                      </div>
                   </AccordionTrigger>
-                   <div className="flex items-center justify-end gap-2 ml-4">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" onClick={(e) => e.stopPropagation()}>
-                              <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem>Edit</DropdownMenuItem>
-                          <DropdownMenuItem>Deactivate</DropdownMenuItem>
-                          <DropdownMenuSeparator/>
-                          <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                    <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
-                      <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                    </AccordionTrigger>
-                  </div>
                 </div>
                 <AccordionContent>
                   <div className="p-4 bg-muted/20 rounded-b-lg space-y-4 ml-12 border-l-2 border-primary/20">

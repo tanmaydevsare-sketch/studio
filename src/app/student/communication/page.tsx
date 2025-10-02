@@ -1,17 +1,25 @@
 
-
 'use client';
 
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Mail, Link as LinkIcon, Search, ChevronDown, ExternalLink } from 'lucide-react';
+import { Mail, Link as LinkIcon, Search, ChevronDown, ExternalLink, Send, Users } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { recommendedLinks, courses } from '@/lib/data';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useToast } from '@/components/ui/use-toast';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/lib/utils';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
+
+const sampleInstructors = [
+    { name: "Jane Doe", avatar: "https://picsum.photos/seed/user1/100/100", course: "Intro to Web Dev", conversation: [{ sender: 'Jane', text: "Welcome to the course! Let me know if you have questions."}] },
+    { name: "John Smith", avatar: "https://picsum.photos/seed/user2/100/100", course: "Advanced JavaScript", conversation: [{ sender: 'John', text: "Just a reminder about the upcoming assignment."}] },
+];
 
 function RecommendedLinksTab() {
     const [searchTerm, setSearchTerm] = useState('');
@@ -90,7 +98,6 @@ function RecommendedLinksTab() {
                         <AccordionItem value={`course-${courseId}`} key={courseId}>
                             <AccordionTrigger className="text-xl font-semibold hover:no-underline">
                                 {getCourseName(courseId)}
-                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                             </AccordionTrigger>
                             <AccordionContent className="pt-2">
                                 <div className="space-y-3">
@@ -130,6 +137,109 @@ function RecommendedLinksTab() {
   )
 }
 
+function InboxTab() {
+  const [activeConversation, setActiveConversation] = useState<typeof sampleInstructors[0] | null>(null);
+  const [messageInput, setMessageInput] = useState('');
+  const { toast } = useToast();
+
+  const handleSendMessage = () => {
+    if (!messageInput.trim() || !activeConversation) return;
+
+    const newMessage = { sender: 'You', text: messageInput };
+    activeConversation.conversation.push(newMessage);
+
+    setMessageInput('');
+    toast({ title: "Message Sent" });
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Inbox</CardTitle>
+        <CardDescription>Messages and announcements from your instructors will appear here.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[60vh]">
+          <div className="md:col-span-1 border-r pr-4 flex flex-col">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Search instructors..." className="pl-8" />
+            </div>
+            <ScrollArea className="mt-4 flex-grow">
+              <div className="space-y-1">
+                {sampleInstructors.map(instructor => (
+                  <div
+                    key={instructor.name}
+                    className={cn(
+                      "flex items-center gap-3 p-2 rounded-lg cursor-pointer hover:bg-accent",
+                      activeConversation?.name === instructor.name && "bg-accent"
+                    )}
+                    onClick={() => setActiveConversation(instructor)}
+                  >
+                    <Avatar>
+                      <AvatarImage src={instructor.avatar} />
+                      <AvatarFallback>{instructor.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 truncate">
+                      <p className="font-semibold text-sm">{instructor.name}</p>
+                      <p className="text-xs text-muted-foreground truncate">{instructor.course}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+          </div>
+          <div className="md:col-span-2 flex flex-col">
+            {activeConversation ? (
+              <div className="flex flex-col h-full border rounded-lg">
+                <div className="p-3 border-b flex items-center gap-3">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={activeConversation.avatar} />
+                    <AvatarFallback>{activeConversation.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <h4 className="font-semibold">{activeConversation.name}</h4>
+                </div>
+                <ScrollArea className="flex-1 p-4">
+                  <div className="space-y-4">
+                    {activeConversation.conversation.map((msg, index) => (
+                      <div key={index} className={cn("flex items-end gap-2", msg.sender === 'You' ? "justify-end" : "justify-start")}>
+                        {msg.sender !== 'You' && <Avatar className="h-6 w-6"><AvatarImage src={activeConversation.avatar} /></Avatar>}
+                        <div className={cn("rounded-lg px-3 py-2 max-w-xs", msg.sender === 'You' ? "bg-primary text-primary-foreground" : "bg-muted")}>
+                          {msg.text}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+                <div className="p-2 border-t bg-muted/50">
+                  <div className="relative">
+                    <Input
+                      placeholder="Type a message..."
+                      value={messageInput}
+                      onChange={(e) => setMessageInput(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+                    />
+                    <Button size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8" onClick={handleSendMessage}>
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col h-full border rounded-lg items-center justify-center">
+                <div className="text-center">
+                  <Users className="h-12 w-12 mx-auto text-muted-foreground" />
+                  <p className="mt-2 text-sm text-center text-muted-foreground">Select a conversation to start messaging.</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
 export default function CommunicationPage() {
   return (
     <div className="space-y-8">
@@ -152,15 +262,7 @@ export default function CommunicationPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="inbox" className="mt-6">
-            <Card>
-                <CardHeader>
-                  <CardTitle>Inbox</CardTitle>
-                  <CardDescription>Messages and announcements from your instructors will appear here.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground text-center py-10">Your inbox is empty.</p>
-                </CardContent>
-            </Card>
+            <InboxTab />
         </TabsContent>
         <TabsContent value="links" className="mt-6">
             <RecommendedLinksTab />

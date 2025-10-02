@@ -131,7 +131,7 @@ export default function CoursesPage() {
         <Accordion type="single" collapsible className="w-full">
             {course.modules.map((module) => (
                 <AccordionItem value={`item-${module.id}`} key={module.id}>
-                    <AccordionTrigger className="text-base font-semibold hover:no-underline">{module.title} <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
+                    <AccordionTrigger className="text-base font-semibold hover:no-underline">{module.title}</AccordionTrigger>
                     <AccordionContent>
                         <ul className="space-y-2 p-2">
                             {module.lessons.map(lesson => {
@@ -171,7 +171,7 @@ export default function CoursesPage() {
             <div className="p-1">
                 <Accordion type="multiple" defaultValue={['search', 'category', 'level', 'duration', 'rating']} className="w-full">
                     <AccordionItem value="search">
-                        <AccordionTrigger className="py-3">Search <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
+                        <AccordionTrigger className="py-3">Search</AccordionTrigger>
                         <AccordionContent>
                            <div className="relative">
                               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -185,7 +185,7 @@ export default function CoursesPage() {
                         </AccordionContent>
                     </AccordionItem>
                     <AccordionItem value="category">
-                        <AccordionTrigger className="py-3">Category <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
+                        <AccordionTrigger className="py-3">Category</AccordionTrigger>
                         <AccordionContent className="space-y-2">
                             {uniqueCategories.map(category => (
                                 <div key={category} className="flex items-center space-x-2">
@@ -196,7 +196,7 @@ export default function CoursesPage() {
                         </AccordionContent>
                     </AccordionItem>
                      <AccordionItem value="level">
-                        <AccordionTrigger className="py-3">Level <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
+                        <AccordionTrigger className="py-3">Level</AccordionTrigger>
                         <AccordionContent className="space-y-2">
                              {LEVEL_FILTERS.map(level => (
                                 <div key={level} className="flex items-center space-x-2">
@@ -207,7 +207,7 @@ export default function CoursesPage() {
                         </AccordionContent>
                     </AccordionItem>
                      <AccordionItem value="duration">
-                        <AccordionTrigger className="py-3">Duration <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
+                        <AccordionTrigger className="py-3">Duration</AccordionTrigger>
                         <AccordionContent>
                             <RadioGroup value={filters.duration} onValueChange={(v) => handleSingleSelectFilterChange('duration', v)} className="space-y-1">
                                {Object.entries(DURATION_FILTERS).map(([key, value]) => (
@@ -220,7 +220,7 @@ export default function CoursesPage() {
                         </AccordionContent>
                     </AccordionItem>
                      <AccordionItem value="rating">
-                        <AccordionTrigger className="py-3">Rating <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
+                        <AccordionTrigger className="py-3">Rating</AccordionTrigger>
                         <AccordionContent>
                             <RadioGroup value={filters.rating} onValueChange={(v) => handleSingleSelectFilterChange('rating', v)} className="space-y-1">
                                {Object.entries(RATING_FILTERS).map(([key, value]) => (
@@ -233,7 +233,7 @@ export default function CoursesPage() {
                         </AccordionContent>
                     </AccordionItem>
                     <AccordionItem value="instructor">
-                        <AccordionTrigger className="py-3">Instructor <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
+                        <AccordionTrigger className="py-3">Instructor</AccordionTrigger>
                         <AccordionContent className="space-y-2">
                             {uniqueInstructors.map(instructor => (
                                 <div key={instructor} className="flex items-center space-x-2">
@@ -244,7 +244,7 @@ export default function CoursesPage() {
                         </AccordionContent>
                     </AccordionItem>
                      <AccordionItem value="price">
-                        <AccordionTrigger className="py-3">Price <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /></AccordionTrigger>
+                        <AccordionTrigger className="py-3">Price</AccordionTrigger>
                         <AccordionContent className="space-y-2">
                              {PRICE_FILTERS.map(price => (
                                 <div key={price} className="flex items-center space-x-2">
@@ -282,38 +282,41 @@ export default function CoursesPage() {
         );
       case 'list':
           return (
-             <Accordion type="single" collapsible className="space-y-4">
+             <div className="space-y-4">
                 {filteredCourses.map(course => (
-                     <AccordionItem value={`course-${course.id}`} key={course.id} className="border rounded-lg overflow-hidden bg-background">
-                        <AccordionTrigger className="p-4 hover:no-underline hover:bg-accent/50 transition-colors">
-                            <div className="flex flex-col sm:flex-row items-start gap-4 text-left w-full">
-                                <Image
-                                    src={course.imageUrl}
-                                    alt={course.title}
-                                    width={160}
-                                    height={90}
-                                    className="rounded-md object-cover w-full sm:w-40"
-                                    data-ai-hint={course.imageHint}
-                                />
-                                <div className="flex-1">
-                                    <h3 className="font-bold text-lg">{course.title}</h3>
-                                    <p className="text-sm text-muted-foreground line-clamp-2">{course.description}</p>
-                                    <p className="text-xs text-muted-foreground mt-1">By {course.instructor}</p>
-                                    <div className="flex items-center gap-2 flex-wrap mt-2">
-                                        <Badge variant="secondary">{course.level}</Badge>
-                                        <Badge variant="outline">{course.category}</Badge>
-                                        <Badge variant="outline">{course.price}</Badge>
+                     <Accordion type="single" collapsible key={course.id} className="border rounded-lg overflow-hidden bg-background">
+                         <AccordionItem value={`course-${course.id}`}>
+                             <div className="flex items-center p-4">
+                                <AccordionTrigger className="flex-1 hover:no-underline p-0">
+                                    <div className="flex flex-col sm:flex-row items-start gap-4 text-left w-full">
+                                        <Image
+                                            src={course.imageUrl}
+                                            alt={course.title}
+                                            width={160}
+                                            height={90}
+                                            className="rounded-md object-cover w-full sm:w-40"
+                                            data-ai-hint={course.imageHint}
+                                        />
+                                        <div className="flex-1">
+                                            <h3 className="font-bold text-lg">{course.title}</h3>
+                                            <p className="text-sm text-muted-foreground line-clamp-2">{course.description}</p>
+                                            <p className="text-xs text-muted-foreground mt-1">By {course.instructor}</p>
+                                            <div className="flex items-center gap-2 flex-wrap mt-2">
+                                                <Badge variant="secondary">{course.level}</Badge>
+                                                <Badge variant="outline">{course.category}</Badge>
+                                                <Badge variant="outline">{course.price}</Badge>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
-                             <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                        </AccordionTrigger>
-                        <AccordionContent>
-                           {renderCourseContent(course)}
-                        </AccordionContent>
-                    </AccordionItem>
+                                </AccordionTrigger>
+                             </div>
+                            <AccordionContent>
+                               {renderCourseContent(course)}
+                            </AccordionContent>
+                        </AccordionItem>
+                     </Accordion>
                 ))}
-             </Accordion>
+             </div>
           );
       case 'table':
         return (

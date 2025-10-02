@@ -1,11 +1,13 @@
 
 'use client';
 
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { DollarSign, CreditCard, Users, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 
 const invoices = [
     { id: 'INV-2024-006', date: '2024-06-01', amount: '$5,000.00', status: 'Paid' },
@@ -14,6 +16,10 @@ const invoices = [
 ];
 
 export default function BillingPage() {
+  const [isManageSubOpen, setIsManageSubOpen] = React.useState(false);
+  const [isAddSeatsOpen, setIsAddSeatsOpen] = React.useState(false);
+  const [isUpdatePaymentOpen, setIsUpdatePaymentOpen] = React.useState(false);
+
   return (
     <div className="space-y-8">
       <div>
@@ -36,7 +42,20 @@ export default function BillingPage() {
                         <h4 className="font-semibold text-xl">Enterprise Plan</h4>
                         <p className="text-muted-foreground">$5,000 / month</p>
                     </div>
-                    <Button className="w-full">Manage Subscription</Button>
+                     <Dialog open={isManageSubOpen} onOpenChange={setIsManageSubOpen}>
+                        <DialogTrigger asChild>
+                           <Button className="w-full">Manage Subscription</Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Manage Subscription</DialogTitle>
+                                <DialogDescription>Placeholder for subscription management portal (e.g., Stripe).</DialogDescription>
+                            </DialogHeader>
+                             <DialogFooter>
+                                <Button variant="outline" onClick={() => setIsManageSubOpen(false)}>Close</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
                 </CardContent>
             </Card>
             <Card>
@@ -51,7 +70,20 @@ export default function BillingPage() {
                         <h4 className="font-semibold text-xl">1,250 / 2,000</h4>
                         <p className="text-muted-foreground">Active users</p>
                     </div>
-                    <Button variant="outline" className="w-full mt-4">Add More Seats</Button>
+                     <Dialog open={isAddSeatsOpen} onOpenChange={setIsAddSeatsOpen}>
+                        <DialogTrigger asChild>
+                            <Button variant="outline" className="w-full mt-4">Add More Seats</Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Add More Seats</DialogTitle>
+                                <DialogDescription>Placeholder for adding more licensed users to the plan.</DialogDescription>
+                            </DialogHeader>
+                             <DialogFooter>
+                                <Button variant="outline" onClick={() => setIsAddSeatsOpen(false)}>Close</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
                 </CardContent>
             </Card>
              <Card>
@@ -66,7 +98,20 @@ export default function BillingPage() {
                         <h4 className="font-semibold text-xl">July 1, 2024</h4>
                         <p className="text-muted-foreground">Next invoice for $5,000.00</p>
                     </div>
-                     <Button variant="secondary" className="w-full mt-4">Update Payment Method</Button>
+                     <Dialog open={isUpdatePaymentOpen} onOpenChange={setIsUpdatePaymentOpen}>
+                        <DialogTrigger asChild>
+                            <Button variant="secondary" className="w-full mt-4">Update Payment Method</Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Update Payment Method</DialogTitle>
+                                <DialogDescription>Placeholder for updating payment information.</DialogDescription>
+                            </DialogHeader>
+                            <DialogFooter>
+                                <Button variant="outline" onClick={() => setIsUpdatePaymentOpen(false)}>Close</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
                 </CardContent>
             </Card>
        </div>

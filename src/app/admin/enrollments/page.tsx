@@ -1,13 +1,16 @@
 
 'use client';
 
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { UserCheck, Search, PlusCircle, ChevronDown } from 'lucide-react';
+import { UserCheck, Search, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu';
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const enrollments = [
     { studentName: 'Alice Johnson', studentAvatar: 'https://picsum.photos/seed/user3/100/100', courseName: 'Introduction to Web Development', enrollmentDate: '2023-08-15' },
@@ -16,6 +19,8 @@ const enrollments = [
 ];
 
 export default function EnrollmentsPage() {
+  const [isEnrollStudentOpen, setIsEnrollStudentOpen] = React.useState(false);
+
   return (
     <div className="space-y-8">
       <div>
@@ -43,9 +48,51 @@ export default function EnrollmentsPage() {
                         className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
                       />
                     </div>
-                     <Button>
-                      <PlusCircle className="mr-2 h-4 w-4" /> Enroll Student
-                    </Button>
+                     <Dialog open={isEnrollStudentOpen} onOpenChange={setIsEnrollStudentOpen}>
+                        <DialogTrigger asChild>
+                            <Button>
+                              <PlusCircle className="mr-2 h-4 w-4" /> Enroll Student
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Enroll Student in a Course</DialogTitle>
+                                <DialogDescription>
+                                    Select a student and the course you want to enroll them in.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4 py-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="student-select">Student</Label>
+                                    <Select>
+                                        <SelectTrigger id="student-select">
+                                            <SelectValue placeholder="Select a student..." />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="alice">Alice Johnson</SelectItem>
+                                            <SelectItem value="bob">Bob Williams</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="course-select">Course</Label>
+                                    <Select>
+                                        <SelectTrigger id="course-select">
+                                            <SelectValue placeholder="Select a course..." />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="web-dev">Introduction to Web Development</SelectItem>
+                                            <SelectItem value="js">Advanced JavaScript</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+                             <DialogFooter>
+                                <Button variant="outline" onClick={() => setIsEnrollStudentOpen(false)}>Cancel</Button>
+                                <Button onClick={() => setIsEnrollStudentOpen(false)}>Enroll</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
                 </div>
             </div>
         </CardHeader>

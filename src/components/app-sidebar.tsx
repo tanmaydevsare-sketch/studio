@@ -73,7 +73,6 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
     Parent: [
         { href: '/parent/dashboard', label: 'Dashboard', icon: Home },
         { href: '/parent/children', label: 'My Children', icon: Users2 },
-        { href: '/parent/progress', label: 'Progress', icon: LineChart },
         { href: '/parent/meetings', label: 'Meetings', icon: Calendar },
         { href: '/parent/messages', label: 'Messages', icon: Mail },
     ],

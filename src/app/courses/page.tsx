@@ -287,26 +287,28 @@ export default function CoursesPage() {
                      <Accordion type="single" collapsible key={course.id} className="border rounded-lg overflow-hidden bg-background">
                          <AccordionItem value={`course-${course.id}`}>
                              <div className="flex items-center p-4">
-                                <div className="flex flex-col sm:flex-row items-start gap-4 text-left w-full flex-1">
-                                    <Image
-                                        src={course.imageUrl}
-                                        alt={course.title}
-                                        width={160}
-                                        height={90}
-                                        className="rounded-md object-cover w-full sm:w-40"
-                                        data-ai-hint={course.imageHint}
-                                    />
-                                    <div className="flex-1">
-                                        <h3 className="font-bold text-lg">{course.title}</h3>
-                                        <p className="text-sm text-muted-foreground line-clamp-2">{course.description}</p>
-                                        <p className="text-xs text-muted-foreground mt-1">By {course.instructor}</p>
-                                        <div className="flex items-center gap-2 flex-wrap mt-2">
-                                            <Badge variant="secondary">{course.level}</Badge>
-                                            <Badge variant="outline">{course.category}</Badge>
-                                            <Badge variant="outline">{course.price}</Badge>
-                                        </div>
-                                    </div>
-                                </div>
+                                <AccordionTrigger className="flex-1 p-0 hover:no-underline [&[data-state=open]>svg]:hidden">
+                                  <div className="flex flex-col sm:flex-row items-start gap-4 text-left w-full">
+                                      <Image
+                                          src={course.imageUrl}
+                                          alt={course.title}
+                                          width={160}
+                                          height={90}
+                                          className="rounded-md object-cover w-full sm:w-40"
+                                          data-ai-hint={course.imageHint}
+                                      />
+                                      <div className="flex-1">
+                                          <h3 className="font-bold text-lg">{course.title}</h3>
+                                          <p className="text-sm text-muted-foreground line-clamp-2">{course.description}</p>
+                                          <p className="text-xs text-muted-foreground mt-1">By {course.instructor}</p>
+                                          <div className="flex items-center gap-2 flex-wrap mt-2">
+                                              <Badge variant="secondary">{course.level}</Badge>
+                                              <Badge variant="outline">{course.category}</Badge>
+                                              <Badge variant="outline">{course.price}</Badge>
+                                          </div>
+                                      </div>
+                                  </div>
+                                </AccordionTrigger>
                                 <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
                                     <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                                 </AccordionTrigger>

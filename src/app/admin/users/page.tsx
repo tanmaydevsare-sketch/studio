@@ -13,16 +13,87 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/components/ui/use-toast';
+import type { CheckedState } from '@radix-ui/react-checkbox';
 
-const users = [
+
+const initialUsers = [
     { name: 'Jane Doe', email: 'jane.doe@institution.com', role: 'Instructor', status: 'Active', avatar: 'https://picsum.photos/seed/user1/100/100', lastLogin: '2 hours ago' },
     { name: 'John Smith', email: 'john.smith@institution.com', role: 'Instructor', status: 'Active', avatar: 'https://picsum.photos/seed/user2/100/100', lastLogin: '5 hours ago' },
     { name: 'Alice Johnson', email: 'alice.j@institution.com', role: 'Student', status: 'Active', avatar: 'https://picsum.photos/seed/user3/100/100', lastLogin: '1 day ago' },
     { name: 'Bob Williams', email: 'bob.w@institution.com', role: 'Student', status: 'Inactive', avatar: 'https://picsum.photos/seed/user4/100/100', lastLogin: '1 week ago' },
+    { name: 'Peter Jones', email: 'peter.j@institution.com', role: 'Staff', status: 'Active', avatar: 'https://picsum.photos/seed/user5/100/100', lastLogin: '3 days ago' },
 ];
 
+type User = typeof initialUsers[0];
+
 export default function ManageUsersPage() {
+  const { toast } = useToast();
+  const [users, setUsers] = React.useState<User[]>(initialUsers);
   const [isAddUserOpen, setIsAddUserOpen] = React.useState(false);
+
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [roleFilters, setRoleFilters] = React.useState<string[]>([]);
+  
+  const [newUserName, setNewUserName] = React.useState('');
+  const [newUserEmail, setNewUserEmail] = React.useState('');
+  const [newUserRole, setNewUserRole] = React.useState('');
+
+  const handleAddUser = () => {
+    if (!newUserName || !newUserEmail || !newUserRole) {
+        toast({
+            variant: "destructive",
+            title: "Missing Fields",
+            description: "Please fill out all fields to add a new user.",
+        });
+        return;
+    }
+
+    const newUser: User = {
+        name: newUserName,
+        email: newUserEmail,
+        role: newUserRole,
+        status: 'Active',
+        avatar: `https://picsum.photos/seed/${newUserEmail}/100/100`,
+        lastLogin: 'Just now',
+    };
+
+    setUsers(prev => [newUser, ...prev]);
+    setIsAddUserOpen(false);
+    
+    // Reset form
+    setNewUserName('');
+    setNewUserEmail('');
+    setNewUserRole('');
+    
+    toast({
+        title: "User Added",
+        description: `${newUser.name} has been added to the directory.`,
+    });
+  };
+
+  const handleDeleteUser = (email: string) => {
+    setUsers(prev => prev.filter(user => user.email !== email));
+    toast({
+        title: "User Deleted",
+        description: `The user with email ${email} has been removed.`,
+    });
+  }
+
+  const handleRoleFilterChange = (role: string) => (checked: CheckedState) => {
+      if (checked) {
+          setRoleFilters(prev => [...prev, role]);
+      } else {
+          setRoleFilters(prev => prev.filter(r => r !== role));
+      }
+  };
+
+  const filteredUsers = users.filter(user => {
+      const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                            user.email.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesRole = roleFilters.length === 0 || roleFilters.includes(user.role);
+      return matchesSearch && matchesRole;
+  });
 
   return (
     <div className="space-y-8">
@@ -49,6 +120,8 @@ export default function ManageUsersPage() {
                     type="search"
                     placeholder="Search users..."
                     className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
                  <DropdownMenu>
@@ -60,9 +133,9 @@ export default function ManageUsersPage() {
                   <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Filter by Role</DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    <DropdownMenuCheckboxItem checked>Instructor</DropdownMenuCheckboxItem>
-                    <DropdownMenuCheckboxItem>Student</DropdownMenuCheckboxItem>
-                    <DropdownMenuCheckboxItem>Staff</DropdownMenuCheckboxItem>
+                    <DropdownMenuCheckboxItem checked={roleFilters.includes('Instructor')} onCheckedChange={handleRoleFilterChange('Instructor')}>Instructor</DropdownMenuCheckboxItem>
+                    <DropdownMenuCheckboxItem checked={roleFilters.includes('Student')} onCheckedChange={handleRoleFilterChange('Student')}>Student</DropdownMenuCheckboxItem>
+                    <DropdownMenuCheckboxItem checked={roleFilters.includes('Staff')} onCheckedChange={handleRoleFilterChange('Staff')}>Staff</DropdownMenuCheckboxItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Dialog open={isAddUserOpen} onOpenChange={setIsAddUserOpen}>
@@ -81,29 +154,29 @@ export default function ManageUsersPage() {
                         <div className="space-y-4 py-4">
                             <div className="space-y-2">
                                 <Label htmlFor="new-user-name">Full Name</Label>
-                                <Input id="new-user-name" placeholder="e.g., John Doe" />
+                                <Input id="new-user-name" placeholder="e.g., John Doe" value={newUserName} onChange={e => setNewUserName(e.target.value)} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="new-user-email">Email</Label>
-                                <Input id="new-user-email" type="email" placeholder="e.g., john.doe@example.com" />
+                                <Input id="new-user-email" type="email" placeholder="e.g., john.doe@example.com" value={newUserEmail} onChange={e => setNewUserEmail(e.target.value)} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="new-user-role">Role</Label>
-                                <Select>
+                                <Select value={newUserRole} onValueChange={setNewUserRole}>
                                     <SelectTrigger id="new-user-role">
                                         <SelectValue placeholder="Select a role..." />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="student">Student</SelectItem>
-                                        <SelectItem value="instructor">Instructor</SelectItem>
-                                        <SelectItem value="staff">Staff</SelectItem>
+                                        <SelectItem value="Student">Student</SelectItem>
+                                        <SelectItem value="Instructor">Instructor</SelectItem>
+                                        <SelectItem value="Staff">Staff</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
                         </div>
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setIsAddUserOpen(false)}>Cancel</Button>
-                            <Button onClick={() => setIsAddUserOpen(false)}>Add User</Button>
+                            <Button onClick={handleAddUser}>Add User</Button>
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
@@ -112,27 +185,25 @@ export default function ManageUsersPage() {
         </CardHeader>
         <CardContent>
            <Accordion type="single" collapsible className="w-full space-y-2">
-            {users.map(user => (
+            {filteredUsers.map(user => (
               <AccordionItem value={user.email} key={user.email} className="border rounded-lg hover:bg-accent/50 data-[state=open]:bg-accent/50">
-                <div className="grid grid-cols-4 items-center p-2 pr-4 font-medium text-left">
-                    {/* Column 1: User Info */}
-                    <div className="flex items-center gap-3">
-                        <Avatar>
-                            <AvatarImage src={user.avatar} />
-                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <p className="font-medium">{user.name}</p>
-                            <p className="text-xs text-muted-foreground">{user.email}</p>
+                <div className="flex items-center p-2 pr-4 font-medium text-left">
+                    <div className="flex-1 grid grid-cols-[auto_1fr] md:grid-cols-3 items-center gap-4">
+                        <div className="flex items-center gap-3">
+                            <Avatar>
+                                <AvatarImage src={user.avatar} />
+                                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <p className="font-medium">{user.name}</p>
+                                <p className="text-xs text-muted-foreground">{user.email}</p>
+                            </div>
+                        </div>
+                        <div className="hidden md:block text-center">{user.role}</div>
+                        <div className="hidden md:block text-center">
+                            <Badge variant={user.status === 'Active' ? 'default' : 'secondary'}>{user.status}</Badge>
                         </div>
                     </div>
-                    {/* Column 2: Role */}
-                    <div className="text-center">{user.role}</div>
-                    {/* Column 3: Status */}
-                    <div className="text-center">
-                        <Badge variant={user.status === 'Active' ? 'default' : 'secondary'}>{user.status}</Badge>
-                    </div>
-                    {/* Column 4: Actions */}
                     <div className="flex items-center justify-end gap-2 ml-auto">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -144,7 +215,7 @@ export default function ManageUsersPage() {
                                 <DropdownMenuItem>Edit</DropdownMenuItem>
                                 <DropdownMenuItem>Deactivate</DropdownMenuItem>
                                 <DropdownMenuSeparator/>
-                                <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
+                                <DropdownMenuItem className="text-red-600" onClick={() => handleDeleteUser(user.email)}>Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                         <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
@@ -162,6 +233,11 @@ export default function ManageUsersPage() {
               </AccordionItem>
             ))}
           </Accordion>
+           {filteredUsers.length === 0 && (
+                <div className="text-center py-10 text-muted-foreground">
+                    No users found matching your criteria.
+                </div>
+           )}
         </CardContent>
       </Card>
     </div>

@@ -1,7 +1,6 @@
 
 'use client';
 
-import type { Metadata } from 'next';
 import './globals.css';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/app-sidebar';
@@ -19,11 +18,6 @@ const fontSans = FontSans({
 });
 
 
-const metadata: Metadata = {
-  title: 'Academix',
-  description: 'The future of learning, powered by AI.',
-};
-
 const nonAuthenticatedRoutes = ['/', '/login', '/signup'];
 
 export default function RootLayout({
@@ -33,10 +27,14 @@ export default function RootLayout({
 }>) {
   const pathname = usePathname();
 
-  const isAppLayout = !nonAuthenticatedRoutes.includes(pathname);
+  const isAppLayout = pathname ? !nonAuthenticatedRoutes.includes(pathname) && !pathname.startsWith('/instructor-site') : false;
 
   return (
     <html lang="en" suppressHydrationWarning>
+       <head>
+        <title>Academix</title>
+        <meta name="description" content="The future of learning, powered by AI." />
+      </head>
       <body
         className={cn(
           'min-h-screen bg-background font-sans antialiased',

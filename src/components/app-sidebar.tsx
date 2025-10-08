@@ -1,14 +1,13 @@
 
-
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
-    Home, BookOpen, PlusSquare, Users, LogOut, Shield, Briefcase, Building, User, UserSquare, 
+    Home, BookOpen, Users, Shield, Building, User, UserSquare, 
     GraduationCap, Contact, HeartHandshake, Wrench, BarChart, Globe, Ticket, Server, 
-    DollarSign, UserCheck, MessageSquare, LineChart, Edit, Video, Book, Star,
-    Calendar, Folder, Settings, Search, MonitorPlay, Users2, ShieldCheck, Mail, Link as LinkIcon, Bot, HelpCircle, BookCheck
+    DollarSign, UserCheck, MessageSquare, LineChart, Edit, Book, Search, 
+    MonitorPlay, Users2, ShieldCheck, Mail, Calendar, Folder, BookCheck, Settings
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
@@ -22,6 +21,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
+import { Bot } from 'lucide-react';
 
 
 const roleNavItems: Record<string, { href: string; label: string; icon: React.ElementType }[]> = {
@@ -51,13 +51,13 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/instructor/courses', label: 'My Courses', icon: BookOpen },
         { href: '/instructor/students', label: 'My Students', icon: Users },
         { href: '/instructor/assignments', label: 'My Assignments', icon: BookCheck },
-        { href: '/instructor/assessments', label: 'Examinations', icon: HelpCircle },
+        { href: '/instructor/assessments', label: 'Examinations', icon: Edit },
     ],
     'Independent Instructor': [
         { href: '/instructor/dashboard', label: 'Dashboard', icon: Home },
         { href: '/instructor/courses', label: 'My Courses', icon: BookOpen },
         { href: '/independent-instructor/students', label: 'My Students', icon: Users },
-        { href: '/independent-instructor/assessments', label: 'Examinations', icon: HelpCircle },
+        { href: '/independent-instructor/assessments', label: 'Examinations', icon: Edit },
     ],
     Student: [
         { href: '/dashboard', label: 'My Learning', icon: Home },
@@ -79,8 +79,8 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
     ],
     Staff: [
         { href: '/staff/dashboard', label: 'Dashboard', icon: Home },
-        { href: '/staff/enrollments', label: 'Enrollments', icon: UserCheck },
         { href: '/staff/directory', label: 'Student Directory', icon: Folder },
+        { href: '/staff/enrollments', label: 'Enrollments', icon: UserCheck },
         { href: '/staff/support', label: 'Student Support', icon: Wrench },
     ],
     'Technical Support': [

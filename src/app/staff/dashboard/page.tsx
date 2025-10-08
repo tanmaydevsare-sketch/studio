@@ -1,5 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Home } from 'lucide-react';
+
+'use client';
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { QuickLink } from '@/components/quick-link';
+import { UserCheck, Folder, Wrench } from 'lucide-react';
+import Link from 'next/link';
 
 export default function StaffDashboardPage() {
   return (
@@ -10,15 +16,30 @@ export default function StaffDashboardPage() {
           Welcome! Access your administrative tools from here.
         </p>
       </div>
-      <Card>
+       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Home className="h-6 w-6" />
-            Quick Access
-          </CardTitle>
+          <CardTitle>Quick Access</CardTitle>
+          <CardDescription>Jump to your primary responsibilities.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">Links to your primary responsibilities like enrollment and student support will be here.</p>
+        <CardContent className="grid gap-4 md:grid-cols-3">
+          <QuickLink
+            href="/staff/directory"
+            title="Student Directory"
+            description="View and manage student records."
+            icon={Folder}
+          />
+          <QuickLink
+            href="/staff/enrollments"
+            title="Manage Enrollments"
+            description="Enroll or unenroll students from courses."
+            icon={UserCheck}
+          />
+          <QuickLink
+            href="/staff/support"
+            title="Student Support"
+            description="Access tools to provide non-academic support."
+            icon={Wrench}
+          />
         </CardContent>
       </Card>
     </div>

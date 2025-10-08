@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { useToast } from '@/components/ui/use-toast';
 
 const invoices = [
     { id: 'INV-2024-006', date: '2024-06-01', amount: '$5,000.00', status: 'Paid' },
@@ -19,6 +20,14 @@ export default function BillingPage() {
   const [isManageSubOpen, setIsManageSubOpen] = React.useState(false);
   const [isAddSeatsOpen, setIsAddSeatsOpen] = React.useState(false);
   const [isUpdatePaymentOpen, setIsUpdatePaymentOpen] = React.useState(false);
+  const { toast } = useToast();
+
+  const handleAction = (title: string, description: string) => {
+    toast({
+      title: title,
+      description: description,
+    });
+  };
 
   return (
     <div className="space-y-8">
@@ -49,7 +58,7 @@ export default function BillingPage() {
                         <DialogContent>
                             <DialogHeader>
                                 <DialogTitle>Manage Subscription</DialogTitle>
-                                <DialogDescription>Placeholder for subscription management portal (e.g., Stripe).</DialogDescription>
+                                <DialogDescription>This would typically redirect to a Stripe or other payment provider portal.</DialogDescription>
                             </DialogHeader>
                              <DialogFooter>
                                 <Button variant="outline" onClick={() => setIsManageSubOpen(false)}>Close</Button>
@@ -77,7 +86,7 @@ export default function BillingPage() {
                         <DialogContent>
                             <DialogHeader>
                                 <DialogTitle>Add More Seats</DialogTitle>
-                                <DialogDescription>Placeholder for adding more licensed users to the plan.</DialogDescription>
+                                <DialogDescription>Contact sales to add more licensed users to your plan.</DialogDescription>
                             </DialogHeader>
                              <DialogFooter>
                                 <Button variant="outline" onClick={() => setIsAddSeatsOpen(false)}>Close</Button>
@@ -105,7 +114,7 @@ export default function BillingPage() {
                         <DialogContent>
                             <DialogHeader>
                                 <DialogTitle>Update Payment Method</DialogTitle>
-                                <DialogDescription>Placeholder for updating payment information.</DialogDescription>
+                                <DialogDescription>This would integrate with a payment provider to securely update card details.</DialogDescription>
                             </DialogHeader>
                             <DialogFooter>
                                 <Button variant="outline" onClick={() => setIsUpdatePaymentOpen(false)}>Close</Button>
@@ -143,7 +152,7 @@ export default function BillingPage() {
                         <TableCell>{invoice.amount}</TableCell>
                         <TableCell><Badge variant={invoice.status === 'Paid' ? 'default' : 'secondary'}>{invoice.status}</Badge></TableCell>
                         <TableCell className="text-right">
-                            <Button variant="outline" size="sm">
+                            <Button variant="outline" size="sm" onClick={() => handleAction('Downloading Invoice', `Invoice ${invoice.id} would be downloaded.`)}>
                                 <Download className="mr-2 h-4 w-4" />
                                 Download
                             </Button>

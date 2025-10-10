@@ -10,21 +10,23 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LogIn, UserPlus, Shield, Building, User, UserSquare, GraduationCap, Contact, HeartHandshake, Users, Wrench } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
 
 const roles = [
-    { name: 'Superadmin', title: 'Platform Owner', icon: Shield },
-    { name: 'Admin', title: 'Institution Manager', icon: Building },
-    { name: 'Instructor', title: 'Teacher/Trainer', icon: User },
-    { name: 'Independent Instructor', title: 'Solo Creator', icon: UserSquare },
-    { name: 'Student', title: 'Institutional Learner', icon: GraduationCap },
-    { name: 'Independent Student', title: 'Public Learner', icon: Contact },
-    { name: 'Parent', title: 'Guardian', icon: HeartHandshake },
-    { name: 'Staff', title: 'Administrative Support', icon: Users },
-    { name: 'Technical Support', title: 'Platform Support', icon: Wrench },
+    { name: 'Superadmin', title: 'Platform Owner', icon: Shield, path: '/superadmin/dashboard' },
+    { name: 'Admin', title: 'Institution Manager', icon: Building, path: '/admin/dashboard' },
+    { name: 'Instructor', title: 'Teacher/Trainer', icon: User, path: '/instructor/dashboard' },
+    { name: 'Independent Instructor', title: 'Solo Creator', icon: UserSquare, path: '/instructor/dashboard' },
+    { name: 'Student', title: 'Institutional Learner', icon: GraduationCap, path: '/dashboard' },
+    { name: 'Independent Student', title: 'Public Learner', icon: Contact, path: '/courses' },
+    { name: 'Parent', title: 'Guardian', icon: HeartHandshake, path: '/parent/dashboard' },
+    { name: 'Staff', title: 'Administrative Support', icon: Users, path: '/staff/dashboard' },
+    { name: 'Technical Support', title: 'Platform Support', icon: Wrench, path: '/support/tickets' },
 ];
 
 export default function LoginPage() {
     const router = useRouter();
+    const { toast } = useToast();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [selectedRole, setSelectedRole] = useState('');
@@ -46,65 +48,26 @@ export default function LoginPage() {
 
     const handleLogin = () => {
         if (!selectedRole) {
-            alert('Login Failed: Please select a role.');
+            toast({ variant: 'destructive', title: 'Login Failed', description: 'Please select a role.'});
             return;
         }
 
-        const mockUserDatabase: {[email: string]: string} = JSON.parse(localStorage.getItem('mockUsers') || '{}');
-        const registeredRole = mockUserDatabase[email];
-        
-        // Demo mode: also allow role-based demo email
         const roleInfo = roles.find(r => r.name === selectedRole);
-        const demoEmail = `${roleInfo?.name.toLowerCase().replace(/\s/g, '.')}@academix.com`;
-        
-        let loginRole = '';
-        let isDemo = false;
-
-        if (registeredRole) {
-            if (registeredRole !== selectedRole) {
-                alert(`Login Failed: This account is for a ${registeredRole}. Please select the correct role.`);
-                return;
-            }
-            loginRole = registeredRole;
-        } else if (email === demoEmail) {
-            loginRole = selectedRole;
-            isDemo = true;
-        } else {
-             alert('Login Failed: User not found. Please sign up or use a demo email for the selected role.');
+        if (!roleInfo) {
+            toast({ variant: 'destructive', title: 'Login Failed', description: 'Invalid role selected.'});
             return;
         }
 
-        localStorage.setItem('userRole', loginRole);
-        alert(`Login Successful. Logged in as ${loginRole}${isDemo ? ' (Demo)' : ''}. Redirecting to dashboard...`);
+        // In a real app, you would have proper authentication.
+        // This is a simulation for demo purposes.
+        localStorage.setItem('userRole', selectedRole);
+
+        toast({
+            title: `Logged in as ${selectedRole}`,
+            description: `Redirecting to your dashboard...`,
+        });
         
-        switch (loginRole) {
-            case 'Instructor':
-            case 'Independent Instructor':
-                router.push('/instructor/dashboard');
-                break;
-            case 'Superadmin':
-                router.push('/superadmin/dashboard');
-                break;
-            case 'Admin':
-                router.push('/admin/dashboard');
-                break;
-            case 'Parent':
-                router.push('/parent/dashboard');
-                break;
-            case 'Staff':
-                router.push('/staff/dashboard');
-                break;
-            case 'Technical Support':
-                router.push('/support/tickets');
-                break;
-            case 'Independent Student':
-                router.push('/courses');
-                break;
-            case 'Student':
-            default:
-                router.push('/dashboard');
-                break;
-        }
+        router.push(roleInfo.path);
     };
 
     return (

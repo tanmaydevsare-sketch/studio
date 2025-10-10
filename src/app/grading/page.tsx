@@ -17,6 +17,7 @@ import type { SavedCertificateTemplate, Assignment, Submission } from '@/lib/typ
 import { GradingDialog } from '@/components/grading-dialog';
 import { useToast } from '@/components/ui/use-toast';
 import { CertificateDesigner, SavedTemplatesGallery } from '@/components/certificate-designer';
+import { Label } from '@/components/ui/label';
 
 function GradebookTabContent() {
     const [selectedCourseId, setSelectedCourseId] = React.useState<string>('intro-to-web-dev');

@@ -77,10 +77,33 @@ export default function LoginPage() {
         localStorage.setItem('userRole', loginRole);
         alert(`Login Successful. Logged in as ${loginRole}${isDemo ? ' (Demo)' : ''}. Redirecting to dashboard...`);
         
-        if (loginRole === 'Instructor' || loginRole === 'Independent Instructor') {
-            router.push('/instructor/dashboard');
-        } else {
-            router.push('/dashboard');
+        switch (loginRole) {
+            case 'Instructor':
+            case 'Independent Instructor':
+                router.push('/instructor/dashboard');
+                break;
+            case 'Superadmin':
+                router.push('/superadmin/dashboard');
+                break;
+            case 'Admin':
+                router.push('/admin/dashboard');
+                break;
+            case 'Parent':
+                router.push('/parent/dashboard');
+                break;
+            case 'Staff':
+                router.push('/staff/dashboard');
+                break;
+            case 'Technical Support':
+                router.push('/support/tickets');
+                break;
+            case 'Independent Student':
+                router.push('/courses');
+                break;
+            case 'Student':
+            default:
+                router.push('/dashboard');
+                break;
         }
     };
 

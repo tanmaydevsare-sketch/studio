@@ -16,7 +16,7 @@ const roles = [
     { name: 'Superadmin', title: 'Platform Owner', icon: Shield, path: '/superadmin/dashboard' },
     { name: 'Admin', title: 'Institution Manager', icon: Building, path: '/admin/dashboard' },
     { name: 'Instructor', title: 'Teacher/Trainer', icon: User, path: '/instructor/dashboard' },
-    { name: 'Independent Instructor', title: 'Solo Creator', icon: UserSquare, path: '/instructor/dashboard' },
+    { name: 'Independent Instructor', title: 'Solo Creator', icon: UserSquare, path: '/independent-instructor/dashboard' },
     { name: 'Student', title: 'Institutional Learner', icon: GraduationCap, path: '/dashboard' },
     { name: 'Independent Student', title: 'Public Learner', icon: Contact, path: '/courses' },
     { name: 'Parent', title: 'Guardian', icon: HeartHandshake, path: '/parent/dashboard' },

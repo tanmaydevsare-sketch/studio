@@ -194,8 +194,7 @@ export default function MyStudentsPage() {
             {students.map(student => (
               <AccordionItem value={student.email} key={student.email} className="border rounded-lg hover:bg-accent/50">
                  <div className="flex items-center w-full p-2 pr-4 font-medium text-left">
-                  <AccordionTrigger className="flex-1 p-0 hover:no-underline [&[data-state=open]>svg]:hidden">
-                    <div className="flex-1 grid grid-cols-1 items-center gap-4 cursor-pointer">
+                    <AccordionTrigger className="flex-1 p-0 hover:no-underline [&[data-state=open]>svg]:hidden w-full">
                         <div className="flex items-center gap-4">
                         <Avatar className="h-10 w-10">
                             <AvatarImage src={student.avatar} alt={student.name} />
@@ -206,13 +205,12 @@ export default function MyStudentsPage() {
                             <p className="text-sm text-muted-foreground">{student.email}</p>
                         </div>
                         </div>
-                    </div>
                     </AccordionTrigger>
                     <div className="flex items-center gap-2 ml-4 flex-shrink-0">
                         <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleSendMessage(e, student.name)}><Mail className="h-4 w-4" /></Button>
                         <Button variant="outline" size="icon" className="h-9 w-9" onClick={(e) => handleCopyLink(e, student.name)}><LinkIcon className="h-4 w-4" /></Button>
                         <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
-                        <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                           <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                         </AccordionTrigger>
                     </div>
                 </div>
@@ -241,4 +239,5 @@ export default function MyStudentsPage() {
     </div>
   );
 }
+
 

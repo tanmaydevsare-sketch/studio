@@ -37,6 +37,8 @@ export function AppHeader() {
   const isInstructor = currentRole === 'Instructor';
   const isIndependentInstructor = currentRole === 'Independent Instructor';
   const isStudent = currentRole === 'Student';
+  
+  const communicationPath = isInstructor ? '/instructor/communication' : '/independent-instructor/communication';
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
@@ -119,11 +121,11 @@ export function AppHeader() {
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Communication</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push(isInstructor ? '/instructor/communication' : '/student/communication')}>
+                <DropdownMenuItem onClick={() => router.push(communicationPath)}>
                   <MessagesSquare className="mr-2 h-4 w-4" />
                   Direct Messages
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push(isInstructor ? '/instructor/communication' : '/student/communication')}>
+                <DropdownMenuItem onClick={() => router.push(communicationPath)}>
                   <Megaphone className="mr-2 h-4 w-4" />
                   Announcements
                 </DropdownMenuItem>

@@ -17,8 +17,9 @@ import {
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/components/ui/use-toast';
 
-const enrollments = [
+const initialEnrollments = [
     { studentName: 'Alice Johnson', studentEmail: 'alice.j@institution.com', courseName: 'Introduction to Web Development', enrollmentDate: '2023-08-15' },
     { studentName: 'Bob Williams', studentEmail: 'bob.w@institution.com', courseName: 'Introduction to Web Development', enrollmentDate: '2023-09-01' },
     { studentName: 'Alice Johnson', studentEmail: 'alice.j@institution.com', courseName: 'Advanced JavaScript', enrollmentDate: '2023-10-05' },
@@ -26,6 +27,18 @@ const enrollments = [
 
 export default function EnrollmentsPage() {
   const [isEnrollStudentOpen, setIsEnrollStudentOpen] = React.useState(false);
+  const [enrollments, setEnrollments] = React.useState(initialEnrollments);
+  const { toast } = useToast();
+
+  const handleEnrollStudent = () => {
+    // In a real app, you'd get form data from state.
+    // This is a simulation.
+    toast({
+      title: 'Student Enrolled',
+      description: 'The student has been successfully enrolled in the course.',
+    });
+    setIsEnrollStudentOpen(false);
+  };
 
   return (
     <div className="space-y-8">
@@ -95,7 +108,7 @@ export default function EnrollmentsPage() {
                             </div>
                              <DialogFooter>
                                 <Button variant="outline" onClick={() => setIsEnrollStudentOpen(false)}>Cancel</Button>
-                                <Button onClick={() => setIsEnrollStudentOpen(false)}>Enroll</Button>
+                                <Button onClick={handleEnrollStudent}>Enroll</Button>
                             </DialogFooter>
                         </DialogContent>
                     </Dialog>

@@ -13,16 +13,50 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/components/ui/use-toast';
 
-const users = [
+const initialUsers = [
     { name: 'Jane Doe', email: 'jane.doe@institution.com', role: 'Instructor', status: 'Active', avatar: 'https://picsum.photos/seed/user1/100/100', lastLogin: '2 hours ago' },
     { name: 'John Smith', email: 'john.smith@institution.com', role: 'Instructor', status: 'Active', avatar: 'https://picsum.photos/seed/user2/100/100', lastLogin: '5 hours ago' },
     { name: 'Alice Johnson', email: 'alice.j@institution.com', role: 'Student', status: 'Active', avatar: 'https://picsum.photos/seed/user3/100/100', lastLogin: '1 day ago' },
     { name: 'Bob Williams', email: 'bob.w@institution.com', role: 'Student', status: 'Inactive', avatar: 'https://picsum.photos/seed/user4/100/100', lastLogin: '1 week ago' },
 ];
 
+type User = typeof initialUsers[0];
+
 export default function StudentDirectoryPage() {
   const [isAddUserOpen, setIsAddUserOpen] = React.useState(false);
+  const [users, setUsers] = React.useState<User[]>(initialUsers);
+  const [newUserName, setNewUserName] = React.useState('');
+  const [newUserEmail, setNewUserEmail] = React.useState('');
+  const { toast } = useToast();
+
+  const handleAddUser = () => {
+    if (!newUserName || !newUserEmail) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Fields',
+        description: 'Please enter a name and email.',
+      });
+      return;
+    }
+    const newUser: User = {
+      name: newUserName,
+      email: newUserEmail,
+      role: 'Student',
+      status: 'Active',
+      avatar: `https://picsum.photos/seed/${newUserEmail}/100/100`,
+      lastLogin: 'Just now',
+    };
+    setUsers(prev => [newUser, ...prev.filter(u => u.role === 'Student')]);
+    setIsAddUserOpen(false);
+    setNewUserName('');
+    setNewUserEmail('');
+    toast({
+      title: 'Student Added',
+      description: `${newUserName} has been added to the directory.`,
+    });
+  };
 
   return (
     <div className="space-y-8">
@@ -80,16 +114,16 @@ export default function StudentDirectoryPage() {
                         <div className="space-y-4 py-4">
                             <div className="space-y-2">
                                 <Label htmlFor="new-user-name">Full Name</Label>
-                                <Input id="new-user-name" placeholder="e.g., John Doe" />
+                                <Input id="new-user-name" placeholder="e.g., John Doe" value={newUserName} onChange={e => setNewUserName(e.target.value)} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="new-user-email">Email</Label>
-                                <Input id="new-user-email" type="email" placeholder="e.g., john.doe@example.com" />
+                                <Input id="new-user-email" type="email" placeholder="e.g., john.doe@example.com" value={newUserEmail} onChange={e => setNewUserEmail(e.target.value)} />
                             </div>
                         </div>
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setIsAddUserOpen(false)}>Cancel</Button>
-                            <Button onClick={() => setIsAddUserOpen(false)}>Add Student</Button>
+                            <Button onClick={handleAddUser}>Add Student</Button>
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>

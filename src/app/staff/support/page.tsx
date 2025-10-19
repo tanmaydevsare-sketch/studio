@@ -4,10 +4,11 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Wrench, LifeBuoy, Book, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 const supportLinks = [
-    { title: 'Create Support Ticket', description: 'Create a ticket for a technical issue.', icon: PlusCircle, href: '#' },
-    { title: 'View Knowledge Base', description: 'Find help articles and tutorials.', icon: Book, href: '#' },
+    { title: 'Create Support Ticket', description: 'Create a ticket for a technical issue.', icon: PlusCircle, href: '/support/tickets' },
+    { title: 'View Knowledge Base', description: 'Find help articles and tutorials.', icon: Book, href: '/support/knowledge-base' },
     { title: 'Contact IT', description: 'Get in touch with the IT department for urgent issues.', icon: LifeBuoy, href: '#' },
 ]
 
@@ -37,7 +38,7 @@ export default function StudentSupportPage() {
                 <h3 className="text-lg font-semibold">{link.title}</h3>
                 <p className="text-sm text-muted-foreground mt-2 mb-4">{link.description}</p>
                 <Button asChild>
-                    <a href={link.href}>Go to Page</a>
+                    <Link href={link.href}>Go to Page</Link>
                 </Button>
             </div>
            ))}

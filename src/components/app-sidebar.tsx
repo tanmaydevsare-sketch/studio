@@ -75,6 +75,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/parent/dashboard', label: 'Dashboard', icon: Home },
         { href: '/parent/children', label: 'My Children', icon: Users2 },
         { href: '/parent/meetings', label: 'Meetings', icon: Calendar },
+        { href: '/parent/messages', label: 'Messages', icon: MessageSquare },
     ],
     Staff: [
         { href: '/staff/dashboard', label: 'Dashboard', icon: Home },
@@ -113,7 +114,7 @@ export function AppSidebar() {
       setNavItems(defaultNavItems);
     }
     setIsLoading(false);
-  }, [pathname]);
+  }, []);
 
   const isActive = (href: string) => {
     if (href ==='#') return false;

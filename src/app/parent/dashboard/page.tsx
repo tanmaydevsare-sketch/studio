@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { LineChart, BookOpen, CheckCircle } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -11,6 +11,7 @@ import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { Bar, BarChart, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const children = [
   { id: 'child-1', name: 'Alex Johnson', avatar: 'https://picsum.photos/seed/child1/100/100' },
@@ -55,13 +56,58 @@ const chartConfig = {
   },
 };
 
+function ParentDashboardSkeleton() {
+    return (
+        <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                <div>
+                    <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Parent Dashboard</h2>
+                    <p className="mt-2 text-muted-foreground">
+                        Track your child's learning progress and performance.
+                    </p>
+                </div>
+                <div className="flex items-center gap-4">
+                    <Label htmlFor="child-select" className="text-sm font-medium">Viewing as:</Label>
+                    <Skeleton className="h-10 w-[200px]" />
+                </div>
+            </div>
+            <div className="grid gap-4 md:grid-cols-3">
+                <Card><CardHeader><Skeleton className="h-4 w-2/3" /></CardHeader><CardContent><Skeleton className="h-8 w-1/3" /></CardContent></Card>
+                <Card><CardHeader><Skeleton className="h-4 w-2/3" /></CardHeader><CardContent><Skeleton className="h-8 w-1/3" /></CardContent></Card>
+                <Card><CardHeader><Skeleton className="h-4 w-2/3" /></CardHeader><CardContent><Skeleton className="h-8 w-1/3" /></CardContent></Card>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <Card><CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader><CardContent><Skeleton className="h-48 w-full" /></CardContent></Card>
+                <Card><CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader><CardContent><Skeleton className="h-48 w-full" /></CardContent></Card>
+            </div>
+        </div>
+    )
+}
 
 export default function ParentDashboardPage() {
-  const [selectedChildId, setSelectedChildId] = React.useState('child-1');
-  const selectedChild = children.find(c => c.id === selectedChildId);
-  const childData = progressData[selectedChildId as keyof typeof progressData];
+  const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  if (!childData) {
+  useEffect(() => {
+    // This runs only on the client, after hydration
+    const savedChildId = localStorage.getItem('selectedChildId') || 'child-1';
+    setSelectedChildId(savedChildId);
+    setIsLoading(false);
+  }, []);
+  
+  const handleChildChange = (childId: string) => {
+      setSelectedChildId(childId);
+      localStorage.setItem('selectedChildId', childId);
+  }
+
+  const selectedChild = children.find(c => c.id === selectedChildId);
+  const childData = selectedChildId ? progressData[selectedChildId as keyof typeof progressData] : null;
+
+  if (isLoading) {
+      return <ParentDashboardSkeleton />;
+  }
+
+  if (!childData || !selectedChildId) {
       return (
            <div className="space-y-8">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
@@ -95,7 +141,7 @@ export default function ParentDashboardPage() {
         </div>
         <div className="flex items-center gap-4">
              <Label htmlFor="child-select" className="text-sm font-medium">Viewing as:</Label>
-             <Select value={selectedChildId} onValueChange={setSelectedChildId}>
+             <Select value={selectedChildId} onValueChange={handleChildChange}>
                 <SelectTrigger id="child-select" className="w-[200px]">
                     <SelectValue />
                 </SelectTrigger>

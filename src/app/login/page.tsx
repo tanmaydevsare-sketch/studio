@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -86,7 +86,7 @@ export default function LoginPage() {
                     <div className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="role">Select Your Role (for Demo)</Label>
-                             <Select onValueChange={handleRoleChange} value={selectedRole}>
+                             <Select onValueChange={handleRoleChange}>
                                 <SelectTrigger id="role" className="w-full">
                                     <SelectValue placeholder="Select a role to autofill demo creds..." />
                                 </SelectTrigger>
@@ -94,7 +94,7 @@ export default function LoginPage() {
                                     {roles.map(role => {
                                         const Icon = role.icon;
                                         return (
-                                            <SelectItem key={role.name} value={role.name} onSelect={(e: Event) => e.stopPropagation()}>
+                                            <SelectItem key={role.name} value={role.name}>
                                                 <div className="flex items-center gap-3">
                                                     <Icon className="h-5 w-5 text-muted-foreground" />
                                                     <span>{role.name} ({role.title})</span>

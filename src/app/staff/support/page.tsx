@@ -3,8 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Wrench, LifeBuoy, Book, PlusCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
+import { QuickLink } from '@/components/quick-link';
 
 const supportLinks = [
     { title: 'Create Support Ticket', description: 'Create a ticket for a technical issue.', icon: PlusCircle, href: '/support/tickets' },
@@ -33,14 +32,13 @@ export default function StudentSupportPage() {
         </CardHeader>
         <CardContent className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
            {supportLinks.map(link => (
-            <div key={link.title} className="p-6 border rounded-lg hover:shadow-lg transition-shadow">
-                <link.icon className="h-8 w-8 text-primary mb-4" />
-                <h3 className="text-lg font-semibold">{link.title}</h3>
-                <p className="text-sm text-muted-foreground mt-2 mb-4">{link.description}</p>
-                <Button asChild>
-                    <Link href={link.href}>Go to Page</Link>
-                </Button>
-            </div>
+            <QuickLink
+                key={link.title}
+                href={link.href}
+                title={link.title}
+                description={link.description}
+                icon={link.icon}
+            />
            ))}
         </CardContent>
       </Card>

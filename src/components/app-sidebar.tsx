@@ -98,17 +98,18 @@ const defaultNavItems = [
 export function AppSidebar() {
   const pathname = usePathname();
   const { state: sidebarState } = useSidebar();
-  const [navItems, setNavItems] = useState(defaultNavItems);
+  const [navItems, setNavItems] = useState<{ href: string; label: string; icon: React.ElementType }[]>([]);
   const [currentRole, setCurrentRole] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // This effect runs on the client after hydration
+    // This effect runs only on the client after hydration
     const role = localStorage.getItem('userRole');
     setCurrentRole(role);
     if (role && roleNavItems[role]) {
       setNavItems(roleNavItems[role]);
     } else {
+      // Fallback or default items if no role or role not found
       setNavItems(defaultNavItems);
     }
     setIsLoading(false);

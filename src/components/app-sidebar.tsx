@@ -81,7 +81,6 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/staff/dashboard', label: 'Dashboard', icon: Home },
         { href: '/staff/directory', label: 'Student Directory', icon: Folder },
         { href: '/staff/enrollments', label: 'Enrollments', icon: UserCheck },
-        { href: '/staff/support', label: 'Student Support', icon: Wrench },
     ],
     'Technical Support': [
         { href: '/support/tickets', label: 'Tickets', icon: Ticket },

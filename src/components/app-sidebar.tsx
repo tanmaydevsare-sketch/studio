@@ -20,6 +20,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarMenuSkeleton,
 } from '@/components/ui/sidebar';
 import { Bot } from 'lucide-react';
 
@@ -99,8 +100,10 @@ export function AppSidebar() {
   const { state: sidebarState } = useSidebar();
   const [navItems, setNavItems] = useState(defaultNavItems);
   const [currentRole, setCurrentRole] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // This effect runs on the client after hydration
     const role = localStorage.getItem('userRole');
     setCurrentRole(role);
     if (role && roleNavItems[role]) {
@@ -108,6 +111,7 @@ export function AppSidebar() {
     } else {
       setNavItems(defaultNavItems);
     }
+    setIsLoading(false);
   }, [pathname]);
 
   const isActive = (href: string) => {
@@ -138,23 +142,32 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent className="p-2">
             <SidebarMenu>
-            {navItems.map((item) => (
-                <SidebarMenuItem key={item.label}>
-                    <Link href={item.href} className="w-full">
-                        <SidebarMenuButton
-                            isActive={isActive(item.href)}
-                            className={cn(
-                                "w-full justify-start",
-                                isCollapsed && "justify-center"
-                            )}
-                            tooltip={item.label}
-                        >
-                            <item.icon className="h-5 w-5 shrink-0" />
-                            <span className={cn("truncate", isCollapsed && "hidden")}>{item.label}</span>
-                        </SidebarMenuButton>
-                    </Link>
-                </SidebarMenuItem>
-            ))}
+            {isLoading ? (
+                <>
+                    <SidebarMenuSkeleton showIcon={true} />
+                    <SidebarMenuSkeleton showIcon={true} />
+                    <SidebarMenuSkeleton showIcon={true} />
+                    <SidebarMenuSkeleton showIcon={true} />
+                </>
+            ) : (
+                navItems.map((item) => (
+                    <SidebarMenuItem key={item.label}>
+                        <Link href={item.href} className="w-full">
+                            <SidebarMenuButton
+                                isActive={isActive(item.href)}
+                                className={cn(
+                                    "w-full justify-start",
+                                    isCollapsed && "justify-center"
+                                )}
+                                tooltip={item.label}
+                            >
+                                <item.icon className="h-5 w-5 shrink-0" />
+                                <span className={cn("truncate", isCollapsed && "hidden")}>{item.label}</span>
+                            </SidebarMenuButton>
+                        </Link>
+                    </SidebarMenuItem>
+                ))
+            )}
             </SidebarMenu>
       </SidebarContent>
     </Sidebar>

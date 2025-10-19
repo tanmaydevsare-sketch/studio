@@ -61,6 +61,29 @@ export default function ParentDashboardPage() {
   const selectedChild = children.find(c => c.id === selectedChildId);
   const childData = progressData[selectedChildId as keyof typeof progressData];
 
+  if (!childData) {
+      return (
+           <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                <div>
+                    <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Parent Dashboard</h2>
+                    <p className="mt-2 text-muted-foreground">
+                    Track your child's learning progress and performance.
+                    </p>
+                </div>
+            </div>
+             <Card>
+                <CardHeader>
+                    <CardTitle>No Data Available</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground">Could not load data for the selected child.</p>
+                </CardContent>
+            </Card>
+        </div>
+      )
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">

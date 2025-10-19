@@ -37,6 +37,7 @@ export function AppHeader() {
   const isInstructor = currentRole === 'Instructor';
   const isIndependentInstructor = currentRole === 'Independent Instructor';
   const isStudent = currentRole === 'Student';
+  const isParent = currentRole === 'Parent';
   
   const communicationPath = isInstructor ? '/instructor/communication' : '/independent-instructor/communication';
 
@@ -133,10 +134,25 @@ export function AppHeader() {
         </DropdownMenu>
         )}
 
+        {isParent && (
+           <Button variant="ghost" size="icon" className="rounded-full relative" onClick={() => router.push('/parent/messages')}>
+              <MessageSquare className="h-5 w-5"/>
+              <span className="absolute top-1 right-1 flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-primary text-primary-foreground text-[10px] items-center justify-center">1</span>
+              </span>
+              <span className="sr-only">Messages</span>
+            </Button>
+        )}
+
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full">
+                <Button variant="ghost" size="icon" className="rounded-full relative">
                     <Bell className="h-5 w-5"/>
+                     <span className="absolute top-1 right-1 flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-primary text-primary-foreground text-[10px] items-center justify-center">2</span>
+                    </span>
                     <span className="sr-only">Notifications</span>
                 </Button>
             </DropdownMenuTrigger>

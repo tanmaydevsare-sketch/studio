@@ -7,7 +7,7 @@ import {
     Home, BookOpen, Users, Shield, Building, User, UserSquare, 
     GraduationCap, Contact, HeartHandshake, Wrench, BarChart, Globe, Ticket, Server, 
     DollarSign, UserCheck, MessageSquare, LineChart, Edit, Book, Search, 
-    MonitorPlay, Users2, ShieldCheck, Mail, Calendar, Folder, BookCheck, Settings
+    MonitorPlay, Users2, ShieldCheck, Mail, Calendar, Folder, BookCheck
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
@@ -28,7 +28,7 @@ import { Bot } from 'lucide-react';
 const roleNavItems: Record<string, { href: string; label: string; icon: React.ElementType }[]> = {
     Superadmin: [
         { href: '/superadmin/dashboard', label: 'Dashboard', icon: Home },
-        { href: '/superadmin/platform', label: 'Platform Mgt.', icon: Settings },
+        { href: '/superadmin/platform', label: 'Platform Mgt.', icon: Wrench },
         { href: '/superadmin/users', label: 'Global Users', icon: Globe },
         { href: '/superadmin/admins', label: 'Manage Admins', icon: ShieldCheck },
         { href: '/superadmin/catalog', label: 'Global Catalog', icon: BookOpen },
@@ -45,7 +45,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/admin/communication', label: 'Communication', icon: MessageSquare },
         { href: '/admin/billing', label: 'Billing', icon: DollarSign },
         { href: '/admin/grading', label: 'Grading & Certs', icon: GraduationCap },
-        { href: '/admin/settings', label: 'Settings', icon: Settings },
+        { href: '/admin/settings', label: 'Settings', icon: Wrench },
     ],
     Instructor: [
         { href: '/instructor/dashboard', label: 'Dashboard', icon: Home },
@@ -117,11 +117,8 @@ export function AppSidebar() {
   const isActive = (href: string) => {
     if (href ==='#') return false;
     // Special case for dashboard to avoid matching all sub-routes
-    if (href.endsWith('/dashboard')) {
+    if (href.endsWith('/dashboard') || href.endsWith('/courses')) {
         return pathname === href;
-    }
-    if (href.startsWith('/superadmin') && pathname.startsWith('/superadmin')) {
-      return pathname === href;
     }
     if (href !== '/' && pathname.startsWith(href)) {
       return true;
@@ -144,10 +141,10 @@ export function AppSidebar() {
             <SidebarMenu>
             {isLoading ? (
                 <>
-                    <SidebarMenuSkeleton showIcon={true} />
-                    <SidebarMenuSkeleton showIcon={true} />
-                    <SidebarMenuSkeleton showIcon={true} />
-                    <SidebarMenuSkeleton showIcon={true} />
+                    <SidebarMenuItem><SidebarMenuSkeleton showIcon={true} /></SidebarMenuItem>
+                    <SidebarMenuItem><SidebarMenuSkeleton showIcon={true} /></SidebarMenuItem>
+                    <SidebarMenuItem><SidebarMenuSkeleton showIcon={true} /></SidebarMenuItem>
+                    <SidebarMenuItem><SidebarMenuSkeleton showIcon={true} /></SidebarMenuItem>
                 </>
             ) : (
                 navItems.map((item) => (

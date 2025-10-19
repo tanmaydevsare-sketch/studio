@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { QuickLink } from '@/components/quick-link';
-import { UserCheck, Folder, Wrench, Users, UserPlus, BookUp } from 'lucide-react';
+import { UserCheck, Folder, Wrench, Users, UserPlus, BookUp, Ticket, Book, LifeBuoy } from 'lucide-react';
 import Link from 'next/link';
 
 const recentActivities = [
@@ -62,25 +62,37 @@ export default function StaffDashboardPage() {
                         <CardTitle>Quick Access</CardTitle>
                         <CardDescription>Jump to your primary responsibilities.</CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-4 md:grid-cols-3">
-                    <QuickLink
-                        href="/staff/directory"
-                        title="Student Directory"
-                        description="View and manage student records."
-                        icon={Folder}
-                    />
-                    <QuickLink
-                        href="/staff/enrollments"
-                        title="Manage Enrollments"
-                        description="Enroll or unenroll students from courses."
-                        icon={UserCheck}
-                    />
-                    <QuickLink
-                        href="/staff/support"
-                        title="Student Support"
-                        description="Access tools to provide non-academic support."
-                        icon={Wrench}
-                    />
+                    <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        <QuickLink
+                            href="/staff/directory"
+                            title="Student Directory"
+                            description="View and manage student records."
+                            icon={Folder}
+                        />
+                        <QuickLink
+                            href="/staff/enrollments"
+                            title="Manage Enrollments"
+                            description="Enroll or unenroll students from courses."
+                            icon={UserCheck}
+                        />
+                         <QuickLink
+                            href="/support/tickets"
+                            title="Create Support Ticket"
+                            description="Open a ticket for a technical issue."
+                            icon={Ticket}
+                        />
+                        <QuickLink
+                            href="/support/knowledge-base"
+                            title="View Knowledge Base"
+                            description="Find articles and tutorials."
+                            icon={Book}
+                        />
+                         <QuickLink
+                            href="mailto:it-support@institution.com"
+                            title="Contact IT"
+                            description="Email the central IT department."
+                            icon={LifeBuoy}
+                        />
                     </CardContent>
                 </Card>
            </div>

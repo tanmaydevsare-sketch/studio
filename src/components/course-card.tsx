@@ -19,14 +19,13 @@ export function CourseCard({ course, onManage }: CourseCardProps) {
   const router = useRouter();
 
   const handleCardClick = (e: React.MouseEvent) => {
-    // If there's no manage function, the whole card is a link.
     if (!onManage) {
         router.push(`/courses/${course.id}`);
     }
   };
   
   const handleTitleClick = (e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent card click if title is clicked
+    e.stopPropagation(); 
     router.push(`/courses/${course.id}`);
   };
 
@@ -48,9 +47,9 @@ export function CourseCard({ course, onManage }: CourseCardProps) {
         </CardHeader>
         <CardContent className="p-4 flex-grow">
             <Badge variant="secondary" className="mb-2">{course.category}</Badge>
-             <a onClick={handleTitleClick} className="cursor-pointer">
+             <div onClick={handleTitleClick} className="cursor-pointer">
                 <CardTitle className="text-lg leading-tight font-heading hover:underline">{course.title}</CardTitle>
-            </a>
+            </div>
             <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{course.description}</p>
         </CardContent>
         <CardFooter className="p-4 pt-0">

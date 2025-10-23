@@ -14,15 +14,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from './theme-toggle';
 import { LiveClassActions } from './live-class-actions';
+import { ProfileContent } from './profile-content';
+import { SettingsContent } from './settings-content';
+import { SupportContent } from './support-content';
 
 
 export function AppHeader() {
   const { toggleSidebar, isMobile } = useSidebar();
   const router = useRouter();
   const [currentRole, setCurrentRole] = useState<string | null>(null);
+
+  const [isProfileOpen, setProfileOpen] = useState(false);
+  const [isSettingsOpen, setSettingsOpen] = useState(false);
+  const [isSupportOpen, setSupportOpen] = useState(false);
 
   useEffect(() => {
     const role = localStorage.getItem('userRole');
@@ -91,6 +99,7 @@ export function AppHeader() {
   }
 
   return (
+    <>
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
       {isMobile && !isStaff && (
         <Button
@@ -225,7 +234,7 @@ export function AppHeader() {
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>{currentRole || 'My Account'}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push('/profile')}>
+                 <DropdownMenuItem onClick={() => isStaff ? setProfileOpen(true) : router.push('/profile')}>
                   <User className="mr-2 h-4 w-4" />
                   Profile
                 </DropdownMenuItem>
@@ -235,11 +244,11 @@ export function AppHeader() {
                     Billing
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem onClick={() => router.push('/settings')}>
+                <DropdownMenuItem onClick={() => isStaff ? setSettingsOpen(true) : router.push('/settings')}>
                   <Settings className="mr-2 h-4 w-4" />
                   Settings
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push('/support')}>
+                 <DropdownMenuItem onClick={() => isStaff ? setSupportOpen(true) : router.push('/support')}>
                   <LifeBuoy className="mr-2 h-4 w-4" />
                   Support
                 </DropdownMenuItem>
@@ -252,5 +261,26 @@ export function AppHeader() {
         </DropdownMenu>
       </div>
     </header>
+
+    {isStaff && (
+        <>
+            <Dialog open={isProfileOpen} onOpenChange={setProfileOpen}>
+                <DialogContent className="max-w-4xl">
+                    <ProfileContent />
+                </DialogContent>
+            </Dialog>
+            <Dialog open={isSettingsOpen} onOpenChange={setSettingsOpen}>
+                <DialogContent className="max-w-4xl">
+                    <SettingsContent />
+                </DialogContent>
+            </Dialog>
+            <Dialog open={isSupportOpen} onOpenChange={setSupportOpen}>
+                <DialogContent className="max-w-4xl">
+                    <SupportContent />
+                </DialogContent>
+            </Dialog>
+        </>
+    )}
+    </>
   );
 }

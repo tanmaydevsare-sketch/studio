@@ -45,6 +45,7 @@ export function TicketsTab() {
           />
         </div>
       </div>
+      <div className="border rounded-lg">
         <Table>
           <TableHeader>
             <TableRow>
@@ -69,23 +70,24 @@ export function TicketsTab() {
             ))}
           </TableBody>
         </Table>
-         <Pagination className="mt-6">
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.max(1, p - 1)); }} disabled={currentPage === 1}/>
-            </PaginationItem>
-             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                <PaginationItem key={page}>
-                    <PaginationLink href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(page); }} isActive={currentPage === page}>
-                        {page}
-                    </PaginationLink>
-                </PaginationItem>
-            ))}
-            <PaginationItem>
-              <PaginationNext href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.min(totalPages, p + 1)); }} disabled={currentPage === totalPages}/>
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
+      </div>
+      <Pagination className="mt-6">
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.max(1, p - 1)); }} disabled={currentPage === 1}/>
+          </PaginationItem>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+              <PaginationItem key={page}>
+                  <PaginationLink href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(page); }} isActive={currentPage === page}>
+                      {page}
+                  </PaginationLink>
+              </PaginationItem>
+          ))}
+          <PaginationItem>
+            <PaginationNext href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.min(totalPages, p + 1)); }} disabled={currentPage === totalPages}/>
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
     </div>
   );
 }

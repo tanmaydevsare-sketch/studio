@@ -63,49 +63,16 @@ export default function StaffDashboardPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <div>
+    <div className="h-[calc(100vh-8rem)] flex flex-col">
+       <div className="mb-4">
         <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Staff Dashboard</h2>
         <p className="mt-2 text-muted-foreground">
           Welcome! Access your administrative tools from here.
         </p>
       </div>
-
-       <div className="grid gap-4 md:grid-cols-3">
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Students</CardTitle>
-                    <Users className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">1,262</div>
-                    <p className="text-xs text-muted-foreground">in the institution</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">New Students (Month)</CardTitle>
-                    <UserPlus className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">+64</div>
-                    <p className="text-xs text-muted-foreground">in the last 30 days</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Recent Enrollments</CardTitle>
-                    <BookUp className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">+128</div>
-                    <p className="text-xs text-muted-foreground">in the last 7 days</p>
-                </CardContent>
-            </Card>
-       </div>
        
-        <Card>
-            <CardHeader>
+        <Card className="flex-1 flex flex-col">
+            <CardHeader className="border-b">
                  <div className="flex justify-between items-center">
                     <Select value={currentView} onValueChange={(value) => setCurrentView(value as ViewType)}>
                         <SelectTrigger className="w-full sm:w-[280px]">
@@ -222,7 +189,7 @@ export default function StaffDashboardPage() {
                     </div>
                 </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex-1 overflow-y-auto">
                  {renderCurrentView()}
             </CardContent>
         </Card>

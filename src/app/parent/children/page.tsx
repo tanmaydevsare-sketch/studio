@@ -61,6 +61,9 @@ export default function MyChildrenPage() {
   const [isAddChildOpen, setAddChildOpen] = useState(false);
   const [newChildEmail, setNewChildEmail] = useState('');
   const { toast } = useToast();
+  
+  const [isEditProfileOpen, setEditProfileOpen] = useState(false);
+  const [editingChild, setEditingChild] = useState<(typeof initialChildren[0]) | null>(null);
 
   const handleLinkChild = () => {
     if (!newChildEmail.trim()) {
@@ -84,7 +87,41 @@ export default function MyChildrenPage() {
         title: 'Invite Sent',
         description: `A link request has been sent to ${newChildEmail}.`
     });
-  }
+  };
+
+  const handleUnlinkChild = (childId: string) => {
+    const childName = children.find(c => c.id === childId)?.name;
+    setChildren(prev => prev.filter(c => c.id !== childId));
+    toast({
+        title: 'Child Unlinked',
+        description: `${childName || 'The child'} has been unlinked from your account.`,
+    });
+  };
+
+  const handleEditProfile = (child: typeof initialChildren[0]) => {
+      setEditingChild(child);
+      setEditProfileOpen(true);
+  };
+  
+  const handleSaveProfile = () => {
+      if (!editingChild) return;
+      
+      setChildren(prev => prev.map(c => c.id === editingChild.id ? editingChild : c));
+      
+      toast({
+        title: 'Profile Saved',
+        description: `${editingChild.name}'s profile has been updated.`,
+      });
+      setEditProfileOpen(false);
+      setEditingChild(null);
+  };
+
+  const handleMessageInstructor = (childName: string) => {
+    toast({
+      title: 'Message Instructor',
+      description: `This would open a message dialog for an instructor of ${childName}.`,
+    });
+  };
 
   return (
     <div className="space-y-8">
@@ -147,8 +184,8 @@ export default function MyChildrenPage() {
                     <AccordionItem value={child.id} key={child.id} className="border rounded-lg hover:bg-accent/50">
                         <div className="flex items-center w-full p-4 font-medium text-left">
                             <AccordionTrigger className="flex-1 p-0 hover:no-underline [&[data-state=open]>svg]:hidden w-full">
-                               <div className="grid grid-cols-3 w-full items-center gap-4 text-left">
-                                   <div className="col-span-1 flex items-center gap-4">
+                               <div className="grid grid-cols-[1fr,auto,auto] w-full items-center gap-4 text-left">
+                                   <div className="flex items-center gap-4">
                                      <Avatar className="h-12 w-12">
                                         <AvatarImage src={child.avatar} alt={child.name} />
                                         <AvatarFallback>{child.name.charAt(0)}</AvatarFallback>
@@ -176,13 +213,13 @@ export default function MyChildrenPage() {
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
-                                        <DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => handleEditProfile(child)}>
                                             <Edit className="mr-2 h-4 w-4"/> Edit Profile
                                         </DropdownMenuItem>
-                                        <DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => handleMessageInstructor(child.name)}>
                                             <Mail className="mr-2 h-4 w-4"/> Message Instructor
                                         </DropdownMenuItem>
-                                        <DropdownMenuItem className="text-red-500">
+                                        <DropdownMenuItem className="text-red-500" onClick={() => handleUnlinkChild(child.id)}>
                                             <LinkIcon className="mr-2 h-4 w-4"/> Unlink Child
                                         </DropdownMenuItem>
                                     </DropdownMenuContent>
@@ -216,6 +253,42 @@ export default function MyChildrenPage() {
            </Accordion>
         </CardContent>
       </Card>
+      
+       <Dialog open={isEditProfileOpen} onOpenChange={setEditProfileOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Profile for {editingChild?.name}</DialogTitle>
+            <DialogDescription>
+              Update your child's information below.
+            </DialogDescription>
+          </DialogHeader>
+          {editingChild && (
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-child-name">Name</Label>
+                <Input
+                  id="edit-child-name"
+                  value={editingChild.name}
+                  onChange={(e) => setEditingChild({ ...editingChild, name: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-child-email">Email</Label>
+                <Input
+                  id="edit-child-email"
+                  type="email"
+                  value={editingChild.email}
+                  onChange={(e) => setEditingChild({ ...editingChild, email: e.target.value })}
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditProfileOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveProfile}>Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

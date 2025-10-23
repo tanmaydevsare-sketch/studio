@@ -30,7 +30,7 @@ export function EnrollmentsTab() {
   const [isEnrollStudentOpen, setIsEnrollStudentOpen] = React.useState(false);
   const [enrollments, setEnrollments] = React.useState(initialEnrollments);
   const [currentPage, setCurrentPage] = React.useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 10;
   const { toast } = useToast();
 
   const handleEnrollStudent = () => {
@@ -53,7 +53,6 @@ export function EnrollmentsTab() {
               <UserCheck className="h-6 w-6" />
               Course Enrollments
             </CardTitle>
-            <CardDescription>Manually enroll students in courses.</CardDescription>
           </div>
           <div className="flex items-center gap-2">
             <div className="relative flex-1 md:grow-0">

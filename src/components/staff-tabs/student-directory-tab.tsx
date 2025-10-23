@@ -38,7 +38,7 @@ export function StudentDirectoryTab() {
   const [newUserName, setNewUserName] = React.useState('');
   const [newUserEmail, setNewUserEmail] = React.useState('');
   const [currentPage, setCurrentPage] = React.useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 10;
   const { toast } = useToast();
 
   const handleAddUser = () => {
@@ -82,7 +82,6 @@ export function StudentDirectoryTab() {
               <Users className="h-6 w-6" />
               Student Directory
             </CardTitle>
-            <CardDescription>A list of all students in your institution.</CardDescription>
           </div>
           <div className="flex items-center gap-2">
             <div className="relative flex-1 md:grow-0">

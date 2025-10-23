@@ -31,7 +31,7 @@ export function TicketsTab() {
   const [isTicketDialogOpen, setTicketDialogOpen] = React.useState(false);
   const [tickets, setTickets] = React.useState(initialTickets);
   const [currentPage, setCurrentPage] = React.useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 10;
   const { toast } = useToast();
 
   const handleCreateTicket = () => {
@@ -54,7 +54,6 @@ export function TicketsTab() {
               <Ticket className="h-6 w-6" />
               Support Tickets
             </CardTitle>
-            <CardDescription>Raise a ticket for technical support.</CardDescription>
           </div>
           <div className="flex items-center gap-2">
             <div className="relative flex-1 md:grow-0">

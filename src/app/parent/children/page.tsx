@@ -216,7 +216,7 @@ export default function MyChildrenPage() {
                                         <DropdownMenuItem onClick={() => handleEditProfile(child)}>
                                             <Edit className="mr-2 h-4 w-4"/> Edit Profile
                                         </DropdownMenuItem>
-                                        <DropdownMenuItem onClick={() => handleMessageInstructor(child.name)}>
+                                        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleMessageInstructor(child.name); }}>
                                             <Mail className="mr-2 h-4 w-4"/> Message Instructor
                                         </DropdownMenuItem>
                                         <DropdownMenuItem className="text-red-500" onClick={() => handleUnlinkChild(child.id)}>
@@ -292,5 +292,3 @@ export default function MyChildrenPage() {
     </div>
   );
 }
-
-    

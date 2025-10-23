@@ -9,11 +9,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Edit, User, ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
+import { Edit, User } from 'lucide-react';
 
 export function ProfileContent() {
-    const router = useRouter();
     const [role, setRole] = useState<string | null>(null);
     const [name, setName] = useState('Academix User');
     const [email, setEmail] = useState('');
@@ -33,7 +31,7 @@ export function ProfileContent() {
     }
 
     return (
-        <div className="max-w-4xl mx-auto space-y-8">
+        <div className="space-y-8">
             <div>
                 <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">My Profile</h2>
                 <p className="mt-2 text-muted-foreground">

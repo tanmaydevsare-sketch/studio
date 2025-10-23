@@ -39,7 +39,40 @@ export function AppHeader() {
   const isStudent = currentRole === 'Student';
   const isParent = currentRole === 'Parent';
   
-  const communicationPath = isInstructor ? '/instructor/communication' : '/independent-instructor/communication';
+  const communicationPath = isInstructor ? '/instructor/communication' : isIndependentInstructor ? '/independent-instructor/communication' : isStudent ? '/student/communication' : '/parent/messages';
+
+  const getMessageDropdownItems = () => {
+      if (isParent) {
+          return (
+            <>
+              <DropdownMenuItem onClick={() => router.push(communicationPath)}>
+                  <div className="flex items-start gap-3">
+                      <Avatar className="h-8 w-8 border">
+                          <AvatarImage src="https://picsum.photos/seed/user1/100/100" />
+                          <AvatarFallback>JD</AvatarFallback>
+                      </Avatar>
+                      <div>
+                      <p className="font-medium text-sm">Jane Doe</p>
+                      <p className="text-xs text-muted-foreground truncate">Alex's assignment is due Friday.</p>
+                      </div>
+                  </div>
+              </DropdownMenuItem>
+            </>
+          )
+      }
+      return (
+         <>
+            <DropdownMenuItem onClick={() => router.push(communicationPath)}>
+                <MessagesSquare className="mr-2 h-4 w-4" />
+                Direct Messages
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push(communicationPath)}>
+                <Megaphone className="mr-2 h-4 w-4" />
+                Announcements
+            </DropdownMenuItem>
+         </>
+      )
+  }
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
@@ -59,62 +92,36 @@ export function AppHeader() {
         {(isInstructor || isIndependentInstructor) && <LiveClassActions />}
 
         {isStudent && (
-          <>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Video className="h-5 w-5" />
-                  <span className="sr-only">Live Classes</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Live Classes</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push('/student/live-classes')}>
-                  <Calendar className="mr-2 h-4 w-4" />
-                  Upcoming
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push('/student/live-classes?tab=past')}>
-                  <History className="mr-2 h-4 w-4" />
-                  Past Classes
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full relative">
-                  <MessageSquare className="h-5 w-5" />
-                    <span className="absolute top-1 right-1 flex h-3 w-3">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-3 w-3 bg-primary text-primary-foreground text-[10px] items-center justify-center">2</span>
-                    </span>
-                  <span className="sr-only">Messages</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Communication</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push('/student/communication')}>
-                  <MessagesSquare className="mr-2 h-4 w-4" />
-                  Direct Messages
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push('/student/communication')}>
-                  <Megaphone className="mr-2 h-4 w-4" />
-                  Announcements
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Video className="h-5 w-5" />
+                <span className="sr-only">Live Classes</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Live Classes</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => router.push('/student/live-classes')}>
+                <Calendar className="mr-2 h-4 w-4" />
+                Upcoming
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push('/student/live-classes?tab=past')}>
+                <History className="mr-2 h-4 w-4" />
+                Past Classes
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
 
-        {(isInstructor || isIndependentInstructor) && (
+        {(isStudent || isInstructor || isIndependentInstructor || isParent) && (
            <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full relative">
                   <MessageSquare className="h-5 w-5"/>
                   <span className="absolute top-1 right-1 flex h-3 w-3">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-primary text-primary-foreground text-[10px] items-center justify-center">2</span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-primary text-primary-foreground text-[10px] items-center justify-center">{isParent ? '1' : '2'}</span>
                   </span>
                   <span className="sr-only">Messages</span>
                 </Button>
@@ -122,29 +129,11 @@ export function AppHeader() {
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Communication</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push(communicationPath)}>
-                  <MessagesSquare className="mr-2 h-4 w-4" />
-                  Direct Messages
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push(communicationPath)}>
-                  <Megaphone className="mr-2 h-4 w-4" />
-                  Announcements
-                </DropdownMenuItem>
+                {getMessageDropdownItems()}
             </DropdownMenuContent>
         </DropdownMenu>
         )}
-
-        {isParent && (
-           <Button variant="ghost" size="icon" className="rounded-full relative" onClick={() => router.push('/parent/messages')}>
-              <MessageSquare className="h-5 w-5"/>
-              <span className="absolute top-1 right-1 flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-primary text-primary-foreground text-[10px] items-center justify-center">1</span>
-              </span>
-              <span className="sr-only">Messages</span>
-            </Button>
-        )}
-
+        
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full relative">

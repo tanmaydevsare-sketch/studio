@@ -67,7 +67,7 @@ function ParentDashboardSkeleton() {
                     </p>
                 </div>
                 <div className="flex items-center gap-4">
-                    <Label htmlFor="child-select" className="text-sm font-medium">Viewing as:</Label>
+                    <Label htmlFor="child-select" className="text-sm font-medium">Viewing for:</Label>
                     <Skeleton className="h-10 w-[200px]" />
                 </div>
             </div>
@@ -140,7 +140,7 @@ export default function ParentDashboardPage() {
             </p>
         </div>
         <div className="flex items-center gap-4">
-             <Label htmlFor="child-select" className="text-sm font-medium">Viewing as:</Label>
+             <Label htmlFor="child-select" className="text-sm font-medium">Viewing for:</Label>
              <Select value={selectedChildId} onValueChange={handleChildChange}>
                 <SelectTrigger id="child-select" className="w-[200px]">
                     <SelectValue />

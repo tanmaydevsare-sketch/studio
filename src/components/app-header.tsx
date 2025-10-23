@@ -38,8 +38,17 @@ export function AppHeader() {
   const isIndependentInstructor = currentRole === 'Independent Instructor';
   const isStudent = currentRole === 'Student';
   const isParent = currentRole === 'Parent';
+  const isStaff = currentRole === 'Staff';
   
-  const communicationPath = isInstructor ? '/instructor/communication' : isIndependentInstructor ? '/independent-instructor/communication' : isStudent ? '/student/communication' : '/parent/messages';
+  const communicationPath = isInstructor 
+    ? '/instructor/communication' 
+    : isIndependentInstructor 
+    ? '/independent-instructor/communication' 
+    : isStudent 
+    ? '/student/communication' 
+    : isParent 
+    ? '/parent/messages' 
+    : '/staff/dashboard?view=tickets';
 
   const getMessageDropdownItems = () => {
       if (isParent) {
@@ -59,6 +68,13 @@ export function AppHeader() {
               </DropdownMenuItem>
             </>
           )
+      } else if (isStaff) {
+          return (
+               <DropdownMenuItem onClick={() => router.push(communicationPath)}>
+                <MessagesSquare className="mr-2 h-4 w-4" />
+                View Support Tickets
+            </DropdownMenuItem>
+          )
       }
       return (
          <>
@@ -76,7 +92,7 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
-      {isMobile && (
+      {isMobile && !isStaff && (
         <Button
           variant="ghost"
           size="icon"
@@ -114,7 +130,7 @@ export function AppHeader() {
           </DropdownMenu>
         )}
 
-        {(isStudent || isInstructor || isIndependentInstructor || isParent) && (
+        {(isStudent || isInstructor || isIndependentInstructor || isParent || isStaff) && (
            <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full relative">

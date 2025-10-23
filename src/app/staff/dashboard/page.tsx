@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Users, UserPlus, BookUp, Search, PlusCircle } from 'lucide-react';
+import { Users, UserPlus, BookUp, PlusCircle } from 'lucide-react';
 import { StudentDirectoryTab } from '@/components/staff-tabs/student-directory-tab';
 import { EnrollmentsTab } from '@/components/staff-tabs/enrollments-tab';
 import { TicketsTab } from '@/components/staff-tabs/tickets-tab';
@@ -104,124 +104,128 @@ export default function StaffDashboardPage() {
             </Card>
        </div>
        
-        <div>
-            <div className="mb-4 flex justify-between items-center">
-                <Select value={currentView} onValueChange={(value) => setCurrentView(value as ViewType)}>
-                    <SelectTrigger className="w-full sm:w-[280px]">
-                        <SelectValue placeholder="Select a view..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="directory">Student Directory</SelectItem>
-                        <SelectItem value="enrollments">Enrollments</SelectItem>
-                        <SelectItem value="tickets">Support Tickets</SelectItem>
-                    </SelectContent>
-                </Select>
-                <div className="flex items-center gap-2">
-                    <Dialog open={isAddUserOpen} onOpenChange={setIsAddUserOpen}>
-                        <DialogTrigger asChild>
-                            <Button>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Add Student
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                            <DialogTitle>Add New Student</DialogTitle>
-                            <DialogDescription>Manually create a new student account.</DialogDescription>
-                            </DialogHeader>
-                            <div className="space-y-4 py-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="new-user-name">Full Name</Label>
-                                <Input id="new-user-name" placeholder="e.g., John Doe" />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="new-user-email">Email</Label>
-                                <Input id="new-user-email" type="email" placeholder="e.g., john.doe@example.com" />
-                            </div>
-                            </div>
-                            <DialogFooter>
-                            <Button variant="outline" onClick={() => setIsAddUserOpen(false)}>Cancel</Button>
-                            <Button onClick={handleAddUser}>Add Student</Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                    <Dialog open={isEnrollStudentOpen} onOpenChange={setIsEnrollStudentOpen}>
-                        <DialogTrigger asChild>
-                            <Button>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Enroll Student
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                            <DialogTitle>Enroll Student in a Course</DialogTitle>
-                            <DialogDescription>
-                                Select a student and the course you want to enroll them in.
-                            </DialogDescription>
-                            </DialogHeader>
-                            <div className="space-y-4 py-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="student-select">Student</Label>
-                                <Select>
-                                <SelectTrigger id="student-select">
-                                    <SelectValue placeholder="Select a student..." />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="alice">Alice Johnson (alice.j@institution.com)</SelectItem>
-                                    <SelectItem value="bob">Bob Williams (bob.w@institution.com)</SelectItem>
-                                </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="course-select">Course</Label>
-                                <Select>
-                                <SelectTrigger id="course-select">
-                                    <SelectValue placeholder="Select a course..." />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="web-dev">Introduction to Web Development</SelectItem>
-                                    <SelectItem value="js">Advanced JavaScript</SelectItem>
-                                </SelectContent>
-                                </Select>
-                            </div>
-                            </div>
-                            <DialogFooter>
-                            <Button variant="outline" onClick={() => setIsEnrollStudentOpen(false)}>Cancel</Button>
-                            <Button onClick={handleEnrollStudent}>Enroll</Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                    <Dialog open={isTicketDialogOpen} onOpenChange={setTicketDialogOpen}>
-                        <DialogTrigger asChild>
-                            <Button>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Raise a Ticket
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                            <DialogTitle>Create a New Support Ticket</DialogTitle>
-                            <DialogDescription>
-                                Describe your issue and a support agent will get back to you.
-                            </DialogDescription>
-                            </DialogHeader>
-                            <div className="space-y-4 py-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="ticket-subject">Subject</Label>
-                                <Input id="ticket-subject" placeholder="e.g., Unable to enroll student" />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="ticket-description">Description</Label>
-                                <Textarea id="ticket-description" placeholder="Please provide details about the issue..." />
-                            </div>
-                            </div>
-                            <DialogFooter>
-                            <Button variant="outline" onClick={() => setTicketDialogOpen(false)}>Cancel</Button>
-                            <Button onClick={handleCreateTicket}>Submit Ticket</Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
+        <Card>
+            <CardHeader>
+                 <div className="flex justify-between items-center">
+                    <Select value={currentView} onValueChange={(value) => setCurrentView(value as ViewType)}>
+                        <SelectTrigger className="w-full sm:w-[280px]">
+                            <SelectValue placeholder="Select a view..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="directory">Student Directory</SelectItem>
+                            <SelectItem value="enrollments">Enrollments</SelectItem>
+                            <SelectItem value="tickets">Support Tickets</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <div className="flex items-center gap-2">
+                        <Dialog open={isAddUserOpen} onOpenChange={setIsAddUserOpen}>
+                            <DialogTrigger asChild>
+                                <Button>
+                                <PlusCircle className="mr-2 h-4 w-4" /> Add Student
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                <DialogTitle>Add New Student</DialogTitle>
+                                <DialogDescription>Manually create a new student account.</DialogDescription>
+                                </DialogHeader>
+                                <div className="space-y-4 py-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="new-user-name">Full Name</Label>
+                                    <Input id="new-user-name" placeholder="e.g., John Doe" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="new-user-email">Email</Label>
+                                    <Input id="new-user-email" type="email" placeholder="e.g., john.doe@example.com" />
+                                </div>
+                                </div>
+                                <DialogFooter>
+                                <Button variant="outline" onClick={() => setIsAddUserOpen(false)}>Cancel</Button>
+                                <Button onClick={handleAddUser}>Add Student</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                        <Dialog open={isEnrollStudentOpen} onOpenChange={setIsEnrollStudentOpen}>
+                            <DialogTrigger asChild>
+                                <Button>
+                                <PlusCircle className="mr-2 h-4 w-4" /> Enroll Student
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                <DialogTitle>Enroll Student in a Course</DialogTitle>
+                                <DialogDescription>
+                                    Select a student and the course you want to enroll them in.
+                                </DialogDescription>
+                                </DialogHeader>
+                                <div className="space-y-4 py-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="student-select">Student</Label>
+                                    <Select>
+                                    <SelectTrigger id="student-select">
+                                        <SelectValue placeholder="Select a student..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="alice">Alice Johnson (alice.j@institution.com)</SelectItem>
+                                        <SelectItem value="bob">Bob Williams (bob.w@institution.com)</SelectItem>
+                                    </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="course-select">Course</Label>
+                                    <Select>
+                                    <SelectTrigger id="course-select">
+                                        <SelectValue placeholder="Select a course..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="web-dev">Introduction to Web Development</SelectItem>
+                                        <SelectItem value="js">Advanced JavaScript</SelectItem>
+                                    </SelectContent>
+                                    </Select>
+                                </div>
+                                </div>
+                                <DialogFooter>
+                                <Button variant="outline" onClick={() => setIsEnrollStudentOpen(false)}>Cancel</Button>
+                                <Button onClick={handleEnrollStudent}>Enroll</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                        <Dialog open={isTicketDialogOpen} onOpenChange={setTicketDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button>
+                                <PlusCircle className="mr-2 h-4 w-4" /> Raise a Ticket
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                <DialogTitle>Create a New Support Ticket</DialogTitle>
+                                <DialogDescription>
+                                    Describe your issue and a support agent will get back to you.
+                                </DialogDescription>
+                                </DialogHeader>
+                                <div className="space-y-4 py-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="ticket-subject">Subject</Label>
+                                    <Input id="ticket-subject" placeholder="e.g., Unable to enroll student" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="ticket-description">Description</Label>
+                                    <Textarea id="ticket-description" placeholder="Please provide details about the issue..." />
+                                </div>
+                                </div>
+                                <DialogFooter>
+                                <Button variant="outline" onClick={() => setTicketDialogOpen(false)}>Cancel</Button>
+                                <Button onClick={handleCreateTicket}>Submit Ticket</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                    </div>
                 </div>
-            </div>
-            {renderCurrentView()}
-        </div>
+            </CardHeader>
+            <CardContent>
+                 {renderCurrentView()}
+            </CardContent>
+        </Card>
     </div>
   );
 }

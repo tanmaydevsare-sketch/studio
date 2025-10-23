@@ -2,8 +2,7 @@
 'use client';
 
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { UserCheck, Search, PlusCircle } from 'lucide-react';
+import { UserCheck, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -31,28 +30,20 @@ export function EnrollmentsTab() {
   const paginatedEnrollments = enrollments.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <UserCheck className="h-6 w-6" />
-              Course Enrollments
-            </CardTitle>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1 md:grow-0">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search by student or course..."
-                className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
-              />
-            </div>
-          </div>
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+        <h3 className="text-xl font-bold tracking-tight">
+          Course Enrollments
+        </h3>
+        <div className="relative flex-1 md:grow-0">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Search by student or course..."
+            className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
+          />
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
         <Table>
           <TableHeader>
             <TableRow>
@@ -94,7 +85,6 @@ export function EnrollmentsTab() {
             </PaginationItem>
           </PaginationContent>
         </Pagination>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

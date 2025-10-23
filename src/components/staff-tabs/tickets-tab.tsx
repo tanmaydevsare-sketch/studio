@@ -2,8 +2,7 @@
 'use client';
 
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Ticket, PlusCircle, Search } from 'lucide-react';
+import { Ticket, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -32,28 +31,20 @@ export function TicketsTab() {
   const paginatedTickets = tickets.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <Ticket className="h-6 w-6" />
-              Support Tickets
-            </CardTitle>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1 md:grow-0">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search tickets..."
-                className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
-              />
-            </div>
-          </div>
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+        <h3 className="text-xl font-bold tracking-tight">
+          Support Tickets
+        </h3>
+        <div className="relative flex-1 md:grow-0">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Search tickets..."
+            className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
+          />
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
         <Table>
           <TableHeader>
             <TableRow>
@@ -95,7 +86,6 @@ export function TicketsTab() {
             </PaginationItem>
           </PaginationContent>
         </Pagination>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

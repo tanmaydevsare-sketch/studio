@@ -184,8 +184,8 @@ export default function MyChildrenPage() {
                     <AccordionItem value={child.id} key={child.id} className="border rounded-lg hover:bg-accent/50">
                         <div className="flex items-center w-full p-4 font-medium text-left">
                             <AccordionTrigger className="flex-1 p-0 hover:no-underline [&[data-state=open]>svg]:hidden w-full">
-                               <div className="grid grid-cols-[1fr,auto,auto] w-full items-center gap-4 text-left">
-                                   <div className="flex items-center gap-4">
+                               <div className="grid grid-cols-3 w-full items-center gap-4 text-left">
+                                   <div className="flex items-center gap-4 col-span-1">
                                      <Avatar className="h-12 w-12">
                                         <AvatarImage src={child.avatar} alt={child.name} />
                                         <AvatarFallback>{child.name.charAt(0)}</AvatarFallback>
@@ -195,11 +195,11 @@ export default function MyChildrenPage() {
                                         <p className="text-sm text-muted-foreground">{child.email}</p>
                                     </div>
                                    </div>
-                                    <div className="text-sm text-center">
+                                    <div className="text-sm text-center col-span-1">
                                         <p className="font-semibold">{child.enrolledCourses}</p>
                                         <p className="text-xs text-muted-foreground">Courses</p>
                                     </div>
-                                    <div className="text-sm text-center">
+                                    <div className="text-sm text-center col-span-1">
                                         <p className="font-semibold">{child.averageGrade}</p>
                                         <p className="text-xs text-muted-foreground">Avg. Grade</p>
                                     </div>
@@ -292,3 +292,5 @@ export default function MyChildrenPage() {
     </div>
   );
 }
+
+    

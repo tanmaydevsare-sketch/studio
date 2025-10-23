@@ -77,21 +77,9 @@ export default function StaffDashboardPage() {
                         />
                          <QuickLink
                             href="/support/tickets"
-                            title="Create Support Ticket"
+                            title="Raise a Ticket"
                             description="Open a ticket for a technical issue."
                             icon={Ticket}
-                        />
-                        <QuickLink
-                            href="/support/knowledge-base"
-                            title="View Knowledge Base"
-                            description="Find articles and tutorials."
-                            icon={Book}
-                        />
-                         <QuickLink
-                            href="mailto:it-support@institution.com"
-                            title="Contact IT"
-                            description="Email the central IT department."
-                            icon={LifeBuoy}
                         />
                     </CardContent>
                 </Card>

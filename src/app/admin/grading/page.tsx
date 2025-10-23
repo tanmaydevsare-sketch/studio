@@ -13,6 +13,7 @@ import type { SavedCertificateTemplate, Assignment, Submission, StudentGrade } f
 import { GradingDialog } from '@/components/grading-dialog';
 import { CertificateDesigner, SavedTemplatesGallery } from '@/components/certificate-designer';
 import { GradebookTabContent } from '@/components/gradebook-tab-content';
+import { Label } from '@/components/ui/label';
 
 function CertificatesTabContent() {
   const [designerOpen, setDesignerOpen] = React.useState(false);

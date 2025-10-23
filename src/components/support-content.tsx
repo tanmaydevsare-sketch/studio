@@ -4,9 +4,18 @@
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
 import { Book, LifeBuoy, Ticket } from 'lucide-react';
+import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
+import { useState, useEffect } from 'react';
 
 export function SupportContent() {
-  return (
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem('userRole');
+    setRole(storedRole);
+  }, []);
+
+  const content = (
     <div className="max-w-4xl mx-auto space-y-8">
       <div>
         <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Support Center</h2>
@@ -59,4 +68,22 @@ export function SupportContent() {
       </Card>
     </div>
   );
+
+  if (role === 'Staff') {
+    return (
+      <DialogContent>
+        <DialogHeader>
+            <DialogTitle>Support</DialogTitle>
+            <DialogDescription>
+                Find resources or contact our support team.
+            </DialogDescription>
+        </DialogHeader>
+        <div className="py-4">
+          <p>Support resources and contact information would appear here for staff.</p>
+        </div>
+      </DialogContent>
+    )
+  }
+
+  return content;
 }

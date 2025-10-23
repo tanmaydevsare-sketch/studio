@@ -1,17 +1,19 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { LiveVideoDialog } from '@/components/live-video-dialog';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Video, Link as LinkIcon, Trash2, History, Calendar, BarChart, Upload } from 'lucide-react';
-import { useToast } from './ui/use-toast';
+import { Video, Calendar, History, Trash2, Link as LinkIcon, BarChart, Upload } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { ScrollArea } from './ui/scroll-area';
 
 
 type UpcomingClass = {

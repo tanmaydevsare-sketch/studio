@@ -7,9 +7,18 @@ import { Bell, Palette, Shield } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
+import { useState, useEffect } from 'react';
 
 export function SettingsContent() {
-  return (
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem('userRole');
+    setRole(storedRole);
+  }, []);
+
+  const content = (
     <div className="max-w-4xl mx-auto space-y-8">
       <div>
         <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight">Settings</h2>
@@ -83,4 +92,33 @@ export function SettingsContent() {
       </Card>
     </div>
   );
+
+  if (role === 'Staff') {
+    return (
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Settings</DialogTitle>
+                <DialogDescription>
+                    Manage your account and notification settings.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+                 <div className="flex items-center justify-between rounded-lg border p-3">
+                    <div className="space-y-0.5">
+                        <Label>Email Notifications</Label>
+                    </div>
+                    <Switch defaultChecked />
+                </div>
+                 <div className="flex items-center justify-between rounded-lg border p-3">
+                    <div className="space-y-0.5">
+                        <Label>Theme</Label>
+                    </div>
+                    <ThemeToggle />
+                </div>
+            </div>
+        </DialogContent>
+    );
+  }
+
+  return content;
 }

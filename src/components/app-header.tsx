@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from './theme-toggle';
 import { LiveClassActions } from './live-class-actions';
@@ -263,26 +263,18 @@ export function AppHeader() {
     </header>
 
     {isStaff && (
-        <>
-            <Dialog open={isProfileOpen} onOpenChange={setProfileOpen}>
-                <DialogContent>
-                    <ProfileContent />
-                </DialogContent>
-            </Dialog>
-            <Dialog open={isSettingsOpen} onOpenChange={setSettingsOpen}>
-                <DialogContent>
-                    <SettingsContent />
-                </DialogContent>
-            </Dialog>
-            <Dialog open={isSupportOpen} onOpenChange={setSupportOpen}>
-                <DialogContent>
-                    <SupportContent />
-                </DialogContent>
-            </Dialog>
-        </>
+      <>
+        <Dialog open={isProfileOpen} onOpenChange={setProfileOpen}>
+          <ProfileContent />
+        </Dialog>
+        <Dialog open={isSettingsOpen} onOpenChange={setSettingsOpen}>
+          <SettingsContent />
+        </Dialog>
+        <Dialog open={isSupportOpen} onOpenChange={setSupportOpen}>
+          <SupportContent />
+        </Dialog>
+      </>
     )}
     </>
   );
 }
-
-    

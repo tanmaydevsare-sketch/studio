@@ -10,9 +10,6 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { useToast } from '@/components/ui/use-toast';
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 
 const initialUsers = [
@@ -33,40 +30,9 @@ const initialUsers = [
 type User = typeof initialUsers[0];
 
 export function StudentDirectoryTab() {
-  const [isAddUserOpen, setIsAddUserOpen] = React.useState(false);
   const [users, setUsers] = React.useState<User[]>(initialUsers);
-  const [newUserName, setNewUserName] = React.useState('');
-  const [newUserEmail, setNewUserEmail] = React.useState('');
   const [currentPage, setCurrentPage] = React.useState(1);
   const itemsPerPage = 10;
-  const { toast } = useToast();
-
-  const handleAddUser = () => {
-    if (!newUserName || !newUserEmail) {
-      toast({
-        variant: 'destructive',
-        title: 'Missing Fields',
-        description: 'Please enter a name and email.',
-      });
-      return;
-    }
-    const newUser: User = {
-      name: newUserName,
-      email: newUserEmail,
-      role: 'Student',
-      status: 'Active',
-      avatar: `https://picsum.photos/seed/${newUserEmail}/100/100`,
-      lastLogin: 'Just now',
-    };
-    setUsers(prev => [newUser, ...prev]);
-    setIsAddUserOpen(false);
-    setNewUserName('');
-    setNewUserEmail('');
-    toast({
-      title: 'Student Added',
-      description: `${newUserName} has been added to the directory.`,
-    });
-  };
   
   const studentUsers = users.filter(u => u.role === 'Student');
   const totalPages = Math.ceil(studentUsers.length / itemsPerPage);
@@ -105,33 +71,6 @@ export function StudentDirectoryTab() {
                 <DropdownMenuCheckboxItem>Inactive</DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Dialog open={isAddUserOpen} onOpenChange={setIsAddUserOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <PlusCircle className="mr-2 h-4 w-4" /> Add Student
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Add New Student</DialogTitle>
-                  <DialogDescription>Manually create a new student account.</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="new-user-name">Full Name</Label>
-                    <Input id="new-user-name" placeholder="e.g., John Doe" value={newUserName} onChange={e => setNewUserName(e.target.value)} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="new-user-email">Email</Label>
-                    <Input id="new-user-email" type="email" placeholder="e.g., john.doe@example.com" value={newUserEmail} onChange={e => setNewUserEmail(e.target.value)} />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsAddUserOpen(false)}>Cancel</Button>
-                  <Button onClick={handleAddUser}>Add Student</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
           </div>
         </div>
       </CardHeader>

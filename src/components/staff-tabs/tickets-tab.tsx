@@ -6,10 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Ticket, PlusCircle, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { useToast } from '@/components/ui/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
@@ -28,19 +24,9 @@ const initialTickets = [
 ];
 
 export function TicketsTab() {
-  const [isTicketDialogOpen, setTicketDialogOpen] = React.useState(false);
   const [tickets, setTickets] = React.useState(initialTickets);
   const [currentPage, setCurrentPage] = React.useState(1);
   const itemsPerPage = 10;
-  const { toast } = useToast();
-
-  const handleCreateTicket = () => {
-    toast({
-      title: 'Ticket Created',
-      description: 'Your support ticket has been submitted.',
-    });
-    setTicketDialogOpen(false);
-  };
   
   const totalPages = Math.ceil(tickets.length / itemsPerPage);
   const paginatedTickets = tickets.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
@@ -64,35 +50,6 @@ export function TicketsTab() {
                 className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
               />
             </div>
-            <Dialog open={isTicketDialogOpen} onOpenChange={setTicketDialogOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <PlusCircle className="mr-2 h-4 w-4" /> Raise a Ticket
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Create a New Support Ticket</DialogTitle>
-                  <DialogDescription>
-                    Describe your issue and a support agent will get back to you.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="ticket-subject">Subject</Label>
-                    <Input id="ticket-subject" placeholder="e.g., Unable to enroll student" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="ticket-description">Description</Label>
-                    <Textarea id="ticket-description" placeholder="Please provide details about the issue..." />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setTicketDialogOpen(false)}>Cancel</Button>
-                  <Button onClick={handleCreateTicket}>Submit Ticket</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
           </div>
         </div>
       </CardHeader>

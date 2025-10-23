@@ -7,10 +7,6 @@ import { UserCheck, Search, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useToast } from '@/components/ui/use-toast';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 
 const initialEnrollments = [
@@ -27,20 +23,10 @@ const initialEnrollments = [
 ];
 
 export function EnrollmentsTab() {
-  const [isEnrollStudentOpen, setIsEnrollStudentOpen] = React.useState(false);
   const [enrollments, setEnrollments] = React.useState(initialEnrollments);
   const [currentPage, setCurrentPage] = React.useState(1);
   const itemsPerPage = 10;
-  const { toast } = useToast();
 
-  const handleEnrollStudent = () => {
-    toast({
-      title: 'Student Enrolled',
-      description: 'The student has been successfully enrolled in the course.',
-    });
-    setIsEnrollStudentOpen(false);
-  };
-  
   const totalPages = Math.ceil(enrollments.length / itemsPerPage);
   const paginatedEnrollments = enrollments.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
@@ -63,51 +49,6 @@ export function EnrollmentsTab() {
                 className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
               />
             </div>
-            <Dialog open={isEnrollStudentOpen} onOpenChange={setIsEnrollStudentOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <PlusCircle className="mr-2 h-4 w-4" /> Enroll Student
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Enroll Student in a Course</DialogTitle>
-                  <DialogDescription>
-                    Select a student and the course you want to enroll them in.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="student-select">Student</Label>
-                    <Select>
-                      <SelectTrigger id="student-select">
-                        <SelectValue placeholder="Select a student..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="alice">Alice Johnson (alice.j@institution.com)</SelectItem>
-                        <SelectItem value="bob">Bob Williams (bob.w@institution.com)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="course-select">Course</Label>
-                    <Select>
-                      <SelectTrigger id="course-select">
-                        <SelectValue placeholder="Select a course..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="web-dev">Introduction to Web Development</SelectItem>
-                        <SelectItem value="js">Advanced JavaScript</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsEnrollStudentOpen(false)}>Cancel</Button>
-                  <Button onClick={handleEnrollStudent}>Enroll</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
           </div>
         </div>
       </CardHeader>

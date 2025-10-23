@@ -90,7 +90,7 @@ export function ProfileContent() {
                         View and manage your account details.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="space-y-6">
+                <div className="space-y-6 py-4">
                      <div className="space-y-2">
                         <Label htmlFor="name-staff">Full Name</Label>
                         <Input id="name-staff" value={name} onChange={e => setName(e.target.value)} />

@@ -13,11 +13,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { ExamEditor } from '@/components/exam-editor';
 import { examinations as initialExaminations, courses } from '@/lib/data';
 import { produce } from 'immer';
+import { useToast } from '@/components/ui/use-toast';
 
 
 const instructorId = 'Jane Doe'; // Mock logged-in instructor
 
 export default function ExaminationsPage() {
+  const { toast } = useToast();
   const [exams, setExams] = useState<Examination[]>(() => 
     initialExaminations.filter(a => a.instructorId === instructorId)
   );

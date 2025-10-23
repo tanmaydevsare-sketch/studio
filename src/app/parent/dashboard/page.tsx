@@ -90,14 +90,18 @@ export default function ParentDashboardPage() {
 
   useEffect(() => {
     // This runs only on the client, after hydration
-    const savedChildId = localStorage.getItem('selectedChildId') || 'child-1';
-    setSelectedChildId(savedChildId);
-    setIsLoading(false);
+    if (typeof window !== 'undefined') {
+        const savedChildId = localStorage.getItem('selectedChildId') || 'child-1';
+        setSelectedChildId(savedChildId);
+        setIsLoading(false);
+    }
   }, []);
   
   const handleChildChange = (childId: string) => {
       setSelectedChildId(childId);
-      localStorage.setItem('selectedChildId', childId);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('selectedChildId', childId);
+      }
   }
 
   const selectedChild = children.find(c => c.id === selectedChildId);

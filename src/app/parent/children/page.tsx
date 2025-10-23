@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Users2, PlusCircle, Search, Mail, Link as LinkIcon, MoreHorizontal } from 'lucide-react';
+import { Users2, PlusCircle, Search, Mail, Link as LinkIcon, MoreHorizontal, ChevronDown, Edit } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -23,6 +23,9 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { useToast } from '@/components/ui/use-toast';
+import { Progress } from '@/components/ui/progress';
 
 const initialChildren = [
   {
@@ -32,6 +35,11 @@ const initialChildren = [
     avatar: 'https://picsum.photos/seed/child1/100/100',
     enrolledCourses: 3,
     averageGrade: 'A-',
+    status: 'Active',
+    courses: [
+        { name: 'Intro to Web Dev', progress: 90, grade: 'A-' },
+        { name: 'Advanced JavaScript', progress: 60, grade: 'B' },
+    ]
   },
   {
     id: 'child-2',
@@ -40,6 +48,10 @@ const initialChildren = [
     avatar: 'https://picsum.photos/seed/child2/100/100',
     enrolledCourses: 2,
     averageGrade: 'B+',
+    status: 'Active',
+    courses: [
+        { name: 'UX Design Fundamentals', progress: 40, grade: 'B+' },
+    ]
   },
 ];
 
@@ -47,6 +59,32 @@ const initialChildren = [
 export default function MyChildrenPage() {
   const [children, setChildren] = useState(initialChildren);
   const [isAddChildOpen, setAddChildOpen] = useState(false);
+  const [newChildEmail, setNewChildEmail] = useState('');
+  const { toast } = useToast();
+
+  const handleLinkChild = () => {
+    if (!newChildEmail.trim()) {
+        toast({ variant: 'destructive', title: 'Email is required' });
+        return;
+    }
+    const newChild = {
+        id: `child-${Date.now()}`,
+        name: newChildEmail.split('@')[0],
+        email: newChildEmail,
+        avatar: `https://picsum.photos/seed/${newChildEmail}/100/100`,
+        enrolledCourses: 0,
+        averageGrade: 'N/A',
+        status: 'Pending',
+        courses: []
+    };
+    setChildren(prev => [...prev, newChild]);
+    setNewChildEmail('');
+    setAddChildOpen(false);
+    toast({
+        title: 'Invite Sent',
+        description: `A link request has been sent to ${newChildEmail}.`
+    });
+  }
 
   return (
     <div className="space-y-8">
@@ -85,18 +123,18 @@ export default function MyChildrenPage() {
                         <DialogHeader>
                             <DialogTitle>Link a New Child</DialogTitle>
                             <DialogDescription>
-                                Enter your child's email address or unique code to link their account.
+                                Enter your child's email address to link their account.
                             </DialogDescription>
                         </DialogHeader>
                         <div className="space-y-4 py-4">
                             <div className="space-y-2">
                                 <Label htmlFor="child-email">Child's Email</Label>
-                                <Input id="child-email" placeholder="e.g., alex.j@example.com" />
+                                <Input id="child-email" placeholder="e.g., alex.j@example.com" value={newChildEmail} onChange={e => setNewChildEmail(e.target.value)} />
                             </div>
                         </div>
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setAddChildOpen(false)}>Cancel</Button>
-                            <Button onClick={() => setAddChildOpen(false)}>Send Link Request</Button>
+                            <Button onClick={handleLinkChild}>Send Link Request</Button>
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
@@ -104,46 +142,78 @@ export default function MyChildrenPage() {
            </div>
         </CardHeader>
         <CardContent>
-           <div className="space-y-4">
+            <Accordion type="single" collapsible className="w-full space-y-4">
                 {children.map(child => (
-                    <div key={child.id} className="border p-4 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <div className="flex items-center gap-4">
-                             <Avatar className="h-12 w-12">
-                                <AvatarImage src={child.avatar} alt={child.name} />
-                                <AvatarFallback>{child.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <h3 className="font-semibold text-lg">{child.name}</h3>
-                                <p className="text-sm text-muted-foreground">{child.email}</p>
+                    <AccordionItem value={child.id} key={child.id} className="border rounded-lg hover:bg-accent/50">
+                        <div className="flex items-center w-full p-4 font-medium text-left">
+                            <AccordionTrigger className="flex-1 p-0 hover:no-underline [&[data-state=open]>svg]:hidden w-full">
+                                <div className="flex items-center gap-4 text-left">
+                                     <Avatar className="h-12 w-12">
+                                        <AvatarImage src={child.avatar} alt={child.name} />
+                                        <AvatarFallback>{child.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                        <h3 className="font-semibold text-lg">{child.name}</h3>
+                                        <p className="text-sm text-muted-foreground">{child.email}</p>
+                                    </div>
+                                </div>
+                            </AccordionTrigger>
+                            <div className="grid grid-cols-2 gap-4 text-sm text-center mx-4">
+                                <div>
+                                    <p className="font-semibold">{child.enrolledCourses}</p>
+                                    <p className="text-xs text-muted-foreground">Courses</p>
+                                </div>
+                                 <div>
+                                    <p className="font-semibold">{child.averageGrade}</p>
+                                    <p className="text-xs text-muted-foreground">Avg. Grade</p>
+                                </div>
+                            </div>
+                             <div className="flex items-center gap-2 ml-4">
+                                 <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon">
+                                        <MoreHorizontal className="h-4 w-4" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem>
+                                            <Edit className="mr-2 h-4 w-4"/> Edit Profile
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem>
+                                            <Mail className="mr-2 h-4 w-4"/> Message Instructor
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem className="text-red-500">
+                                            <LinkIcon className="mr-2 h-4 w-4"/> Unlink Child
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                                <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
+                                    <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                </AccordionTrigger>
                             </div>
                         </div>
-                        <div className="grid grid-cols-2 gap-4 text-sm text-center">
-                            <div>
-                                <p className="font-semibold">{child.enrolledCourses}</p>
-                                <p className="text-xs text-muted-foreground">Courses</p>
-                            </div>
-                             <div>
-                                <p className="font-semibold">{child.averageGrade}</p>
-                                <p className="text-xs text-muted-foreground">Avg. Grade</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <Button variant="outline">View Progress</Button>
-                             <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" size="icon">
-                                    <MoreHorizontal className="h-4 w-4" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                    <DropdownMenuItem>Message Instructors</DropdownMenuItem>
-                                    <DropdownMenuItem>Unlink Child</DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </div>
-                    </div>
+                        <AccordionContent>
+                             <div className="p-4 bg-muted/20 rounded-b-lg space-y-4 ml-12 mr-4 mb-4 border-l-2 border-primary/20">
+                                <h4 className="font-semibold">Course Progress</h4>
+                                {child.courses.length > 0 ? child.courses.map(course => (
+                                    <div key={course.name}>
+                                        <div className="flex justify-between items-center mb-1">
+                                            <span className="text-sm font-medium">{course.name}</span>
+                                            <span className="text-sm text-muted-foreground">Grade: {course.grade}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <Progress value={course.progress} className="h-2 flex-1" />
+                                            <span className="text-xs font-semibold">{course.progress}%</span>
+                                        </div>
+                                    </div>
+                                )) : (
+                                    <p className="text-sm text-muted-foreground">Not enrolled in any courses yet.</p>
+                                )}
+                              </div>
+                        </AccordionContent>
+                    </AccordionItem>
                 ))}
-           </div>
+           </Accordion>
         </CardContent>
       </Card>
     </div>

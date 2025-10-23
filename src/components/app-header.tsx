@@ -265,17 +265,17 @@ export function AppHeader() {
     {isStaff && (
         <>
             <Dialog open={isProfileOpen} onOpenChange={setProfileOpen}>
-                <DialogContent className="max-w-4xl">
+                <DialogContent>
                     <ProfileContent />
                 </DialogContent>
             </Dialog>
             <Dialog open={isSettingsOpen} onOpenChange={setSettingsOpen}>
-                <DialogContent className="max-w-4xl">
+                <DialogContent>
                     <SettingsContent />
                 </DialogContent>
             </Dialog>
             <Dialog open={isSupportOpen} onOpenChange={setSupportOpen}>
-                <DialogContent className="max-w-4xl">
+                <DialogContent>
                     <SupportContent />
                 </DialogContent>
             </Dialog>

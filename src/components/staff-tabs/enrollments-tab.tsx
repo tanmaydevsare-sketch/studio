@@ -11,16 +11,26 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/components/ui/use-toast';
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 
 const initialEnrollments = [
     { studentName: 'Alice Johnson', studentEmail: 'alice.j@institution.com', courseName: 'Introduction to Web Development', enrollmentDate: '2023-08-15' },
     { studentName: 'Bob Williams', studentEmail: 'bob.w@institution.com', courseName: 'Introduction to Web Development', enrollmentDate: '2023-09-01' },
-    { studentName: 'Alice Johnson', studentEmail: 'alice.j@institution.com', courseName: 'Advanced JavaScript', enrollmentDate: '2023-10-05' },
+    { studentName: 'Charlie Brown', studentEmail: 'charlie.b@institution.com', courseName: 'Advanced JavaScript', enrollmentDate: '2023-10-05' },
+    { studentName: 'Diana Prince', studentEmail: 'diana.p@institution.com', courseName: 'UX Design Fundamentals', enrollmentDate: '2023-10-10' },
+    { studentName: 'Ethan Hunt', studentEmail: 'ethan.h@institution.com', courseName: 'Introduction to Web Development', enrollmentDate: '2023-10-12' },
+    { studentName: 'Fiona Glenanne', studentEmail: 'fiona.g@institution.com', courseName: 'Advanced JavaScript', enrollmentDate: '2023-10-15' },
+    { studentName: 'George Costanza', studentEmail: 'george.c@institution.com', courseName: 'UX Design Fundamentals', enrollmentDate: '2023-10-20' },
+    { studentName: 'Hannah Montana', studentEmail: 'hannah.m@institution.com', courseName: 'Introduction to Web Development', enrollmentDate: '2023-10-22' },
+    { studentName: 'Indiana Jones', studentEmail: 'indy.j@institution.com', courseName: 'Advanced JavaScript', enrollmentDate: '2023-11-01' },
+    { studentName: 'Jack Sparrow', studentEmail: 'jack.s@institution.com', courseName: 'UX Design Fundamentals', enrollmentDate: '2023-11-05' },
 ];
 
 export function EnrollmentsTab() {
   const [isEnrollStudentOpen, setIsEnrollStudentOpen] = React.useState(false);
   const [enrollments, setEnrollments] = React.useState(initialEnrollments);
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const itemsPerPage = 5;
   const { toast } = useToast();
 
   const handleEnrollStudent = () => {
@@ -30,6 +40,9 @@ export function EnrollmentsTab() {
     });
     setIsEnrollStudentOpen(false);
   };
+  
+  const totalPages = Math.ceil(enrollments.length / itemsPerPage);
+  const paginatedEnrollments = enrollments.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <Card>
@@ -110,7 +123,7 @@ export function EnrollmentsTab() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {enrollments.map((enrollment, index) => (
+            {paginatedEnrollments.map((enrollment, index) => (
               <TableRow key={index}>
                 <TableCell className="font-medium">{enrollment.studentName}</TableCell>
                 <TableCell>{enrollment.courseName}</TableCell>
@@ -124,6 +137,23 @@ export function EnrollmentsTab() {
             ))}
           </TableBody>
         </Table>
+         <Pagination className="mt-6">
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.max(1, p - 1)); }} disabled={currentPage === 1}/>
+            </PaginationItem>
+             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                <PaginationItem key={page}>
+                    <PaginationLink href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(page); }} isActive={currentPage === page}>
+                        {page}
+                    </PaginationLink>
+                </PaginationItem>
+            ))}
+            <PaginationItem>
+              <PaginationNext href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.min(totalPages, p + 1)); }} disabled={currentPage === totalPages}/>
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
       </CardContent>
     </Card>
   );

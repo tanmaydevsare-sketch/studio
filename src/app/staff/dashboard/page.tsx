@@ -3,13 +3,30 @@
 
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Users, UserPlus, BookUp, Folder, UserCheck, Ticket } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Users, UserPlus, BookUp } from 'lucide-react';
 import { StudentDirectoryTab } from '@/components/staff-tabs/student-directory-tab';
 import { EnrollmentsTab } from '@/components/staff-tabs/enrollments-tab';
 import { TicketsTab } from '@/components/staff-tabs/tickets-tab';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+type ViewType = 'directory' | 'enrollments' | 'tickets';
 
 export default function StaffDashboardPage() {
+  const [currentView, setCurrentView] = useState<ViewType>('directory');
+
+  const renderCurrentView = () => {
+    switch (currentView) {
+      case 'directory':
+        return <StudentDirectoryTab />;
+      case 'enrollments':
+        return <EnrollmentsTab />;
+      case 'tickets':
+        return <TicketsTab />;
+      default:
+        return null;
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -26,7 +43,7 @@ export default function StaffDashboardPage() {
                     <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">1,250</div>
+                    <div className="text-2xl font-bold">1,262</div>
                     <p className="text-xs text-muted-foreground">in the institution</p>
                 </CardContent>
             </Card>
@@ -36,7 +53,7 @@ export default function StaffDashboardPage() {
                     <UserPlus className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">+52</div>
+                    <div className="text-2xl font-bold">+64</div>
                     <p className="text-xs text-muted-foreground">in the last 30 days</p>
                 </CardContent>
             </Card>
@@ -46,38 +63,27 @@ export default function StaffDashboardPage() {
                     <BookUp className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">+120</div>
+                    <div className="text-2xl font-bold">+128</div>
                     <p className="text-xs text-muted-foreground">in the last 7 days</p>
                 </CardContent>
             </Card>
        </div>
        
-        <Tabs defaultValue="directory" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="directory">
-                <Folder className="mr-2 h-4 w-4" />
-                Student Directory
-              </TabsTrigger>
-              <TabsTrigger value="enrollments">
-                <UserCheck className="mr-2 h-4 w-4" />
-                Enrollments
-              </TabsTrigger>
-               <TabsTrigger value="tickets">
-                <Ticket className="mr-2 h-4 w-4" />
-                Support Tickets
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="directory" className="mt-6">
-              <StudentDirectoryTab />
-            </TabsContent>
-            <TabsContent value="enrollments" className="mt-6">
-                <EnrollmentsTab />
-            </TabsContent>
-            <TabsContent value="tickets" className="mt-6">
-                <TicketsTab />
-            </TabsContent>
-          </Tabs>
-
+        <div>
+            <div className="mb-4">
+                <Select value={currentView} onValueChange={(value) => setCurrentView(value as ViewType)}>
+                    <SelectTrigger className="w-full sm:w-[280px]">
+                        <SelectValue placeholder="Select a view..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="directory">Student Directory</SelectItem>
+                        <SelectItem value="enrollments">Enrollments</SelectItem>
+                        <SelectItem value="tickets">Support Tickets</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            {renderCurrentView()}
+        </div>
     </div>
   );
 }

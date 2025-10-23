@@ -13,12 +13,21 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 
 const initialUsers = [
-    { name: 'Jane Doe', email: 'jane.doe@institution.com', role: 'Instructor', status: 'Active', avatar: 'https://picsum.photos/seed/user1/100/100', lastLogin: '2 hours ago' },
-    { name: 'John Smith', email: 'john.smith@institution.com', role: 'Instructor', status: 'Active', avatar: 'https://picsum.photos/seed/user2/100/100', lastLogin: '5 hours ago' },
     { name: 'Alice Johnson', email: 'alice.j@institution.com', role: 'Student', status: 'Active', avatar: 'https://picsum.photos/seed/user3/100/100', lastLogin: '1 day ago' },
     { name: 'Bob Williams', email: 'bob.w@institution.com', role: 'Student', status: 'Inactive', avatar: 'https://picsum.photos/seed/user4/100/100', lastLogin: '1 week ago' },
+    { name: 'Charlie Brown', email: 'charlie.b@institution.com', role: 'Student', status: 'Active', avatar: 'https://picsum.photos/seed/user5/100/100', lastLogin: '2 days ago' },
+    { name: 'Diana Prince', email: 'diana.p@institution.com', role: 'Student', status: 'Active', avatar: 'https://picsum.photos/seed/user6/100/100', lastLogin: '5 hours ago' },
+    { name: 'Ethan Hunt', email: 'ethan.h@institution.com', role: 'Student', status: 'Active', avatar: 'https://picsum.photos/seed/user7/100/100', lastLogin: '3 days ago' },
+    { name: 'Fiona Glenanne', email: 'fiona.g@institution.com', role: 'Student', status: 'Inactive', avatar: 'https://picsum.photos/seed/user8/100/100', lastLogin: '2 weeks ago' },
+    { name: 'George Costanza', email: 'george.c@institution.com', role: 'Student', status: 'Active', avatar: 'https://picsum.photos/seed/user9/100/100', lastLogin: '1 day ago' },
+    { name: 'Hannah Montana', email: 'hannah.m@institution.com', role: 'Student', status: 'Active', avatar: 'https://picsum.photos/seed/user10/100/100', lastLogin: '6 hours ago' },
+    { name: 'Indiana Jones', email: 'indy.j@institution.com', role: 'Student', status: 'Active', avatar: 'https://picsum.photos/seed/user11/100/100', lastLogin: '4 days ago' },
+    { name: 'Jack Sparrow', email: 'jack.s@institution.com', role: 'Student', status: 'Inactive', avatar: 'https://picsum.photos/seed/user12/100/100', lastLogin: '1 month ago' },
+    { name: 'Jane Doe', email: 'jane.doe@institution.com', role: 'Instructor', status: 'Active', avatar: 'https://picsum.photos/seed/user1/100/100', lastLogin: '2 hours ago' },
+    { name: 'John Smith', email: 'john.smith@institution.com', role: 'Instructor', status: 'Active', avatar: 'https://picsum.photos/seed/user2/100/100', lastLogin: '5 hours ago' },
 ];
 
 type User = typeof initialUsers[0];
@@ -28,6 +37,8 @@ export function StudentDirectoryTab() {
   const [users, setUsers] = React.useState<User[]>(initialUsers);
   const [newUserName, setNewUserName] = React.useState('');
   const [newUserEmail, setNewUserEmail] = React.useState('');
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const itemsPerPage = 5;
   const { toast } = useToast();
 
   const handleAddUser = () => {
@@ -47,7 +58,7 @@ export function StudentDirectoryTab() {
       avatar: `https://picsum.photos/seed/${newUserEmail}/100/100`,
       lastLogin: 'Just now',
     };
-    setUsers(prev => [newUser, ...prev.filter(u => u.role === 'Student')]);
+    setUsers(prev => [newUser, ...prev]);
     setIsAddUserOpen(false);
     setNewUserName('');
     setNewUserEmail('');
@@ -56,6 +67,11 @@ export function StudentDirectoryTab() {
       description: `${newUserName} has been added to the directory.`,
     });
   };
+  
+  const studentUsers = users.filter(u => u.role === 'Student');
+  const totalPages = Math.ceil(studentUsers.length / itemsPerPage);
+  const paginatedUsers = studentUsers.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
 
   return (
     <Card>
@@ -122,7 +138,7 @@ export function StudentDirectoryTab() {
       </CardHeader>
       <CardContent>
         <Accordion type="single" collapsible className="w-full space-y-2">
-          {users.filter(u => u.role === 'Student').map(user => (
+          {paginatedUsers.map(user => (
             <AccordionItem value={user.email} key={user.email} className="border rounded-lg hover:bg-accent/50 data-[state=open]:bg-accent/50">
               <div className="grid grid-cols-3 items-center p-2 pr-4 font-medium text-left">
                 <div className="flex items-center gap-3">
@@ -165,6 +181,23 @@ export function StudentDirectoryTab() {
             </AccordionItem>
           ))}
         </Accordion>
+        <Pagination className="mt-6">
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.max(1, p - 1)); }} disabled={currentPage === 1}/>
+            </PaginationItem>
+             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                <PaginationItem key={page}>
+                    <PaginationLink href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(page); }} isActive={currentPage === page}>
+                        {page}
+                    </PaginationLink>
+                </PaginationItem>
+            ))}
+            <PaginationItem>
+              <PaginationNext href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.min(totalPages, p + 1)); }} disabled={currentPage === totalPages}/>
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
       </CardContent>
     </Card>
   );

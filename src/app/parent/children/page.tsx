@@ -28,6 +28,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { useToast } from '@/components/ui/use-toast';
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const initialChildren = [
   {
@@ -129,7 +130,6 @@ export default function MyChildrenPage() {
   };
 
   const handleSendMessage = () => {
-    // This is a simulation. A real implementation would use an API.
     toast({
       title: 'Message Sent!',
       description: `Your message regarding ${messagingChild?.name} has been sent.`,
@@ -138,6 +138,7 @@ export default function MyChildrenPage() {
     setMessagingChild(null);
   };
 
+  const instructorsForChild = messagingChild ? [...new Set(messagingChild.courses.map(c => c.instructor))] : [];
 
   return (
     <div className="space-y-8">
@@ -311,11 +312,27 @@ export default function MyChildrenPage() {
           <DialogHeader>
             <DialogTitle>Message Instructor</DialogTitle>
             <DialogDescription>
-              Sending a message regarding {messagingChild?.name}. Your message will be sent to all of their instructors.
+              Send a message regarding {messagingChild?.name}.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4">
-            <Textarea placeholder="Type your message here..." className="min-h-[150px]" />
+          <div className="py-4 space-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="instructor-select">Instructor</Label>
+                <Select>
+                    <SelectTrigger id="instructor-select">
+                        <SelectValue placeholder="Select an instructor..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {instructorsForChild.map(instructor => (
+                            <SelectItem key={instructor} value={instructor}>{instructor}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="message-content">Message</Label>
+                <Textarea id="message-content" placeholder="Type your message here..." className="min-h-[150px]" />
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setMessageDialogOpen(false)}>Cancel</Button>

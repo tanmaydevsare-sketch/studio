@@ -147,7 +147,8 @@ export default function MyChildrenPage() {
                     <AccordionItem value={child.id} key={child.id} className="border rounded-lg hover:bg-accent/50">
                         <div className="flex items-center w-full p-4 font-medium text-left">
                             <AccordionTrigger className="flex-1 p-0 hover:no-underline [&[data-state=open]>svg]:hidden w-full">
-                                <div className="flex items-center gap-4 text-left">
+                               <div className="grid grid-cols-4 w-full items-center gap-4 text-left">
+                                   <div className="col-span-2 flex items-center gap-4">
                                      <Avatar className="h-12 w-12">
                                         <AvatarImage src={child.avatar} alt={child.name} />
                                         <AvatarFallback>{child.name.charAt(0)}</AvatarFallback>
@@ -156,18 +157,17 @@ export default function MyChildrenPage() {
                                         <h3 className="font-semibold text-lg">{child.name}</h3>
                                         <p className="text-sm text-muted-foreground">{child.email}</p>
                                     </div>
-                                </div>
+                                   </div>
+                                    <div className="text-sm text-center">
+                                        <p className="font-semibold">{child.enrolledCourses}</p>
+                                        <p className="text-xs text-muted-foreground">Courses</p>
+                                    </div>
+                                    <div className="text-sm text-center">
+                                        <p className="font-semibold">{child.averageGrade}</p>
+                                        <p className="text-xs text-muted-foreground">Avg. Grade</p>
+                                    </div>
+                               </div>
                             </AccordionTrigger>
-                            <div className="grid grid-cols-2 gap-4 text-sm text-center mx-4">
-                                <div>
-                                    <p className="font-semibold">{child.enrolledCourses}</p>
-                                    <p className="text-xs text-muted-foreground">Courses</p>
-                                </div>
-                                 <div>
-                                    <p className="font-semibold">{child.averageGrade}</p>
-                                    <p className="text-xs text-muted-foreground">Avg. Grade</p>
-                                </div>
-                            </div>
                              <div className="flex items-center gap-2 ml-4">
                                  <DropdownMenu>
                                     <DropdownMenuTrigger asChild>

@@ -3,7 +3,7 @@
 
 import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy, Video, MessageSquare, DollarSign, Megaphone, MessagesSquare, CheckCircle, Calendar, History, Award } from 'lucide-react';
+import { Bell, PanelLeft, LogOut, User, Settings, LifeBuoy, Video, MessageSquare, DollarSign, Megaphone, MessagesSquare, CheckCircle, Calendar, History, Award, Bot } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import {
@@ -14,13 +14,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Dialog } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from './theme-toggle';
 import { LiveClassActions } from './live-class-actions';
 import { ProfileContent } from './profile-content';
 import { SettingsContent } from './settings-content';
 import { SupportContent } from './support-content';
+import Link from 'next/link';
 
 
 export function AppHeader() {
@@ -112,7 +113,16 @@ export function AppHeader() {
           <span className="sr-only">Toggle Sidebar</span>
         </Button>
       )}
-      <div className="flex-1"></div>
+      
+      {isStaff ? (
+        <Link href="/" className="flex items-center gap-2 font-bold text-lg font-heading">
+          <Bot className="h-6 w-6 text-primary" />
+          <span>Academix</span>
+        </Link>
+      ) : (
+        <div className="flex-1"></div>
+      )}
+
       <div className="ml-auto flex items-center gap-2">
         {(isInstructor || isIndependentInstructor) && <LiveClassActions />}
 
@@ -268,10 +278,14 @@ export function AppHeader() {
           <ProfileContent />
         </Dialog>
         <Dialog open={isSettingsOpen} onOpenChange={setSettingsOpen}>
-          <SettingsContent />
+            <DialogContent>
+                <SettingsContent />
+            </DialogContent>
         </Dialog>
         <Dialog open={isSupportOpen} onOpenChange={setSupportOpen}>
-          <SupportContent />
+          <DialogContent>
+             <SupportContent />
+          </DialogContent>
         </Dialog>
       </>
     )}

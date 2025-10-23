@@ -88,7 +88,7 @@ export default function StaffDashboardPage() {
                         <Dialog open={isAddUserOpen} onOpenChange={setIsAddUserOpen}>
                             <DialogTrigger asChild>
                                 <Button>
-                                <PlusCircle className="mr-2 h-4 w-4" /> Add Student
+                                <UserPlus className="mr-2 h-4 w-4" /> Add Student
                                 </Button>
                             </DialogTrigger>
                             <DialogContent>
@@ -115,7 +115,7 @@ export default function StaffDashboardPage() {
                         <Dialog open={isEnrollStudentOpen} onOpenChange={setIsEnrollStudentOpen}>
                             <DialogTrigger asChild>
                                 <Button>
-                                <PlusCircle className="mr-2 h-4 w-4" /> Enroll Student
+                                <BookUp className="mr-2 h-4 w-4" /> Enroll Student
                                 </Button>
                             </DialogTrigger>
                             <DialogContent>
@@ -189,7 +189,36 @@ export default function StaffDashboardPage() {
                     </div>
                 </div>
             </CardHeader>
-            <CardContent className="flex-1 overflow-y-auto">
+            <CardContent className="flex-1 flex flex-col gap-4 overflow-y-auto pt-4">
+                <div className="grid gap-4 md:grid-cols-3">
+                     <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Total Students</CardTitle>
+                            <Users className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">1,250</div>
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">New Enrollments (24h)</CardTitle>
+                            <UserPlus className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">+12</div>
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Open Tickets</CardTitle>
+                            <BookUp className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">5</div>
+                        </CardContent>
+                    </Card>
+                </div>
                  {renderCurrentView()}
             </CardContent>
         </Card>

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Users2, PlusCircle, Search, Mail, Link as LinkIcon, MoreHorizontal, ChevronDown, Edit } from 'lucide-react';
+import { Users2, PlusCircle, Search, Mail, Link as LinkIcon, MoreHorizontal, ChevronDown, Edit, Send } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -27,6 +27,7 @@ import { Label } from '@/components/ui/label';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useToast } from '@/components/ui/use-toast';
 import { Progress } from '@/components/ui/progress';
+import { Textarea } from '@/components/ui/textarea';
 
 const initialChildren = [
   {
@@ -38,8 +39,8 @@ const initialChildren = [
     averageGrade: 'A-',
     status: 'Active',
     courses: [
-        { name: 'Intro to Web Dev', progress: 90, grade: 'A-' },
-        { name: 'Advanced JavaScript', progress: 60, grade: 'B' },
+        { name: 'Intro to Web Dev', progress: 90, grade: 'A-', instructor: 'Jane Doe' },
+        { name: 'Advanced JavaScript', progress: 60, grade: 'B', instructor: 'John Smith' },
     ]
   },
   {
@@ -51,7 +52,7 @@ const initialChildren = [
     averageGrade: 'B+',
     status: 'Active',
     courses: [
-        { name: 'UX Design Fundamentals', progress: 40, grade: 'B+' },
+        { name: 'UX Design Fundamentals', progress: 40, grade: 'B+', instructor: 'Alice Johnson' },
     ]
   },
 ];
@@ -66,6 +67,9 @@ export default function MyChildrenPage() {
   
   const [isEditProfileOpen, setEditProfileOpen] = useState(false);
   const [editingChild, setEditingChild] = useState<(typeof initialChildren[0]) | null>(null);
+
+  const [isMessageDialogOpen, setMessageDialogOpen] = useState(false);
+  const [messagingChild, setMessagingChild] = useState<(typeof initialChildren[0]) | null>(null);
 
   const handleLinkChild = () => {
     if (!newChildEmail.trim()) {
@@ -118,14 +122,22 @@ export default function MyChildrenPage() {
       setEditingChild(null);
   };
 
-  const handleMessageInstructor = (e: React.MouseEvent) => {
+  const handleMessageInstructor = (e: React.MouseEvent, child: typeof initialChildren[0]) => {
     e.stopPropagation();
-    toast({
-      title: 'Redirecting to Messages',
-      description: `You can message your child's instructors from the messages page.`,
-    });
-    router.push('/parent/messages');
+    setMessagingChild(child);
+    setMessageDialogOpen(true);
   };
+
+  const handleSendMessage = () => {
+    // This is a simulation. A real implementation would use an API.
+    toast({
+      title: 'Message Sent!',
+      description: `Your message regarding ${messagingChild?.name} has been sent.`,
+    });
+    setMessageDialogOpen(false);
+    setMessagingChild(null);
+  };
+
 
   return (
     <div className="space-y-8">
@@ -220,7 +232,7 @@ export default function MyChildrenPage() {
                                         <DropdownMenuItem onClick={() => handleEditProfile(child)}>
                                             <Edit className="mr-2 h-4 w-4"/> Edit Profile
                                         </DropdownMenuItem>
-                                        <DropdownMenuItem onClick={(e) => handleMessageInstructor(e)}>
+                                        <DropdownMenuItem onClick={(e) => handleMessageInstructor(e, child)}>
                                             <Mail className="mr-2 h-4 w-4"/> Message Instructor
                                         </DropdownMenuItem>
                                         <DropdownMenuItem className="text-red-500" onClick={() => handleUnlinkChild(child.id)}>
@@ -290,6 +302,24 @@ export default function MyChildrenPage() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditProfileOpen(false)}>Cancel</Button>
             <Button onClick={handleSaveProfile}>Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isMessageDialogOpen} onOpenChange={setMessageDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Message Instructor</DialogTitle>
+            <DialogDescription>
+              Sending a message regarding {messagingChild?.name}. Your message will be sent to all of their instructors.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Textarea placeholder="Type your message here..." className="min-h-[150px]" />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setMessageDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleSendMessage}><Send className="mr-2 h-4 w-4" /> Send Message</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

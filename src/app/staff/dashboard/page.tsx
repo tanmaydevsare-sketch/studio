@@ -1,16 +1,13 @@
 
 'use client';
 
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { QuickLink } from '@/components/quick-link';
-import { UserCheck, Folder, Wrench, Users, UserPlus, BookUp, Ticket, Book, LifeBuoy } from 'lucide-react';
-import Link from 'next/link';
-
-const recentActivities = [
-    { text: "Alice Johnson was enrolled in 'Intro to Web Dev'.", time: "2 hours ago" },
-    { text: "New student 'Charlie Brown' was added to the directory.", time: "Yesterday" },
-    { text: "Bob Williams was unenrolled from 'UX Design Fundamentals'.", time: "2 days ago" },
-];
+import { Users, UserPlus, BookUp, Folder, UserCheck, Ticket } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { StudentDirectoryTab } from '@/components/staff-tabs/student-directory-tab';
+import { EnrollmentsTab } from '@/components/staff-tabs/enrollments-tab';
+import { TicketsTab } from '@/components/staff-tabs/tickets-tab';
 
 export default function StaffDashboardPage() {
   return (
@@ -54,56 +51,33 @@ export default function StaffDashboardPage() {
                 </CardContent>
             </Card>
        </div>
+       
+        <Tabs defaultValue="directory" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="directory">
+                <Folder className="mr-2 h-4 w-4" />
+                Student Directory
+              </TabsTrigger>
+              <TabsTrigger value="enrollments">
+                <UserCheck className="mr-2 h-4 w-4" />
+                Enrollments
+              </TabsTrigger>
+               <TabsTrigger value="tickets">
+                <Ticket className="mr-2 h-4 w-4" />
+                Support Tickets
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="directory" className="mt-6">
+              <StudentDirectoryTab />
+            </TabsContent>
+            <TabsContent value="enrollments" className="mt-6">
+                <EnrollmentsTab />
+            </TabsContent>
+            <TabsContent value="tickets" className="mt-6">
+                <TicketsTab />
+            </TabsContent>
+          </Tabs>
 
-       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-           <div className="lg:col-span-2">
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>Quick Access</CardTitle>
-                        <CardDescription>Jump to your primary responsibilities.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        <QuickLink
-                            href="/staff/directory"
-                            title="Student Directory"
-                            description="View and manage student records."
-                            icon={Folder}
-                        />
-                        <QuickLink
-                            href="/staff/enrollments"
-                            title="Manage Enrollments"
-                            description="Enroll or unenroll students from courses."
-                            icon={UserCheck}
-                        />
-                         <QuickLink
-                            href="/support/tickets"
-                            title="Raise a Ticket"
-                            description="Open a ticket for a technical issue."
-                            icon={Ticket}
-                        />
-                    </CardContent>
-                </Card>
-           </div>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Recent Activity</CardTitle>
-                    <CardDescription>A log of recent administrative actions.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                     <ul className="space-y-4">
-                        {recentActivities.map((activity, index) => (
-                            <li key={index} className="flex items-start gap-3">
-                                <div className="mt-1 flex-shrink-0 h-2.5 w-2.5 rounded-full bg-primary" />
-                                <div>
-                                    <p className="text-sm">{activity.text}</p>
-                                    <p className="text-xs text-muted-foreground">{activity.time}</p>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                </CardContent>
-            </Card>
-       </div>
     </div>
   );
 }

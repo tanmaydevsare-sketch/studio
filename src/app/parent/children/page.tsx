@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -61,6 +62,7 @@ export default function MyChildrenPage() {
   const [isAddChildOpen, setAddChildOpen] = useState(false);
   const [newChildEmail, setNewChildEmail] = useState('');
   const { toast } = useToast();
+  const router = useRouter();
   
   const [isEditProfileOpen, setEditProfileOpen] = useState(false);
   const [editingChild, setEditingChild] = useState<(typeof initialChildren[0]) | null>(null);
@@ -116,11 +118,13 @@ export default function MyChildrenPage() {
       setEditingChild(null);
   };
 
-  const handleMessageInstructor = (childName: string) => {
+  const handleMessageInstructor = (e: React.MouseEvent) => {
+    e.stopPropagation();
     toast({
-      title: 'Message Instructor',
-      description: `This would open a message dialog for an instructor of ${childName}.`,
+      title: 'Redirecting to Messages',
+      description: `You can message your child's instructors from the messages page.`,
     });
+    router.push('/parent/messages');
   };
 
   return (
@@ -216,7 +220,7 @@ export default function MyChildrenPage() {
                                         <DropdownMenuItem onClick={() => handleEditProfile(child)}>
                                             <Edit className="mr-2 h-4 w-4"/> Edit Profile
                                         </DropdownMenuItem>
-                                        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleMessageInstructor(child.name); }}>
+                                        <DropdownMenuItem onClick={(e) => handleMessageInstructor(e)}>
                                             <Mail className="mr-2 h-4 w-4"/> Message Instructor
                                         </DropdownMenuItem>
                                         <DropdownMenuItem className="text-red-500" onClick={() => handleUnlinkChild(child.id)}>

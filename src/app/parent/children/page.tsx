@@ -199,28 +199,34 @@ export default function MyChildrenPage() {
             <Accordion type="single" collapsible className="w-full space-y-4">
                 {children.map(child => (
                     <AccordionItem value={child.id} key={child.id} className="border rounded-lg hover:bg-accent/50">
-                        <div className="grid grid-cols-[1fr,auto] items-center w-full p-4 font-medium text-left">
-                            <AccordionTrigger className="grid grid-cols-[2fr,1fr,1fr] w-full items-center gap-4 text-left p-0 hover:no-underline [&[data-state=open]>svg]:hidden">
-                               <div className="flex items-center gap-4">
-                                 <Avatar className="h-12 w-12">
-                                    <AvatarImage src={child.avatar} alt={child.name} />
-                                    <AvatarFallback>{child.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <div>
-                                    <h3 className="font-semibold text-lg">{child.name}</h3>
-                                    <p className="text-sm text-muted-foreground">{child.email}</p>
+                        <div className="flex items-center w-full p-4 font-medium text-left">
+                            <AccordionTrigger className="flex-1 p-0 hover:no-underline [&[data-state=open]>svg]:hidden">
+                                <div className="flex items-center gap-4">
+                                    <div className="flex items-center gap-4">
+                                        <Avatar className="h-12 w-12">
+                                            <AvatarImage src={child.avatar} alt={child.name} />
+                                            <AvatarFallback>{child.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <div>
+                                            <h3 className="font-semibold text-lg">{child.name}</h3>
+                                            <p className="text-sm text-muted-foreground">{child.email}</p>
+                                        </div>
+                                    </div>
                                 </div>
-                               </div>
-                                <div className="text-sm text-center">
+                            </AccordionTrigger>
+                            <div className="flex-1 flex justify-center text-sm text-center">
+                                <div>
                                     <p className="font-semibold">{child.enrolledCourses}</p>
                                     <p className="text-xs text-muted-foreground">Courses</p>
                                 </div>
-                                <div className="text-sm text-center">
+                            </div>
+                             <div className="flex-1 flex justify-center text-sm text-center">
+                                <div>
                                     <p className="font-semibold">{child.averageGrade}</p>
                                     <p className="text-xs text-muted-foreground">Avg. Grade</p>
                                 </div>
-                            </AccordionTrigger>
-                             <div className="flex items-center gap-2 ml-4">
+                            </div>
+                            <div className="flex items-center justify-end gap-2 ml-4">
                                  <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="ghost" size="icon">

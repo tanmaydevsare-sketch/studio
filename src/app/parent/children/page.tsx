@@ -201,8 +201,8 @@ export default function MyChildrenPage() {
                     <AccordionItem value={child.id} key={child.id} className="border rounded-lg hover:bg-accent/50">
                         <div className="flex items-center w-full p-4 font-medium text-left">
                             <AccordionTrigger className="flex-1 p-0 hover:no-underline [&[data-state=open]>svg]:hidden w-full">
-                               <div className="grid grid-cols-[2fr_1fr_1fr] w-full items-center gap-4 text-left">
-                                   <div className="flex items-center gap-4">
+                               <div className="grid grid-cols-3 w-full items-center gap-4 text-left">
+                                   <div className="flex items-center gap-4 col-span-1">
                                      <Avatar className="h-12 w-12">
                                         <AvatarImage src={child.avatar} alt={child.name} />
                                         <AvatarFallback>{child.name.charAt(0)}</AvatarFallback>

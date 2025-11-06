@@ -1,8 +1,10 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Bot, BookOpen, Users } from 'lucide-react';
+import { ArrowRight, Bot, BookOpen, Users, Search, CheckCircle } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function LandingPage() {
   return (
@@ -45,17 +47,14 @@ export default function LandingPage() {
             <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
               Academix is a revolutionary platform that uses artificial intelligence to create personalized learning experiences for everyone.
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <Button size="lg" asChild>
-                <Link href="/signup">
-                  Get Started for Free <ArrowRight className="ml-2" />
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <Link href="/dashboard">
-                  Explore Dashboard
-                </Link>
-              </Button>
+             <div className="mt-8 max-w-xl mx-auto">
+                <div className="relative">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input placeholder="What do you want to learn?" className="w-full h-14 pl-12 pr-32 rounded-full text-base"/>
+                    <Button size="lg" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full h-10">
+                        Search
+                    </Button>
+                </div>
             </div>
           </div>
         </section>
@@ -76,7 +75,7 @@ export default function LandingPage() {
                 </div>
                 <h3 className="text-xl font-semibold font-heading">AI-Powered Course Generation</h3>
                 <p className="mt-2 text-muted-foreground">
-                  Instantly generate comprehensive course outlines and content from a simple topic idea.
+                  Instantly generate comprehensive course outlines, descriptions, and lesson ideas from a simple topic, accelerating your content creation process.
                 </p>
               </div>
               <div className="flex flex-col items-center">
@@ -85,7 +84,7 @@ export default function LandingPage() {
                 </div>
                 <h3 className="text-xl font-semibold font-heading">Interactive Learning Modules</h3>
                 <p className="mt-2 text-muted-foreground">
-                  Engage learners with videos, quizzes, text-based lessons, and unique AI roleplaying scenarios.
+                  Go beyond simple videos. Engage learners with quizzes, text-based lessons, and unique AI-powered roleplaying scenarios for practical skill development.
                 </p>
               </div>
               <div className="flex flex-col items-center">
@@ -94,11 +93,77 @@ export default function LandingPage() {
                 </div>
                 <h3 className="text-xl font-semibold font-heading">Flexible User Roles</h3>
                 <p className="mt-2 text-muted-foreground">
-                  A comprehensive role system for platform owners, institutions, instructors, and students.
+                  Our platform supports a comprehensive role system for institutions, solo instructors, students, and parents, ensuring everyone has the right tools for their needs.
                 </p>
               </div>
             </div>
           </div>
+        </section>
+
+         {/* Pricing Section */}
+        <section className="py-16 md:py-24">
+            <div className="container mx-auto px-4">
+                 <div className="text-center mb-12">
+                    <h2 className="text-3xl md:text-4xl font-bold font-heading">Find a Plan That's Right For You</h2>
+                    <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
+                        Whether you're a solo creator or a large institution, we have a plan that fits your needs.
+                    </p>
+                </div>
+                <div className="grid lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                    <Card className="flex flex-col">
+                        <CardHeader>
+                            <CardTitle className="text-2xl">For Independent Users</CardTitle>
+                            <CardDescription>Perfect for solo instructors and individual learners.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow space-y-4">
+                           <div className="border rounded-lg p-4">
+                             <h4 className="font-bold">Creator Pro</h4>
+                             <p className="text-3xl font-bold my-2">$49<span className="text-sm font-normal text-muted-foreground">/month</span></p>
+                             <ul className="space-y-2 text-sm text-muted-foreground">
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Unlimited course creation</li>
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Marketing & coupon tools</li>
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Direct student communication</li>
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Payout management</li>
+                             </ul>
+                           </div>
+                           <div className="border rounded-lg p-4">
+                             <h4 className="font-bold">Learner</h4>
+                             <p className="text-3xl font-bold my-2">Free<span className="text-sm font-normal text-muted-foreground"> to sign up</span></p>
+                             <ul className="space-y-2 text-sm text-muted-foreground">
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Pay per course</li>
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Access to entire public catalog</li>
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Track your own progress</li>
+                             </ul>
+                           </div>
+                        </CardContent>
+                        <CardFooter>
+                            <Button className="w-full" asChild><Link href="/signup">Get Started</Link></Button>
+                        </CardFooter>
+                    </Card>
+                     <Card className="flex flex-col border-primary shadow-lg">
+                        <CardHeader>
+                            <CardTitle className="text-2xl">For Institutions</CardTitle>
+                            <CardDescription>A complete solution for universities, schools, and companies.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow space-y-4">
+                            <div className="border rounded-lg p-4 bg-muted/20">
+                             <h4 className="font-bold">Enterprise</h4>
+                             <p className="text-3xl font-bold my-2">$5,000<span className="text-sm font-normal text-muted-foreground">/month</span></p>
+                             <ul className="space-y-2 text-sm text-muted-foreground">
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Full institutional management</li>
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Admin, Instructor, Staff, Student & Parent roles</li>
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Advanced analytics & reporting</li>
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Custom branding & SSO</li>
+                                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Dedicated technical support</li>
+                             </ul>
+                           </div>
+                        </CardContent>
+                        <CardFooter>
+                            <Button className="w-full" asChild><Link href="/signup">Contact Sales</Link></Button>
+                        </CardFooter>
+                    </Card>
+                </div>
+            </div>
         </section>
       </main>
 

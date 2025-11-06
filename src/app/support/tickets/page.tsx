@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Textarea } from '@/components/ui/textarea';
 
 const tickets = [
     { id: '#1138', subject: 'Platform-wide login issues', user: 'Superadmin', status: 'Open', priority: 'High', lastUpdate: '2m ago', description: 'Users are reporting that they are unable to log in to the platform. The issue seems to be intermittent and affects users across different roles. We need to investigate the authentication service immediately.' },

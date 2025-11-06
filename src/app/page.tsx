@@ -167,7 +167,7 @@ export default function LandingPage() {
                         Whether you're a solo creator or a large institution, we have a plan that fits your needs.
                     </p>
                 </div>
-                <Tabs defaultValue="individuals" className="max-w-5xl mx-auto">
+                <Tabs defaultValue="individuals" className="max-w-6xl mx-auto">
                     <TabsList className="grid w-full grid-cols-2 mb-8">
                         <TabsTrigger value="individuals">For Individuals</TabsTrigger>
                         <TabsTrigger value="institutions">For Institutions</TabsTrigger>
@@ -212,25 +212,63 @@ export default function LandingPage() {
                         </div>
                     </TabsContent>
                     <TabsContent value="institutions">
-                        <Card className="flex flex-col max-w-md mx-auto border-primary shadow-lg">
-                            <CardHeader>
-                                <CardTitle className="text-2xl">Enterprise</CardTitle>
-                                <CardDescription>A complete solution for universities, schools, and companies.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex-grow space-y-4">
-                                <p className="text-4xl font-bold">$5,000<span className="text-sm font-normal text-muted-foreground">/month</span></p>
-                                <ul className="space-y-2 text-sm text-muted-foreground">
-                                    <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Full institutional management</li>
-                                    <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Admin, Instructor, Staff, Student & Parent roles</li>
-                                    <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Advanced analytics & reporting</li>
-                                    <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Custom branding & SSO</li>
-                                    <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Dedicated technical support</li>
-                                </ul>
-                            </CardContent>
-                            <CardFooter>
-                                <Button className="w-full" asChild><Link href="/signup">Contact Sales</Link></Button>
-                            </CardFooter>
-                        </Card>
+                        <div className="grid md:grid-cols-3 gap-8">
+                            <Card className="flex flex-col">
+                                <CardHeader>
+                                    <CardTitle className="text-2xl">Starter</CardTitle>
+                                    <CardDescription>For small teams and departments.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="flex-grow space-y-4">
+                                    <p className="text-4xl font-bold">$999<span className="text-sm font-normal text-muted-foreground">/month</span></p>
+                                    <ul className="space-y-2 text-sm text-muted-foreground">
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Up to 100 users</li>
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Core course management</li>
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Basic analytics</li>
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Standard support</li>
+                                    </ul>
+                                </CardContent>
+                                <CardFooter>
+                                    <Button variant="secondary" className="w-full" asChild><Link href="/signup">Get Started</Link></Button>
+                                </CardFooter>
+                            </Card>
+                             <Card className="flex flex-col border-primary shadow-lg">
+                                <CardHeader>
+                                    <CardTitle className="text-2xl">Pro</CardTitle>
+                                    <CardDescription>A balanced solution for growing institutions.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="flex-grow space-y-4">
+                                    <p className="text-4xl font-bold">$2,500<span className="text-sm font-normal text-muted-foreground">/month</span></p>
+                                    <ul className="space-y-2 text-sm text-muted-foreground">
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Up to 1,000 users</li>
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Advanced analytics & reporting</li>
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Certificate management</li>
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Custom branding</li>
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Priority support</li>
+                                    </ul>
+                                </CardContent>
+                                <CardFooter>
+                                    <Button className="w-full" asChild><Link href="/signup">Contact Sales</Link></Button>
+                                </CardFooter>
+                            </Card>
+                            <Card className="flex flex-col">
+                                <CardHeader>
+                                    <CardTitle className="text-2xl">Enterprise</CardTitle>
+                                    <CardDescription>Complete control for large organizations.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="flex-grow space-y-4">
+                                    <p className="text-4xl font-bold">Custom</p>
+                                    <ul className="space-y-2 text-sm text-muted-foreground">
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Unlimited users</li>
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Single Sign-On (SSO)</li>
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />API access</li>
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Dedicated account manager</li>
+                                    </ul>
+                                </CardContent>
+                                <CardFooter>
+                                    <Button variant="secondary" className="w-full" asChild><Link href="/signup">Contact Sales</Link></Button>
+                                </CardFooter>
+                            </Card>
+                        </div>
                     </TabsContent>
                 </Tabs>
             </div>

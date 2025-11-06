@@ -20,7 +20,6 @@ const roles = [
     { name: 'Independent Student', title: 'Public Learner', icon: Contact },
     { name: 'Parent', title: 'Guardian', icon: HeartHandshake },
     { name: 'Staff', title: 'Administrative Support', icon: Users },
-    { name: 'Technical Support', title: 'Platform Support', icon: Wrench },
 ];
 
 export default function SignupPage() {

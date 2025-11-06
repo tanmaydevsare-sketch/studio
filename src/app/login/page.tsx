@@ -21,7 +21,6 @@ const roles = [
     { name: 'Independent Student', title: 'Public Learner', icon: Contact, path: '/courses' },
     { name: 'Parent', title: 'Guardian', icon: HeartHandshake, path: '/parent/dashboard' },
     { name: 'Staff', title: 'Administrative Support', icon: Users, path: '/staff/dashboard' },
-    { name: 'Technical Support', title: 'Platform Support', icon: Wrench, path: '/support/tickets' },
 ];
 
 export default function LoginPage() {

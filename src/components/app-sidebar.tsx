@@ -82,11 +82,6 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/staff/directory', label: 'Student Directory', icon: Folder },
         { href: '/staff/enrollments', label: 'Enrollments', icon: UserCheck },
     ],
-    'Technical Support': [
-        { href: '/support/tickets', label: 'Tickets', icon: Ticket },
-        { href: '/support/status', label: 'System Status', icon: Server },
-        { href: '/support/knowledge-base', label: 'Knowledge Base', icon: Book },
-    ],
 };
 
 const defaultNavItems = [

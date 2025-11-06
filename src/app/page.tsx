@@ -183,6 +183,7 @@ export default function LandingPage() {
                                     <p className="text-4xl font-bold">$49<span className="text-sm font-normal text-muted-foreground">/month</span></p>
                                     <ul className="space-y-2 text-sm text-muted-foreground">
                                         <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Unlimited course creation</li>
+                                        <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Host live classes & webinars</li>
                                         <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Marketing & coupon tools</li>
                                         <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Direct student communication</li>
                                         <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-primary" />Payout management</li>

@@ -101,11 +101,6 @@ export default function TicketsPage() {
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
-                                 <AccordionTrigger className="w-full">
-                                    <DropdownMenuItem className="w-full cursor-pointer">
-                                        <MessageSquare className="mr-2 h-4 w-4" /> View Ticket
-                                    </DropdownMenuItem>
-                                 </AccordionTrigger>
                                  <DropdownMenuItem>Assign to Self</DropdownMenuItem>
                                  <DropdownMenuItem>Close Ticket</DropdownMenuItem>
                               </DropdownMenuContent>

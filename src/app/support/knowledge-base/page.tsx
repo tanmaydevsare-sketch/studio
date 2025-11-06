@@ -173,4 +173,3 @@ function ArticleEditorDialog({ article, onSave, onClose }: { article: Article | 
         </DialogContent>
     );
 }
-

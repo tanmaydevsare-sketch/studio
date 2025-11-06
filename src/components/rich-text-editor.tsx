@@ -30,7 +30,7 @@ const formats = [
 
 interface RichTextEditorProps extends ReactQuillProps {
   id?: string;
-  value: string;
+  value: string | { text: string };
   onChange: (value: string) => void;
   placeholder?: string;
   className?: string;
@@ -61,12 +61,14 @@ export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
       }
     }, [ref]);
 
+    const editorValue = typeof value === 'string' ? value : value?.text || '';
+
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>
         <QuillEditor
           ref={quillRef}
           theme="snow"
-          value={value}
+          value={editorValue}
           onChange={onChange}
           modules={modules}
           formats={formats}

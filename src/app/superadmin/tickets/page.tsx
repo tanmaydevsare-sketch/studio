@@ -1,6 +1,7 @@
 
 'use client';
 
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Ticket, Search, MoreHorizontal, ChevronDown, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -79,61 +80,61 @@ export default function AllTicketsPage() {
                 <TableBody>
                   {tickets.map((ticket) => (
                     <AccordionItem value={ticket.id} key={ticket.id} asChild>
-                      <>
+                      <React.Fragment>
                         <TableRow className="hover:bg-muted/50 data-[state=open]:bg-muted">
-                           <AccordionTrigger asChild>
-                            <>
-                              <TableCell className="font-mono text-xs">{ticket.id}</TableCell>
-                              <TableCell className="font-medium">{ticket.subject}</TableCell>
-                              <TableCell>{ticket.user}</TableCell>
-                              <TableCell>
-                                <Badge variant={ticket.status === 'Closed' ? 'outline' : 'default'}>{ticket.status}</Badge>
-                              </TableCell>
-                              <TableCell>
-                                <Badge variant={ticket.priority === 'High' ? 'destructive' : (ticket.priority === 'Medium' ? 'secondary' : 'outline')}>{ticket.priority}</Badge>
-                              </TableCell>
-                              <TableCell>{ticket.lastUpdate}</TableCell>
-                            </>
-                          </AccordionTrigger>
-                          <TableCell className="text-right">
-                            <div className="flex justify-end items-center">
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon">
-                                    <MoreHorizontal className="h-4 w-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  <DropdownMenuItem>
-                                      <MessageSquare className="mr-2 h-4 w-4" />
-                                      View Ticket
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem>Assign to Self</DropdownMenuItem>
-                                  <DropdownMenuItem>Close Ticket</DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                              <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
-                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                              </AccordionTrigger>
-                            </div>
-                          </TableCell>
+                            <AccordionTrigger asChild>
+                                <>
+                                    <TableCell className="font-mono text-xs">{ticket.id}</TableCell>
+                                    <TableCell className="font-medium">{ticket.subject}</TableCell>
+                                    <TableCell>{ticket.user}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={ticket.status === 'Closed' ? 'outline' : 'default'}>{ticket.status}</Badge>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Badge variant={ticket.priority === 'High' ? 'destructive' : (ticket.priority === 'Medium' ? 'secondary' : 'outline')}>{ticket.priority}</Badge>
+                                    </TableCell>
+                                    <TableCell>{ticket.lastUpdate}</TableCell>
+                                </>
+                            </AccordionTrigger>
+                            <TableCell className="text-right">
+                                <div className="flex justify-end items-center">
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="icon">
+                                        <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                    <DropdownMenuItem>
+                                        <MessageSquare className="mr-2 h-4 w-4" />
+                                        View Ticket
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>Assign to Self</DropdownMenuItem>
+                                    <DropdownMenuItem>Close Ticket</DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                                <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
+                                    <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                </AccordionTrigger>
+                                </div>
+                            </TableCell>
                         </TableRow>
                         <TableRow>
-                          <TableCell colSpan={7} className="p-0">
-                            <AccordionContent>
-                              <div className="p-4 bg-muted/50 space-y-4">
-                                <h4 className="font-semibold">Ticket Details</h4>
-                                <p className="text-sm text-muted-foreground">{ticket.description}</p>
-                                <div className="space-y-2">
-                                  <h5 className="font-semibold text-sm">Response</h5>
-                                  <Textarea placeholder="Type your response here..." />
-                                  <Button size="sm">Post Reply</Button>
-                                </div>
-                              </div>
-                            </AccordionContent>
-                          </TableCell>
+                            <TableCell colSpan={7} className="p-0">
+                                <AccordionContent>
+                                    <div className="p-4 bg-muted/50 space-y-4">
+                                        <h4 className="font-semibold">Ticket Details</h4>
+                                        <p className="text-sm text-muted-foreground">{ticket.description}</p>
+                                        <div className="space-y-2">
+                                        <h5 className="font-semibold text-sm">Response</h5>
+                                        <Textarea placeholder="Type your response here..."/>
+                                        <Button size="sm">Post Reply</Button>
+                                        </div>
+                                    </div>
+                                </AccordionContent>
+                            </TableCell>
                         </TableRow>
-                      </>
+                      </React.Fragment>
                     </AccordionItem>
                   ))}
                 </TableBody>

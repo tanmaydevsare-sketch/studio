@@ -34,6 +34,7 @@ const roleNavItems: Record<string, { href: string; label: string; icon: React.El
         { href: '/superadmin/catalog', label: 'Global Catalog', icon: BookOpen },
         { href: '/superadmin/reports', label: 'Reports', icon: BarChart },
         { href: '/superadmin/tickets', label: 'All Tickets', icon: Ticket },
+        { href: '/superadmin/knowledge-base', label: 'Knowledge Base', icon: Book },
         { href: '/superadmin/status', label: 'System Status', icon: Server },
         { href: '/superadmin/billing', label: 'Billing', icon: DollarSign },
     ],

@@ -64,12 +64,12 @@ export default function TicketsPage() {
             </div>
         </CardHeader>
         <CardContent>
-          <Accordion type="single" collapsible>
+          <Accordion type="single" collapsible className="w-full">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Ticket ID</TableHead>
-                  <TableHead>Subject</TableHead>
+                  <TableHead className="w-[10%]">Ticket ID</TableHead>
+                  <TableHead className="w-[30%]">Subject</TableHead>
                   <TableHead>User</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Priority</TableHead>
@@ -81,7 +81,7 @@ export default function TicketsPage() {
                 {tickets.map((ticket) => (
                   <AccordionItem value={ticket.id} key={ticket.id} asChild>
                     <>
-                      <TableRow className="hover:bg-muted/50">
+                      <TableRow className="hover:bg-muted/50 data-[state=open]:bg-muted">
                         <TableCell className="font-mono text-xs">{ticket.id}</TableCell>
                         <TableCell className="font-medium">{ticket.subject}</TableCell>
                         <TableCell>{ticket.user}</TableCell>
@@ -93,25 +93,27 @@ export default function TicketsPage() {
                         </TableCell>
                         <TableCell>{ticket.lastUpdate}</TableCell>
                         <TableCell className="text-right">
-                           <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon">
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuItem>
-                                    <AccordionTrigger className="w-full flex items-center justify-between p-0 hover:no-underline [&>svg]:hidden">
+                           <div className="flex justify-end items-center">
+                             <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                 <AccordionTrigger className="w-full">
+                                    <DropdownMenuItem className="w-full cursor-pointer">
                                         <MessageSquare className="mr-2 h-4 w-4" /> View Ticket
-                                    </AccordionTrigger>
-                                </DropdownMenuItem>
-                               <DropdownMenuItem>Assign to Self</DropdownMenuItem>
-                               <DropdownMenuItem>Close Ticket</DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                           <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
-                                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                            </AccordionTrigger>
+                                    </DropdownMenuItem>
+                                 </AccordionTrigger>
+                                 <DropdownMenuItem>Assign to Self</DropdownMenuItem>
+                                 <DropdownMenuItem>Close Ticket</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                             <AccordionTrigger className="p-1 hover:no-underline [&[data-state=open]>svg]:rotate-180">
+                                  <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                              </AccordionTrigger>
+                           </div>
                         </TableCell>
                       </TableRow>
                       <TableRow>

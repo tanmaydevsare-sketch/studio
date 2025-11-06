@@ -5,6 +5,16 @@ import { ArrowRight, Bot, BookOpen, Users, Search, CheckCircle } from 'lucide-re
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { courses } from '@/lib/data';
+import { CourseCard } from '@/components/course-card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
+const featuredCourses = courses.slice(0, 3);
+const instructors = [
+  { name: 'Jane Doe', avatar: 'https://picsum.photos/seed/user1/100/100', tagline: 'Web Development Expert' },
+  { name: 'John Smith', avatar: 'https://picsum.photos/seed/user2/100/100', tagline: 'JavaScript Specialist' },
+  { name: 'Alice Johnson', avatar: 'https://picsum.photos/seed/user3/100/100', tagline: 'UX/UI Designer' },
+];
 
 export default function LandingPage() {
   return (
@@ -98,6 +108,52 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Featured Courses Section */}
+        <section className="py-16 md:py-24">
+            <div className="container mx-auto px-4">
+                <div className="text-center mb-12">
+                    <h2 className="text-3xl md:text-4xl font-bold font-heading">Featured Courses</h2>
+                    <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
+                        Explore some of our most popular courses, crafted by expert instructors.
+                    </p>
+                </div>
+                <div className="grid md:grid-cols-3 gap-6">
+                    {featuredCourses.map(course => (
+                        <CourseCard key={course.id} course={course} />
+                    ))}
+                </div>
+                <div className="text-center mt-12">
+                    <Button size="lg" asChild>
+                        <Link href="/courses">View All Courses <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                    </Button>
+                </div>
+            </div>
+        </section>
+        
+        {/* Meet Our Instructors Section */}
+        <section className="py-16 md:py-24 bg-secondary/50">
+            <div className="container mx-auto px-4">
+                 <div className="text-center mb-12">
+                    <h2 className="text-3xl md:text-4xl font-bold font-heading">Meet Our Instructors</h2>
+                    <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
+                        Learn from the best. Our instructors are industry experts passionate about sharing their knowledge.
+                    </p>
+                </div>
+                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {instructors.map(instructor => (
+                        <div key={instructor.name} className="flex flex-col items-center text-center">
+                            <Avatar className="h-32 w-32 mb-4">
+                                <AvatarImage src={instructor.avatar} alt={instructor.name} />
+                                <AvatarFallback>{instructor.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <h4 className="text-xl font-semibold">{instructor.name}</h4>
+                            <p className="text-muted-foreground">{instructor.tagline}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
         </section>
 
          {/* Pricing Section */}

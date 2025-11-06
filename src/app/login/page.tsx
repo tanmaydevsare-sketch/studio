@@ -8,20 +8,26 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from '@/components/ui/select';
 import { LogIn, UserPlus, Shield, Building, User, UserSquare, GraduationCap, Contact, HeartHandshake, Users, Wrench } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
-const roles = [
-    { name: 'Superadmin', title: 'Platform Owner', icon: Shield, path: '/superadmin/dashboard' },
+const institutionalRoles = [
     { name: 'Admin', title: 'Institution Manager', icon: Building, path: '/admin/dashboard' },
     { name: 'Instructor', title: 'Teacher/Trainer', icon: User, path: '/instructor/dashboard' },
-    { name: 'Independent Instructor', title: 'Solo Creator', icon: UserSquare, path: '/independent-instructor/dashboard' },
     { name: 'Student', title: 'Institutional Learner', icon: GraduationCap, path: '/dashboard' },
-    { name: 'Independent Student', title: 'Public Learner', icon: Contact, path: '/courses' },
     { name: 'Parent', title: 'Guardian', icon: HeartHandshake, path: '/parent/dashboard' },
     { name: 'Staff', title: 'Administrative Support', icon: Users, path: '/staff/dashboard' },
 ];
+
+const independentRoles = [
+    { name: 'Independent Instructor', title: 'Solo Creator', icon: UserSquare, path: '/independent-instructor/dashboard' },
+    { name: 'Independent Student', title: 'Public Learner', icon: Contact, path: '/courses' },
+];
+
+const superadminRole = { name: 'Superadmin', title: 'Platform Owner', icon: Shield, path: '/superadmin/dashboard' };
+
+const allRoles = [...institutionalRoles, ...independentRoles, superadminRole];
 
 export default function LoginPage() {
     const router = useRouter();
@@ -33,7 +39,7 @@ export default function LoginPage() {
     const handleRoleChange = (roleName: string) => {
         setSelectedRole(roleName);
         if (roleName) {
-            const roleInfo = roles.find(r => r.name === roleName);
+            const roleInfo = allRoles.find(r => r.name === roleName);
             if (roleInfo) {
                 const demoEmail = `${roleInfo.name.toLowerCase().replace(/\s/g, '.')}@academix.com`;
                 setEmail(demoEmail);
@@ -51,7 +57,7 @@ export default function LoginPage() {
             return;
         }
 
-        const roleInfo = roles.find(r => r.name === selectedRole);
+        const roleInfo = allRoles.find(r => r.name === selectedRole);
         if (!roleInfo) {
             toast({ variant: 'destructive', title: 'Login Failed', description: 'Invalid role selected.'});
             return;
@@ -90,17 +96,24 @@ export default function LoginPage() {
                                     <SelectValue placeholder="Select a role to autofill demo creds..." />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {roles.map(role => {
-                                        const Icon = role.icon;
-                                        return (
-                                            <SelectItem key={role.name} value={role.name}>
-                                                <div className="flex items-center gap-3">
-                                                    <Icon className="h-5 w-5 text-muted-foreground" />
-                                                    <span>{role.name} ({role.title})</span>
-                                                </div>
-                                            </SelectItem>
-                                        )
-                                    })}
+                                    <SelectGroup>
+                                        <SelectLabel>Institutional Users</SelectLabel>
+                                        {institutionalRoles.map(role => {
+                                            const Icon = role.icon;
+                                            return <SelectItem key={role.name} value={role.name}><div className="flex items-center gap-3"><Icon className="h-5 w-5 text-muted-foreground" /><span>{role.name} ({role.title})</span></div></SelectItem>
+                                        })}
+                                    </SelectGroup>
+                                    <SelectGroup>
+                                        <SelectLabel>Independent Users</SelectLabel>
+                                        {independentRoles.map(role => {
+                                            const Icon = role.icon;
+                                            return <SelectItem key={role.name} value={role.name}><div className="flex items-center gap-3"><Icon className="h-5 w-5 text-muted-foreground" /><span>{role.name} ({role.title})</span></div></SelectItem>
+                                        })}
+                                    </SelectGroup>
+                                    <SelectGroup>
+                                        <SelectLabel>Platform Management</SelectLabel>
+                                         <SelectItem key={superadminRole.name} value={superadminRole.name}><div className="flex items-center gap-3"><Shield className="h-5 w-5 text-muted-foreground" /><span>{superadminRole.name} ({superadminRole.title})</span></div></SelectItem>
+                                    </SelectGroup>
                                 </SelectContent>
                             </Select>
                         </div>

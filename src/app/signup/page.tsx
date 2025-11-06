@@ -8,19 +8,23 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from '@/components/ui/select';
 import { UserPlus, Shield, Building, User, UserSquare, GraduationCap, Contact, HeartHandshake, Users, Wrench } from 'lucide-react';
 
-const roles = [
-    { name: 'Superadmin', title: 'Platform Owner', icon: Shield },
+const institutionalRoles = [
     { name: 'Admin', title: 'Institution Manager', icon: Building },
     { name: 'Instructor', title: 'Teacher/Trainer', icon: User },
-    { name: 'Independent Instructor', title: 'Solo Creator', icon: UserSquare },
     { name: 'Student', title: 'Institutional Learner', icon: GraduationCap },
-    { name: 'Independent Student', title: 'Public Learner', icon: Contact },
     { name: 'Parent', title: 'Guardian', icon: HeartHandshake },
     { name: 'Staff', title: 'Administrative Support', icon: Users },
 ];
+
+const independentRoles = [
+    { name: 'Independent Instructor', title: 'Solo Creator', icon: UserSquare },
+    { name: 'Independent Student', title: 'Public Learner', icon: Contact },
+];
+
+const allRoles = [...institutionalRoles, ...independentRoles];
 
 export default function SignupPage() {
     const router = useRouter();
@@ -112,17 +116,20 @@ export default function SignupPage() {
                                     <SelectValue placeholder="I am a..." />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {roles.map(role => {
-                                        const Icon = role.icon;
-                                        return (
-                                            <SelectItem key={role.name} value={role.name}>
-                                                <div className="flex items-center gap-3">
-                                                    <Icon className="h-5 w-5 text-muted-foreground" />
-                                                    <span>{role.name} ({role.title})</span>
-                                                </div>
-                                            </SelectItem>
-                                        )
-                                    })}
+                                     <SelectGroup>
+                                        <SelectLabel>Institutional Users</SelectLabel>
+                                        {institutionalRoles.map(role => {
+                                            const Icon = role.icon;
+                                            return <SelectItem key={role.name} value={role.name}><div className="flex items-center gap-3"><Icon className="h-5 w-5 text-muted-foreground" /><span>{role.name} ({role.title})</span></div></SelectItem>
+                                        })}
+                                    </SelectGroup>
+                                    <SelectGroup>
+                                        <SelectLabel>Independent Users</SelectLabel>
+                                        {independentRoles.map(role => {
+                                            const Icon = role.icon;
+                                            return <SelectItem key={role.name} value={role.name}><div className="flex items-center gap-3"><Icon className="h-5 w-5 text-muted-foreground" /><span>{role.name} ({role.title})</span></div></SelectItem>
+                                        })}
+                                    </SelectGroup>
                                 </SelectContent>
                             </Select>
                         </div>

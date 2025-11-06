@@ -10,9 +10,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 
 const tickets = [
-    { id: '#1138', subject: 'Platform-wide login issues', user: 'Superadmin', status: 'Open', priority: 'High', lastUpdate: '2m ago' },
-    { id: '#1139', subject: 'Cannot upload course video', user: 'Jane Doe', status: 'In Progress', priority: 'Medium', lastUpdate: '1h ago' },
-    { id: '#1140', subject: 'Student can\'t see grades', user: 'John Smith', status: 'Open', priority: 'Medium', lastUpdate: '3h ago' },
+    { id: '#1139', subject: 'Cannot upload course video', user: 'Jane Doe (Indie)', status: 'In Progress', priority: 'Medium', lastUpdate: '1h ago' },
+    { id: '#1140', subject: 'Student can\'t see grades', user: 'John Smith (Southlake)', status: 'Open', priority: 'Medium', lastUpdate: '3h ago' },
     { id: '#1141', subject: 'Certificate generation failed', user: 'Admin (Northwood)', status: 'Closed', priority: 'Low', lastUpdate: '1d ago' },
 ];
 

@@ -75,7 +75,7 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                     </div>
                 );
             case 'text':
-                return <div dangerouslySetInnerHTML={{ __html: lesson.content?.text || 'This is the text content for the lesson. It would contain detailed explanations, code snippets, and examples to help you understand the topic better. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.' }} />;
+                return <div className="prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: lesson.content?.text || 'This is the text content for the lesson. It would contain detailed explanations, code snippets, and examples to help you understand the topic better. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.' }} />;
             case 'quiz':
             case 'roleplay':
             case 'flashcard':
@@ -87,9 +87,9 @@ export default function LessonPage({ params }: { params: { courseId: string, les
             case 'fill-in-the-blanks':
             case 'word-bank':
             case 'numeric-entry':
-                return <p>{lessonDescription}</p>;
+                return <div>{lessonDescription}</div>;
             default:
-                return <p>Lesson content not available.</p>;
+                return <div>Lesson content not available.</div>;
         }
     }
 

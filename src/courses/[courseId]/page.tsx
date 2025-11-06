@@ -56,7 +56,7 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
 
             <div className="mt-12">
                 <h2 className="text-2xl font-bold font-heading mb-4">Course Content</h2>
-                <Accordion type="single" collapsible className="w-full" defaultValue={`item-${course.modules[0]?.id}`}>
+                <Accordion type="single" collapsible className="w-full" defaultValue={course.modules.length > 0 ? `item-${course.modules[0]?.id}` : undefined}>
                     {course.modules.map((module) => (
                         <AccordionItem value={`item-${module.id}`} key={module.id}>
                             <AccordionTrigger className="text-lg font-semibold hover:no-underline">

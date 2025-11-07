@@ -1,14 +1,13 @@
 
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
 import type { ReactQuillProps } from 'react-quill';
 
-// Step 1: Dynamically import ReactQuill to ensure it only runs on the client-side.
-// This is critical because the library interacts directly with the browser's DOM.
+// Dynamically import ReactQuill to ensure it only runs on the client-side.
 const QuillEditor = dynamic(() => import('react-quill'), { ssr: false });
 
 const modules = {
@@ -36,25 +35,18 @@ interface RichTextEditorProps extends ReactQuillProps {
   className?: string;
 }
 
-// Step 2: Use React.forwardRef to correctly pass a ref down to the QuillEditor component.
-// This is essential for accessing the underlying Quill instance for the patch.
+// Use React.forwardRef to correctly pass a ref down to the QuillEditor component.
 export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
   ({ id, value, onChange, placeholder, className, ...props }, ref) => {
 
-    // Step 3: Implement the useEffect patch. This is the definitive fix.
-    // This hook runs once after the component mounts on the client.
+    // Implement the useEffect patch. This is the definitive fix.
     useEffect(() => {
-      // The `ref` here is the forwarded ref pointing to the ReactQuill component.
-      // We check if it exists and has been assigned.
       if (ref && typeof ref !== 'function' && ref.current) {
-        // We get the actual Quill editor instance from the ReactQuill component.
         const editor = ref.current.getEditor();
-        // We access the toolbar module, which is the source of the findDOMNode call.
         const toolbar = editor.getModule('toolbar');
         if (toolbar && toolbar.container) {
-          // This is the critical patch: we find the specific DOM element for the formats
-          // and manually nullify an internal reference (`_ref`). This action prevents
-          // the subsequent illegal call to findDOMNode, thus stopping the error.
+          // This patch finds the specific toolbar element and nullifies an internal
+          // reference to prevent the illegal call to findDOMNode.
           const formatsElement = toolbar.container.querySelector('.ql-formats');
           if (formatsElement) {
             (formatsElement as any)._ref = null;

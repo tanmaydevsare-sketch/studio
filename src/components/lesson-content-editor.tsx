@@ -16,7 +16,6 @@ import { HotspotLessonEditor } from './lesson-editors/hotspot-lesson-editor';
 import { FillBlanksLessonEditor } from './lesson-editors/fill-blanks-lesson-editor';
 import { WordBankLessonEditor } from './lesson-editors/word-bank-lesson-editor';
 import { NumericEntryLessonEditor } from './lesson-editors/numeric-entry-lesson-editor';
-import { WrittenLessonEditor } from './lesson-editors/written-lesson-editor';
 
 
 interface LessonContentEditorProps {
@@ -34,8 +33,6 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
         switch (lesson.type) {
             case 'video':
                 return <VideoLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
-            case 'written':
-                return <WrittenLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'quiz':
                  return (
                     <Card>

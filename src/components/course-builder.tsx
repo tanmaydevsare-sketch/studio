@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PlusCircle, GripVertical, Edit, Trash2, Video, FileText, Bot, Check, X, Layers, BookCopy, Package, ListOrdered, GitCompareArrows, MousePointerClick, HelpCircle, MessageSquareQuote, Pilcrow, Hash } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ScrollArea } from './ui/scroll-area';
 import { ModulePreview } from './module-preview';
 import { cn } from '@/lib/utils';
@@ -15,7 +15,6 @@ import { produce } from 'immer';
 
 const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementType }[] = [
     { type: 'video', label: 'Video', icon: Video },
-    { type: 'written', label: 'Written', icon: FileText },
     { type: 'quiz', label: 'Quiz', icon: HelpCircle },
     { type: 'ordering', label: 'Ordering', icon: ListOrdered },
     { type: 'matching', label: 'Matching', icon: GitCompareArrows },
@@ -52,11 +51,9 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
         if (!selectedModuleId && modules.length > 0) {
             setSelectedModuleId(modules[0].id);
         } else if (selectedModuleId && !modules.find(m => m.id === selectedModuleId)) {
-            // If the selected module was deleted, select the first one
             setSelectedModuleId(modules[0]?.id || null);
         }
     }, [modules, selectedModuleId]);
-
 
     const handleAddModule = () => {
         const newModule: Module = {
@@ -82,7 +79,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
         }
     };
 
-    const handleAddLesson = (moduleId: string, type: Lesson['type']) => {
+    const handleAddLesson = useCallback((moduleId: string, type: Lesson['type']) => {
         const lessonDetails = getLessonTypeDetails(type);
         const newLesson: Lesson = {
             id: `lesson-${Date.now()}`,
@@ -100,7 +97,8 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
         });
         
         onModulesChange(newModules);
-    };
+        onSelectLesson(newLesson);
+    }, [modules, onModulesChange, onSelectLesson]);
 
     const handleDeleteLesson = (moduleId: string, lessonId: string) => {
         const newModules = produce(modules, draft => {
@@ -130,7 +128,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
     };
 
     const saveEditing = (e?: React.MouseEvent | React.KeyboardEvent) => {
-        e?.stopPropagation(); // Prevent card click when saving
+        e?.stopPropagation();
         
         const newModules = produce(modules, draft => {
             if (editingModuleId) {

@@ -16,7 +16,7 @@ const modules = {
     [{ 'header': [1, 2, 3, false] }],
     ['bold', 'italic', 'underline', 'strike'],
     [{'list': 'ordered'}, {'list': 'bullet'}],
-    ['link'],
+    ['link', 'image', 'video'],
     ['clean']
   ],
 };
@@ -25,7 +25,7 @@ const formats = [
   'header',
   'bold', 'italic', 'underline', 'strike',
   'list', 'bullet',
-  'link'
+  'link', 'image', 'video'
 ];
 
 interface RichTextEditorProps extends ReactQuillProps {

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import type { Course, Module, Lesson } from '@/lib/types';
@@ -16,6 +15,7 @@ import { produce } from 'immer';
 
 const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementType }[] = [
     { type: 'video', label: 'Video', icon: Video },
+    { type: 'text', label: 'Text', icon: FileText },
     { type: 'quiz', label: 'Quiz', icon: HelpCircle },
     { type: 'ordering', label: 'Ordering', icon: ListOrdered },
     { type: 'matching', label: 'Matching', icon: GitCompareArrows },

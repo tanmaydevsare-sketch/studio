@@ -16,7 +16,7 @@ import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LiveVideoDialog } from '@/components/live-video-dialog';
-import { Video, PlusCircle, Tv, Calendar as CalendarIcon, Link as LinkIcon, Trash2, History, BarChart, Upload } from 'lucide-react';
+import { Video, PlusCircle, Tv, Calendar as CalendarIcon, Link as LinkIcon, Trash2, History, BarChart, Upload, Calendar } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { ScrollArea } from './ui/scroll-area';
 

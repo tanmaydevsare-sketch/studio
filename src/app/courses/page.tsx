@@ -40,6 +40,7 @@ const LEVEL_FILTERS = ['Beginner', 'Intermediate', 'Advanced'];
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: PlayCircle,
+    text: FileText,
     quiz: HelpCircle,
     roleplay: Bot,
     flashcard: BookCopy,

@@ -12,6 +12,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: PlayCircle,
+    text: FileText,
     quiz: HelpCircle,
     roleplay: Bot,
     flashcard: BookCopy,
@@ -74,6 +75,8 @@ export default function LessonPage({ params }: { params: { courseId: string, les
                         <PlayCircle className="h-16 w-16 text-white/50" />
                     </div>
                 );
+            case 'text':
+                return <div className="prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: lesson.content?.text || 'This is the text content for the lesson. It would contain detailed explanations, code snippets, and examples to help you understand the topic better. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.' }} />;
             case 'quiz':
             case 'roleplay':
             case 'flashcard':

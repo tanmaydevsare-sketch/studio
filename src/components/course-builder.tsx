@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { produce } from 'immer';
 
 const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementType }[] = [
+    { type: 'text', label: 'Text', icon: FileText },
     { type: 'video', label: 'Video', icon: Video },
     { type: 'quiz', label: 'Quiz', icon: HelpCircle },
     { type: 'ordering', label: 'Ordering', icon: ListOrdered },

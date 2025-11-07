@@ -90,7 +90,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
             title: `New ${lessonDetails.label}`,
             duration: 10,
             type: type,
-            content: {}, // Initialize with empty content object
+            content: {},
         };
         
         const newModules = produce(modules, draft => {
@@ -101,9 +101,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
         });
         
         onModulesChange(newModules);
-        const updatedModule = newModules.find(m => m.id === moduleId);
-        setSelectedModule(updatedModule || null);
-        onSelectLesson(newLesson); // Go straight to the editor
+        onSelectLesson(newLesson);
     };
 
     const handleDeleteLesson = (moduleId: string, lessonId: string) => {

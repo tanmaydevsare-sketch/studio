@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Search, SlidersHorizontal, X, LayoutGrid, List, Table as TableIcon, PlayCircle, FileText, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, HelpCircle, ChevronDown } from 'lucide-react';
+import { Search, SlidersHorizontal, X, LayoutGrid, List, Table as TableIcon, PlayCircle, Bot, BookCopy, Layers, Package, ListOrdered, GitCompareArrows, MousePointerClick, MessageSquareQuote, Pilcrow, Hash, HelpCircle, ChevronDown, FileText } from 'lucide-react';
 import type { Course, Lesson } from '@/lib/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Label } from '@/components/ui/label';
@@ -40,7 +40,6 @@ const LEVEL_FILTERS = ['Beginner', 'Intermediate', 'Advanced'];
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: PlayCircle,
-    text: FileText,
     quiz: HelpCircle,
     roleplay: Bot,
     flashcard: BookCopy,

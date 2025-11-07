@@ -11,7 +11,6 @@ import type { Lesson } from '@/lib/types';
 
 const lessonTypeIcons: Record<Lesson['type'], React.ElementType> = {
     video: PlayCircle,
-    text: FileText,
     quiz: HelpCircle,
     roleplay: Bot,
     flashcard: BookCopy,

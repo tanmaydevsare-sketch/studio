@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import type { Course } from '@/lib/types';
@@ -8,17 +7,55 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Award, Star, Trophy, PlusCircle, Trash2 } from 'lucide-react';
+import { Award, Star, Trophy, PlusCircle, Trash2, Edit } from 'lucide-react';
 import Image from 'next/image';
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
+import React from 'react';
 
 type GamificationSettings = NonNullable<Course['gamification']>;
+type Badge = GamificationSettings['badges'][0];
 
-interface GamificationEditorProps {
-    gamificationSettings?: GamificationSettings;
-    onGamificationChange: (settings: GamificationSettings) => void;
+function BadgeDialog({ badge, onSave, onOpenChange, children }: { badge: Badge, onSave: (badge: Badge) => void, onOpenChange: (open: boolean) => void, children: React.ReactNode }) {
+    const [editedBadge, setEditedBadge] = React.useState(badge);
+
+    const handleSave = () => {
+        onSave(editedBadge);
+        onOpenChange(false);
+    }
+    
+    return (
+        <Dialog onOpenChange={onOpenChange}>
+            <DialogTrigger asChild>{children}</DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Edit Badge</DialogTitle>
+                </DialogHeader>
+                 <div className="space-y-4 py-4">
+                    <Label className="space-y-2">
+                        <span>Badge Name</span>
+                        <Input value={editedBadge.name} onChange={e => setEditedBadge({...editedBadge, name: e.target.value})} />
+                    </Label>
+                    <Label className="space-y-2">
+                        <span>Description</span>
+                        <Input value={editedBadge.description} onChange={e => setEditedBadge({...editedBadge, description: e.target.value})} />
+                    </Label>
+                    <Label className="space-y-2">
+                        <span>Image URL</span>
+                        <Input value={editedBadge.imageUrl} onChange={e => setEditedBadge({...editedBadge, imageUrl: e.target.value})} />
+                    </Label>
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+                    <Button onClick={handleSave}>Save</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
 }
 
-export function GamificationEditor({ gamificationSettings, onGamificationChange }: GamificationEditorProps) {
+export function GamificationEditor({ gamificationSettings, onGamificationChange }: { gamificationSettings?: GamificationSettings; onGamificationChange: (settings: GamificationSettings) => void; }) {
+    const [editingBadge, setEditingBadge] = React.useState<Badge | null>(null);
+
     if (!gamificationSettings) return null;
 
     const handleFieldChange = (key: keyof GamificationSettings, value: any) => {
@@ -26,7 +63,7 @@ export function GamificationEditor({ gamificationSettings, onGamificationChange 
     };
     
     const handleAddBadge = () => {
-        const newBadge = {
+        const newBadge: Badge = {
             id: `badge-${Date.now()}`,
             name: "New Achievement",
             description: "A short description",
@@ -37,6 +74,10 @@ export function GamificationEditor({ gamificationSettings, onGamificationChange 
 
     const handleDeleteBadge = (badgeId: string) => {
         handleFieldChange('badges', gamificationSettings.badges.filter(b => b.id !== badgeId));
+    };
+
+    const handleSaveBadge = (updatedBadge: Badge) => {
+        handleFieldChange('badges', gamificationSettings.badges.map(b => b.id === updatedBadge.id ? updatedBadge : b));
     };
 
     return (
@@ -53,26 +94,25 @@ export function GamificationEditor({ gamificationSettings, onGamificationChange 
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <div className="flex items-center justify-between rounded-lg border p-3">
-                            <Label htmlFor="enable-points">Enable Points</Label>
+                        <Label className="flex items-center justify-between rounded-lg border p-3">
+                           <span>Enable Points</span>
                             <Switch
-                                id="enable-points"
                                 checked={gamificationSettings.pointsEnabled}
                                 onCheckedChange={(checked) => handleFieldChange('pointsEnabled', checked)}
                             />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="lesson-points" className="text-xs">Points per Lesson</Label>
-                            <Input id="lesson-points" type="number" value={gamificationSettings.pointsPerLesson} onChange={(e) => handleFieldChange('pointsPerLesson', parseInt(e.target.value) || 0)} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="quiz-points" className="text-xs">Points per Quiz</Label>
-                            <Input id="quiz-points" type="number" value={gamificationSettings.pointsPerQuiz} onChange={(e) => handleFieldChange('pointsPerQuiz', parseInt(e.target.value) || 0)} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="roleplay-points" className="text-xs">Points per Roleplay</Label>
-                            <Input id="roleplay-points" type="number" value={gamificationSettings.pointsPerRoleplay} onChange={(e) => handleFieldChange('pointsPerRoleplay', parseInt(e.target.value) || 0)} />
-                        </div>
+                        </Label>
+                        <Label className="space-y-2">
+                            <span className="text-xs">Points per Lesson</span>
+                            <Input type="number" value={gamificationSettings.pointsPerLesson} onChange={(e) => handleFieldChange('pointsPerLesson', parseInt(e.target.value) || 0)} />
+                        </Label>
+                        <Label className="space-y-2">
+                            <span className="text-xs">Points per Quiz</span>
+                            <Input type="number" value={gamificationSettings.pointsPerQuiz} onChange={(e) => handleFieldChange('pointsPerQuiz', parseInt(e.target.value) || 0)} />
+                        </Label>
+                        <Label className="space-y-2">
+                           <span className="text-xs">Points per Roleplay</span>
+                            <Input type="number" value={gamificationSettings.pointsPerRoleplay} onChange={(e) => handleFieldChange('pointsPerRoleplay', parseInt(e.target.value) || 0)} />
+                        </Label>
                     </CardContent>
                 </Card>
                  <Card>
@@ -86,14 +126,13 @@ export function GamificationEditor({ gamificationSettings, onGamificationChange 
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="flex items-center justify-between rounded-lg border p-3">
-                           <Label htmlFor="enable-leaderboard">Enable Leaderboard</Label>
+                        <Label className="flex items-center justify-between rounded-lg border p-3">
+                           <span>Enable Leaderboard</span>
                             <Switch
-                                id="enable-leaderboard"
                                 checked={gamificationSettings.leaderboardEnabled}
                                 onCheckedChange={(checked) => handleFieldChange('leaderboardEnabled', checked)}
                             />
-                        </div>
+                        </Label>
                     </CardContent>
                 </Card>
             </div>
@@ -119,7 +158,11 @@ export function GamificationEditor({ gamificationSettings, onGamificationChange 
                                     <h4 className="font-semibold">{badge.name}</h4>
                                     <p className="text-xs text-muted-foreground mb-2">{badge.description}</p>
                                     <div className="flex gap-2 mt-auto">
-                                        <Button size="sm" variant="outline">Edit</Button>
+                                        <BadgeDialog badge={badge} onSave={handleSaveBadge} onOpenChange={(open) => !open && setEditingBadge(null)}>
+                                             <Button size="sm" variant="outline" onClick={() => setEditingBadge(badge)}>
+                                                <Edit className="mr-1 h-3 w-3" /> Edit
+                                             </Button>
+                                        </BadgeDialog>
                                         <Button size="sm" variant="destructive" className="px-2 py-1 h-auto" onClick={() => handleDeleteBadge(badge.id)}><Trash2 className="h-4 w-4" /></Button>
                                     </div>
                                 </div>

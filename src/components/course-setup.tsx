@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import type { Course } from '@/lib/types';
@@ -10,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { Upload } from 'lucide-react';
-import { Dispatch, SetStateAction } from 'react';
+import React from 'react';
 
 interface CourseSetupProps {
     course: Course;
@@ -18,10 +17,19 @@ interface CourseSetupProps {
 }
 
 export function CourseSetup({ course, onCourseChange }: CourseSetupProps) {
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         onCourseChange({ [name]: value });
+    };
+    
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const newImageUrl = URL.createObjectURL(file);
+            onCourseChange({ imageUrl: newImageUrl });
+        }
     };
 
     return (
@@ -35,38 +43,35 @@ export function CourseSetup({ course, onCourseChange }: CourseSetupProps) {
             <CardContent>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-2 space-y-6">
-                        <div className="space-y-2">
-                            <Label htmlFor="title">Course Title</Label>
+                        <Label className="space-y-2">
+                            <span>Course Title</span>
                             <Input
-                                id="title"
                                 name="title"
                                 value={course.title}
                                 onChange={handleInputChange}
                                 placeholder="e.g., Mastering Next.js"
                                 className="text-lg"
                             />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="description">Course Description</Label>
+                        </Label>
+                        <Label className="space-y-2">
+                           <span>Course Description</span>
                             <Textarea
-                                id="description"
                                 name="description"
                                 value={course.description}
                                 onChange={handleInputChange}
                                 placeholder="A brief, engaging summary of what this course is about."
                                 className="min-h-[120px]"
                             />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="category">Category</Label>
+                        </Label>
+                        <Label className="space-y-2">
+                            <span>Category</span>
                             <Input
-                                id="category"
                                 name="category"
                                 value={course.category}
                                 onChange={handleInputChange}
                                 placeholder="e.g., Programming"
                             />
-                        </div>
+                        </Label>
                     </div>
                     <div className="lg:col-span-1 space-y-2">
                         <Label>Course Image</Label>
@@ -79,10 +84,17 @@ export function CourseSetup({ course, onCourseChange }: CourseSetupProps) {
                                 data-ai-hint={course.imageHint}
                             />
                         </div>
-                        <Button variant="outline" className="w-full mt-2">
+                        <Button variant="outline" className="w-full mt-2" onClick={() => fileInputRef.current?.click()}>
                             <Upload className="mr-2 h-4 w-4" />
                             Change Image
                         </Button>
+                        <Input
+                          type="file"
+                          ref={fileInputRef}
+                          onChange={handleImageChange}
+                          className="hidden"
+                          accept="image/*"
+                        />
                     </div>
                 </div>
             </CardContent>

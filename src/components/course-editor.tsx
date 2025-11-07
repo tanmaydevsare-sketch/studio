@@ -1,19 +1,17 @@
 
-
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import type { Course, Lesson, Module } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CourseSetup } from '@/components/course-setup';
 import { CourseBuilder } from '@/components/course-builder';
-import { Book, Settings, ArrowLeft, FileCheck, Award, Save } from 'lucide-react';
+import { Book, Settings, ArrowLeft, Save } from 'lucide-react';
 import { GamificationEditor } from './gamification-editor';
 import { LessonContentEditor } from './lesson-content-editor';
 import { produce } from 'immer';
-import { useDebouncedCallback } from 'use-debounce';
 
 interface CourseEditorProps {
     course: Course;
@@ -41,24 +39,8 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
     }));
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
     const [activeView, setActiveView] = useState<'tabs' | 'lessonEditor'>('tabs');
-    const [isSaving, setIsSaving] = useState(false);
     
     const isNewCourse = initialCourse.id.startsWith('new-');
-
-    const debouncedOnSave = useDebouncedCallback(() => {
-        setIsSaving(true);
-        // Here you would typically call an API to save the course
-        // For now, we just simulate a save with a timeout
-        setTimeout(() => {
-            setIsSaving(false);
-        }, 1000);
-      }, 1000);
-
-
-    useEffect(() => {
-        // Debounce the save function whenever the course state changes
-        debouncedOnSave();
-    }, [course, debouncedOnSave]);
     
     const handleCourseChange = useCallback((newCourseData: Partial<Course>) => {
         setCourse(prev => ({...prev, ...newCourseData}));
@@ -100,7 +82,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
             <DialogHeader>
                 <DialogTitle>{isNewCourse ? 'Create New Course' : `Editing: ${course.title}`}</DialogTitle>
                 <DialogDescription>
-                  {isNewCourse ? 'Configure your new course. All changes are saved automatically.' : 'Modify your course details, structure, and settings. Changes are saved automatically.'}
+                  {isNewCourse ? 'Configure your new course. Click "Create Course" to save.' : 'Modify your course details, structure, and settings.'}
                 </DialogDescription>
             </DialogHeader>
             <div className="flex-grow min-h-0 py-4">
@@ -116,7 +98,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                                 Structure & Content
                             </TabsTrigger>
                             <TabsTrigger value="rewards">
-                                <Award className="mr-2 h-4 w-4" />
+                                <Settings className="mr-2 h-4 w-4" />
                                 Rewards
                             </TabsTrigger>
                         </TabsList>
@@ -165,10 +147,7 @@ export function CourseEditor({ course: initialCourse, onSave, onClose }: CourseE
                 )}
             </div>
 
-            <div className="flex-shrink-0 border-t pt-4 flex justify-between items-center">
-                 <div className="text-sm text-muted-foreground">
-                    {isSaving && 'Saving...'}
-                </div>
+            <div className="flex-shrink-0 border-t pt-4 flex justify-end items-center">
                 <div className="flex gap-2">
                     <Button variant="secondary" onClick={onClose}>Cancel</Button>
                     <Button onClick={handleSaveAndClose}>

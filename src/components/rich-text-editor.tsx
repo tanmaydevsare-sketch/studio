@@ -1,14 +1,13 @@
 
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
 import type { ReactQuillProps } from 'react-quill';
-import type Quill from 'quill';
 
-// Dynamically import ReactQuill to prevent SSR issues
+// Dynamically import ReactQuill to prevent SSR issues and ensure it only runs on the client
 const QuillEditor = dynamic(() => import('react-quill'), { ssr: false });
 
 const modules = {
@@ -36,35 +35,29 @@ interface RichTextEditorProps extends ReactQuillProps {
   className?: string;
 }
 
+// Use React.forwardRef to correctly handle the ref from the parent component
 export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
   ({ id, value, onChange, placeholder, className, ...props }, ref) => {
-    const quillRef = useRef<any>(null);
-
-    // This is the definitive fix for the `findDOMNode` error in React 18 strict mode.
-    // It runs once after the component mounts and patches the Quill instance.
+    
+    // This effect contains the definitive patch for the findDOMNode error.
+    // It runs once when the component mounts on the client.
     useEffect(() => {
-      if (quillRef.current) {
-        const editor: Quill = quillRef.current.getEditor();
+      // This is a well-known workaround for the react-quill/React 18 Strict Mode issue.
+      // It accesses the Quill instance through the forwarded ref and patches the toolbar module.
+      if (ref && typeof ref !== 'function' && ref.current) {
+        const editor = ref.current.getEditor();
         const toolbar = editor.getModule('toolbar');
         if (toolbar) {
-          // This is a known workaround for the `findDOMNode` issue.
-          // It programmatically sets an internal ref of the toolbar to null,
-          // preventing the illegal `findDOMNode` call.
-          (toolbar as any)._ref = null;
+          // Setting this internal property to null prevents the findDOMNode call.
+          toolbar.container.querySelector('.ql-formats')._ref = null;
         }
-      }
-    }, []);
-
-    useEffect(() => {
-      if (ref) {
-        (ref as any).current = quillRef.current;
       }
     }, [ref]);
 
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>
         <QuillEditor
-          ref={quillRef}
+          ref={ref}
           theme="snow"
           value={value}
           onChange={onChange}

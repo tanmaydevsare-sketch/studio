@@ -16,7 +16,6 @@ import { produce } from 'immer';
 
 const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementType }[] = [
     { type: 'video', label: 'Video', icon: Video },
-    { type: 'text', label: 'Text', icon: FileText },
     { type: 'quiz', label: 'Quiz', icon: HelpCircle },
     { type: 'ordering', label: 'Ordering', icon: ListOrdered },
     { type: 'matching', label: 'Matching', icon: GitCompareArrows },
@@ -31,7 +30,7 @@ const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementTyp
 ];
 
 const getLessonTypeDetails = (type: Lesson['type']) => {
-    return lessonTypes.find(t => t.type === type) || { type: 'text', label: 'Text', icon: FileText };
+    return lessonTypes.find(t => t.type === type) || { type: 'video', label: 'Video', icon: Video };
 }
 
 interface CourseBuilderProps {
@@ -45,7 +44,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
     const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
     const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
     const [editingValue, setEditingValue] = useState('');
-    const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
+    const [selectedModuleId, setSelectedModuleId] = useState<string | null>(modules[0]?.id || null);
     
     const selectedModule = modules.find(m => m.id === selectedModuleId) || modules[0] || null;
 

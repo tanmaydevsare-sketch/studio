@@ -243,6 +243,7 @@ export default function MyWebsitePage() {
                                             <div className="space-y-1"><Label htmlFor={`fo-title-${index}`} className="text-xs">Publication/Company</Label><Input id={`fo-title-${index}`} value={f.title} onChange={(e) => handleDynamicListChange('featuredOn', f.id, 'title', e.target.value)} /></div>
                                             <div className="space-y-1"><Label htmlFor={`fo-url-${index}`} className="text-xs">URL</Label><Input id={`fo-url-${index}`} value={f.url} onChange={(e) => handleDynamicListChange('featuredOn', f.id, 'url', e.target.value)} /></div>
                                             <div className="space-y-1"><Label htmlFor={`fo-img-${index}`} className="text-xs">Logo URL</Label><Input id={`fo-img-${index}`} value={f.imageUrl || ''} onChange={(e) => handleDynamicListChange('featuredOn', f.id, 'imageUrl', e.target.value)} /></div>
+                                             <div className="space-y-1"><Label htmlFor={`fo-hint-${index}`} className="text-xs">Image Hint</Label><Input id={`fo-hint-${index}`} value={f.imageHint || ''} onChange={(e) => handleDynamicListChange('featuredOn', f.id, 'imageHint', e.target.value)} /></div>
                                         </div>
                                     ))}
                                     <Button variant="outline" className="w-full" onClick={() => addDynamicListItem('featuredOn')}><PlusCircle className="mr-2 h-4 w-4" />Add Publication</Button>

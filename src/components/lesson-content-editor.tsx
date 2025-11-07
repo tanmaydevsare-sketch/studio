@@ -4,7 +4,6 @@
 
 import type { Lesson } from '@/lib/types';
 import { VideoLessonEditor } from './lesson-editors/video-lesson-editor';
-import { TextLessonEditor } from './lesson-editors/text-lesson-editor';
 import { RoleplayLessonEditor } from './lesson-editors/roleplay-lesson-editor';
 import { FlashcardLessonEditor } from './lesson-editors/flashcard-lesson-editor';
 import { DragDropLessonEditor } from './lesson-editors/drag-drop-lesson-editor';
@@ -17,6 +16,7 @@ import { HotspotLessonEditor } from './lesson-editors/hotspot-lesson-editor';
 import { FillBlanksLessonEditor } from './lesson-editors/fill-blanks-lesson-editor';
 import { WordBankLessonEditor } from './lesson-editors/word-bank-lesson-editor';
 import { NumericEntryLessonEditor } from './lesson-editors/numeric-entry-lesson-editor';
+import { WrittenLessonEditor } from './lesson-editors/written-lesson-editor';
 
 
 interface LessonContentEditorProps {
@@ -34,8 +34,8 @@ export function LessonContentEditor({ lesson, onLessonUpdate }: LessonContentEdi
         switch (lesson.type) {
             case 'video':
                 return <VideoLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
-            case 'text':
-                return <TextLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
+            case 'written':
+                return <WrittenLessonEditor content={lesson.content} onContentChange={handleContentChange} />;
             case 'quiz':
                  return (
                     <Card>

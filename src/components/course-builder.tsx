@@ -15,7 +15,7 @@ import { produce } from 'immer';
 
 const lessonTypes: { type: Lesson['type']; label: string; icon: React.ElementType }[] = [
     { type: 'video', label: 'Video', icon: Video },
-    { type: 'text', label: 'Text', icon: FileText },
+    { type: 'written', label: 'Written', icon: FileText },
     { type: 'quiz', label: 'Quiz', icon: HelpCircle },
     { type: 'ordering', label: 'Ordering', icon: ListOrdered },
     { type: 'matching', label: 'Matching', icon: GitCompareArrows },
@@ -46,7 +46,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
     const [editingValue, setEditingValue] = useState('');
     const [selectedModuleId, setSelectedModuleId] = useState<string | null>(modules[0]?.id || null);
     
-    const selectedModule = modules.find(m => m.id === selectedModuleId) || modules[0] || null;
+    const selectedModule = modules.find(m => m.id === selectedModuleId);
 
     useEffect(() => {
         if (!selectedModuleId && modules.length > 0) {
@@ -100,7 +100,6 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
         });
         
         onModulesChange(newModules);
-        onSelectLesson(newLesson);
     };
 
     const handleDeleteLesson = (moduleId: string, lessonId: string) => {

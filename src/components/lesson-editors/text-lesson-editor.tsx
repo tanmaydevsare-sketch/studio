@@ -3,8 +3,12 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Label } from "../ui/label";
-import { RichTextEditor } from '../rich-text-editor';
+import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css';
+
+// Dynamically import ReactQuill to prevent SSR issues
+const RichTextEditor = dynamic(() => import('../rich-text-editor').then(mod => mod.RichTextEditor), { ssr: false });
+
 
 interface TextLessonEditorProps {
     content: any;

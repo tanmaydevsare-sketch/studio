@@ -89,7 +89,7 @@ export function TemplateModern({ data }: TemplateProps) {
                         <div className="flex justify-center items-center gap-8 flex-wrap">
                             {featuredOn.map(f => (
                                 <Link key={f.id} href={f.url} target="_blank" rel="noopener noreferrer">
-                                     {f.imageUrl && <Image src={f.imageUrl} alt={f.title} width={150} height={40} className="object-contain contrast-0 brightness-200" />}
+                                     {f.imageUrl && <Image src={f.imageUrl} alt={f.title} width={150} height={40} className="object-contain contrast-0 brightness-200" data-ai-hint={f.imageHint || ''} />}
                                 </Link>
                             ))}
                         </div>

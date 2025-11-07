@@ -26,9 +26,8 @@ export function TextLessonEditor({ content, onContentChange }: TextLessonEditorP
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="space-y-2">
-                    <Label htmlFor="text-content">Lesson Content</Label>
+                    <Label>Lesson Content</Label>
                     <RichTextEditor
-                        id="text-content"
                         placeholder="Write your lesson content here..."
                         value={textContent}
                         onChange={handleTextChange}

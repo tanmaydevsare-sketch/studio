@@ -45,18 +45,18 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
     const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
     const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
     const [editingValue, setEditingValue] = useState('');
-    const [selectedModule, setSelectedModule] = useState<Module | null>(null);
+    const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
+    
+    const selectedModule = modules.find(m => m.id === selectedModuleId) || modules[0] || null;
 
     useEffect(() => {
-        if (modules.length > 0 && !selectedModule) {
-            setSelectedModule(modules[0]);
-        } else if (selectedModule) {
-            const stillExists = modules.find(m => m.id === selectedModule.id);
-            setSelectedModule(stillExists || modules[0] || null);
-        } else {
-            setSelectedModule(modules[0] || null);
+        if (!selectedModuleId && modules.length > 0) {
+            setSelectedModuleId(modules[0].id);
+        } else if (selectedModuleId && !modules.find(m => m.id === selectedModuleId)) {
+            // If the selected module was deleted, select the first one
+            setSelectedModuleId(modules[0]?.id || null);
         }
-    }, [modules, selectedModule]);
+    }, [modules, selectedModuleId]);
 
 
     const handleAddModule = () => {
@@ -67,7 +67,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
         };
         const newModules = [...modules, newModule];
         onModulesChange(newModules);
-        setSelectedModule(newModule);
+        setSelectedModuleId(newModule.id);
     };
     
     const handleDeleteModule = (moduleId: string) => {
@@ -78,8 +78,8 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
             }
         });
         onModulesChange(newModules);
-        if (selectedModule?.id === moduleId) {
-            setSelectedModule(newModules[0] || null);
+        if (selectedModuleId === moduleId) {
+            setSelectedModuleId(newModules[0]?.id || null);
         }
     };
 
@@ -112,10 +112,6 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
             }
         });
         onModulesChange(newModules);
-        const updatedModule = newModules.find(m => m.id === moduleId);
-        if (updatedModule) {
-            setSelectedModule(updatedModule);
-        }
     };
 
     const startEditing = (type: 'module' | 'lesson', id: string, currentTitle: string) => {
@@ -154,22 +150,12 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
         });
         
         onModulesChange(newModules);
-        
-        if (editingModuleId) {
-            const updatedModule = newModules.find(m => m.id === editingModuleId);
-            if (updatedModule) setSelectedModule(updatedModule);
-        } else if (selectedModule) {
-            const updatedSelectedModule = newModules.find(m => m.id === selectedModule.id);
-            if (updatedSelectedModule) setSelectedModule(updatedSelectedModule);
-        }
-
-
         cancelEditing();
     };
     
     const handleModuleSelect = (module: Module) => {
         if (editingModuleId !== module.id) {
-            setSelectedModule(module);
+            setSelectedModuleId(module.id);
         }
     }
 
@@ -183,7 +169,7 @@ export function CourseBuilder({ course, onSelectLesson, onModulesChange }: Cours
                                 key={module.id} 
                                 className={cn(
                                     "bg-muted/30 cursor-pointer relative",
-                                    selectedModule?.id === module.id && 'border-primary shadow-lg'
+                                    selectedModuleId === module.id && 'border-primary shadow-lg'
                                 )}
                                 onClick={() => handleModuleSelect(module)}
                             >

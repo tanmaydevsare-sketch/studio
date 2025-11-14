@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -91,7 +90,7 @@ export default function LoginPage() {
                     <div className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="role">Select Your Role (for Demo)</Label>
-                             <Select onValueChange={handleRoleChange}>
+                             <Select onValueChange={handleRoleChange} value={selectedRole}>
                                 <SelectTrigger id="role" className="w-full">
                                     <SelectValue placeholder="Select a role to autofill demo creds..." />
                                 </SelectTrigger>

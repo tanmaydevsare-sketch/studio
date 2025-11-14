@@ -1,4 +1,3 @@
-
 'use client';
 
 import { SupportContent } from '@/components/support-content';

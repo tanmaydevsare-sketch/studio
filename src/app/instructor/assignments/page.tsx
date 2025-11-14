@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React from 'react';
@@ -179,14 +178,16 @@ export default function AssignmentsPage() {
             </Dialog>
 
             <Dialog open={isGradingDialogOpen} onOpenChange={setGradingDialogOpen}>
-                {gradingSubmission && (
-                     <GradingDialog 
-                        student={gradingSubmission.student} 
-                        assignment={gradingSubmission.assignment} 
-                        submission={gradingSubmission.submission}
-                        onOpenChange={setGradingDialogOpen}
-                    />
-                )}
+                <DialogContent>
+                    {gradingSubmission && (
+                        <GradingDialog 
+                            student={gradingSubmission.student} 
+                            assignment={gradingSubmission.assignment} 
+                            submission={gradingSubmission.submission}
+                            onOpenChange={setGradingDialogOpen}
+                        />
+                    )}
+                </DialogContent>
             </Dialog>
         </div>
     );

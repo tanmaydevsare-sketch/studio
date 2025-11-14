@@ -1,14 +1,21 @@
 
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
 import type { ReactQuillProps } from 'react-quill';
 
 // QuillEditor must be dynamically imported with ssr: false
-const QuillEditor = dynamic(() => import('react-quill'), { ssr: false });
+const QuillEditor = dynamic(
+  async () => {
+    const { default: RQ } = await import('react-quill');
+    // The forwardRef is important to get the Quill instance.
+    return ({ forwardedRef, ...props }: { forwardedRef: React.Ref<any>; } & ReactQuillProps) => <RQ ref={forwardedRef} {...props} />;
+  },
+  { ssr: false }
+);
 
 const modules = {
   toolbar: [
@@ -39,34 +46,30 @@ interface RichTextEditorProps extends ReactQuillProps {
 export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
   ({ id, value, onChange, placeholder, className, ...props }, ref) => {
     
-    // Internal ref to manage the Quill instance
-    const internalRef = useRef<any>();
-
     // This is the definitive patch for the findDOMNode error.
     useEffect(() => {
-        // Use the forwarded ref if it exists, otherwise use the internal ref.
-        const currentRef = (ref && (ref as any).current) ? (ref as any) : internalRef;
+      // The ref is forwarded from this component to the dynamic QuillEditor.
+      const currentRef = ref as React.RefObject<any>;
 
-        if (currentRef && currentRef.current) {
-            const editor = currentRef.current.getEditor();
-            const toolbar = editor.getModule('toolbar');
-            
-            // This is the critical part: find the specific toolbar element 
-            // and nullify an internal reference to prevent the illegal call to findDOMNode.
-            if (toolbar && toolbar.container) {
-                const formatsElement = toolbar.container.querySelector('.ql-formats');
-                if (formatsElement) {
-                    (formatsElement as any)._ref = null;
-                }
-            }
+      if (currentRef && currentRef.current) {
+        const editor = currentRef.current.getEditor();
+        const toolbar = editor.getModule('toolbar');
+        
+        // This is the critical part: find the specific toolbar element 
+        // and nullify an internal reference to prevent the illegal call to findDOMNode.
+        if (toolbar && toolbar.container) {
+          const formatsElement = toolbar.container.querySelector('.ql-formats');
+          if (formatsElement) {
+            (formatsElement as any)._ref = null;
+          }
         }
+      }
     }, [ref]);
 
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>
         <QuillEditor
-          // Assign the ref here
-          ref={ref || internalRef}
+          forwardedRef={ref}
           theme="snow"
           value={value}
           onChange={onChange}

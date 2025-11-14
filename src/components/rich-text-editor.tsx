@@ -6,13 +6,14 @@ import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
 import type { ReactQuillProps } from 'react-quill';
 
-// The dynamic import with ssr: false is the first critical step.
+// This is the correct, multi-step pattern to make react-quill work with React 18+ and Next.js.
+// 1. Dynamic import with ssr: false.
 const QuillEditor = dynamic(
   async () => {
     const { default: RQ } = await import('react-quill');
     
-    // This wrapper component is necessary to forward the ref correctly.
-    // It receives the ref from React.forwardRef and passes it to the underlying ReactQuill component.
+    // 2. A wrapper component that receives the forwarded ref.
+    // This is necessary because the dynamic import needs a component to render.
     const QuillWrapper = ({ forwardedRef, ...props }: { forwardedRef: React.Ref<any> } & ReactQuillProps) => {
         return <RQ ref={forwardedRef} {...props} />;
     };
@@ -47,20 +48,21 @@ interface RichTextEditorProps extends ReactQuillProps {
   className?: string;
 }
 
-// React.forwardRef is the second critical step to get the ref object.
+// 3. React.forwardRef to correctly handle the ref.
 export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
     ({ id, value, onChange, placeholder, className, ...props }, ref) => {
   const internalRef = useRef<any>(null);
-
-  // This useEffect hook is the third and final critical step: the patch itself.
+  
+  // This useEffect hook is the patch. It runs once on the client after the component mounts.
   useEffect(() => {
+    // We use the forwarded ref if it exists, otherwise the internal one.
     const currentRef = ref ? (ref as React.RefObject<any>) : internalRef;
     if (currentRef?.current) {
       const editor = currentRef.current.getEditor();
       const toolbar = editor.getModule('toolbar');
 
-      // This is the core of the patch. It finds the toolbar's DOM container
-      // and manually sets a property to null to prevent the findDOMNode call.
+      // This is the core of the patch. It prevents an internal error in react-quill
+      // by ensuring a specific DOM reference within the toolbar is null.
       if (toolbar && toolbar.container) {
           (toolbar.container as any)._ref = null;
       }
@@ -70,7 +72,7 @@ export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
   return (
     <div className={cn("rounded-md border-input bg-background", className)}>
       <QuillEditor
-        // Assign the forwarded ref or the internal ref to the dynamically imported component
+        // Assign the forwarded ref or the internal ref to the dynamically imported component.
         forwardedRef={ref || internalRef}
         theme="snow"
         value={value}

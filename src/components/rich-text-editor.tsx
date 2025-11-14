@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useRef } from 'react';
@@ -6,23 +7,17 @@ import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
 import type { ReactQuillProps } from 'react-quill';
 
-// This is the correct, multi-step pattern to make react-quill work with React 18+ and Next.js.
-// 1. Dynamic import with ssr: false.
 const QuillEditor = dynamic(
   async () => {
     const { default: RQ } = await import('react-quill');
 
-    // 2. A wrapper component that receives the forwarded ref.
     const QuillWrapper = ({ forwardedRef, ...props }: { forwardedRef: React.Ref<any> } & ReactQuillProps) => {
-        // This useEffect hook is the critical patch.
         useEffect(() => {
             if (forwardedRef && typeof forwardedRef !== 'function') {
                 const editor = forwardedRef.current?.getEditor();
                 if (editor) {
                     const toolbar = editor.getModule('toolbar');
-                    // This is the specific patch that prevents the findDOMNode error.
-                    // It must be applied to the toolbar's container's internal ref.
-                    if (toolbar?.container) {
+                     if (toolbar?.container) {
                         (toolbar.container as any)._ref = null;
                     }
                 }
@@ -62,7 +57,6 @@ interface RichTextEditorProps extends ReactQuillProps {
   className?: string;
 }
 
-// 3. React.forwardRef to correctly handle the ref.
 export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
     ({ id, value, onChange, placeholder, className, ...props }, ref) => {
       const internalRef = useRef<any>();

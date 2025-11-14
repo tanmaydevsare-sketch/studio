@@ -178,7 +178,7 @@ export default function AssignmentsPage() {
             </Dialog>
 
             <Dialog open={isGradingDialogOpen} onOpenChange={setGradingDialogOpen}>
-                <DialogContent>
+                <DialogContent className="max-w-4xl h-[80vh]">
                     {gradingSubmission && (
                         <GradingDialog 
                             student={gradingSubmission.student} 

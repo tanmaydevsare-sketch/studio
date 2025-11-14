@@ -275,7 +275,9 @@ export function AppHeader() {
     {isStaff && (
       <>
         <Dialog open={isProfileOpen} onOpenChange={setProfileOpen}>
-          <ProfileContent />
+            <DialogContent>
+                <ProfileContent />
+            </DialogContent>
         </Dialog>
         <Dialog open={isSettingsOpen} onOpenChange={setSettingsOpen}>
             <DialogContent>

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -130,6 +130,7 @@ function ArticleEditorDialog({ article, onSave, onClose }: { article: Article | 
     const [title, setTitle] = React.useState(article?.title || '');
     const [category, setCategory] = React.useState(article?.category || '');
     const [content, setContent] = React.useState(article?.content || '');
+    const quillRef = React.useRef(null);
 
     const handleSave = () => {
         const articleData: Article = {
@@ -162,7 +163,7 @@ function ArticleEditorDialog({ article, onSave, onClose }: { article: Article | 
             </div>
             <div className="space-y-2 flex-grow flex flex-col min-h-0">
               <Label>Content</Label>
-              <RichTextEditor value={content} onChange={setContent} className="flex-grow" />
+              <RichTextEditor ref={quillRef} value={content} onChange={setContent} className="flex-grow" />
             </div>
           </div>
           <DialogFooter className="mt-auto pt-4 border-t">

@@ -6,12 +6,18 @@ import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
 import type { ReactQuillProps } from 'react-quill';
 
-// Dynamically import ReactQuill to prevent SSR issues
+// The dynamic import with ssr: false is the first critical step.
 const QuillEditor = dynamic(
   async () => {
     const { default: RQ } = await import('react-quill');
-    // The forwardRef is essential to get the Quill instance
-    return ({ forwardedRef, ...props }: { forwardedRef: React.Ref<any> } & ReactQuillProps) => <RQ ref={forwardedRef} {...props} />;
+    
+    // This wrapper component is necessary to forward the ref correctly.
+    // It receives the ref from React.forwardRef and passes it to the underlying ReactQuill component.
+    const QuillWrapper = ({ forwardedRef, ...props }: { forwardedRef: React.Ref<any> } & ReactQuillProps) => {
+        return <RQ ref={forwardedRef} {...props} />;
+    };
+    QuillWrapper.displayName = 'QuillWrapper';
+    return QuillWrapper;
   },
   { ssr: false }
 );
@@ -41,31 +47,31 @@ interface RichTextEditorProps extends ReactQuillProps {
   className?: string;
 }
 
-export const RichTextEditor = ({ id, value, onChange, placeholder, className, ...props }: RichTextEditorProps) => {
-  const quillRef = useRef<any>(null);
+// React.forwardRef is the second critical step to get the ref object.
+export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
+    ({ id, value, onChange, placeholder, className, ...props }, ref) => {
+  const internalRef = useRef<any>(null);
 
+  // This useEffect hook is the third and final critical step: the patch itself.
   useEffect(() => {
-    // This is the definitive patch for the findDOMNode error.
-    // It must run after the component has mounted on the client.
-    if (quillRef.current) {
-      const editor = quillRef.current.getEditor();
+    const currentRef = ref ? (ref as React.RefObject<any>) : internalRef;
+    if (currentRef?.current) {
+      const editor = currentRef.current.getEditor();
       const toolbar = editor.getModule('toolbar');
-      
-      // This is the critical part: find the specific toolbar element 
-      // and nullify an internal reference to prevent the illegal call to findDOMNode.
+
+      // This is the core of the patch. It finds the toolbar's DOM container
+      // and manually sets a property to null to prevent the findDOMNode call.
       if (toolbar && toolbar.container) {
-        const formatsElement = toolbar.container.querySelector('.ql-formats');
-        if (formatsElement) {
-          (formatsElement as any)._ref = null;
-        }
+          (toolbar.container as any)._ref = null;
       }
     }
-  }, []);
+  }, [ref]);
 
   return (
     <div className={cn("rounded-md border-input bg-background", className)}>
       <QuillEditor
-        forwardedRef={quillRef}
+        // Assign the forwarded ref or the internal ref to the dynamically imported component
+        forwardedRef={ref || internalRef}
         theme="snow"
         value={value}
         onChange={onChange}
@@ -77,6 +83,6 @@ export const RichTextEditor = ({ id, value, onChange, placeholder, className, ..
       />
     </div>
   );
-};
+});
 
 RichTextEditor.displayName = 'RichTextEditor';

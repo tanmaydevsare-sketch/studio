@@ -11,13 +11,10 @@ import type { ReactQuillProps } from 'react-quill';
 const QuillEditor = dynamic(
   async () => {
     const { default: RQ } = await import('react-quill');
-    const QuillWrapper = ({ forwardedRef, ...props }: { forwardedRef: React.Ref<any> } & ReactQuillProps) => <RQ ref={forwardedRef} {...props} />;
-    QuillWrapper.displayName = 'QuillWrapper';
-    return QuillWrapper;
+    // The forwardRef is essential to get the Quill instance
+    return ({ forwardedRef, ...props }: { forwardedRef: React.Ref<any> } & ReactQuillProps) => <RQ ref={forwardedRef} {...props} />;
   },
-  {
-    ssr: false,
-  }
+  { ssr: false }
 );
 
 const modules = {
@@ -45,15 +42,13 @@ interface RichTextEditorProps extends ReactQuillProps {
   className?: string;
 }
 
-export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
-    ({ id, value, onChange, placeholder, className, ...props }, ref) => {
-      const internalRef = useRef<any>();
+export function RichTextEditor({ id, value, onChange, placeholder, className, ...props }: RichTextEditorProps) {
+    const quillRef = useRef<any>(null);
 
-      useEffect(() => {
+    useEffect(() => {
         // This is the patch to prevent the findDOMNode error.
-        const currentRef = ref || internalRef;
-        if (currentRef && currentRef.current) {
-          const editor = currentRef.current.getEditor();
+        if (quillRef.current) {
+          const editor = quillRef.current.getEditor();
           if (editor && editor.getModule('toolbar')) {
             const toolbar = editor.getModule('toolbar');
             // This is the critical part of the fix.
@@ -62,23 +57,21 @@ export const RichTextEditor = React.forwardRef<any, RichTextEditorProps>(
             }
           }
         }
-      }, [ref]);
+    }, []);
 
-      return (
-        <div className={cn("rounded-md border-input bg-background", className)}>
-          <QuillEditor
-            forwardedRef={ref || internalRef}
-            theme="snow"
-            value={value}
-            onChange={onChange}
-            modules={modules}
-            formats={formats}
-            placeholder={placeholder}
-            id={id}
-            {...props}
-          />
-        </div>
-      );
-});
-
-RichTextEditor.displayName = 'RichTextEditor';
+    return (
+      <div className={cn("rounded-md border-input bg-background", className)}>
+        <QuillEditor
+          forwardedRef={quillRef}
+          theme="snow"
+          value={value}
+          onChange={onChange}
+          modules={modules}
+          formats={formats}
+          placeholder={placeholder}
+          id={id}
+          {...props}
+        />
+      </div>
+    );
+}

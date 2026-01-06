@@ -168,26 +168,24 @@ export default function AssignmentsPage() {
             </Card>
 
             <Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
-                <DialogContent>
-                   <AssignmentEditor 
-                        assignment={selectedAssignment}
-                        onSave={handleSaveAssignment}
-                        onClose={() => setIsEditorOpen(false)}
-                   />
-                </DialogContent>
+              <DialogContent>
+                <AssignmentEditor 
+                      assignment={selectedAssignment}
+                      onSave={handleSaveAssignment}
+                      onClose={() => setIsEditorOpen(false)}
+                />
+              </DialogContent>
             </Dialog>
 
             <Dialog open={isGradingDialogOpen} onOpenChange={setGradingDialogOpen}>
-                <DialogContent className="max-w-4xl h-[80vh]">
-                    {gradingSubmission && (
-                        <GradingDialog 
-                            student={gradingSubmission.student} 
-                            assignment={gradingSubmission.assignment} 
-                            submission={gradingSubmission.submission}
-                            onOpenChange={setGradingDialogOpen}
-                        />
-                    )}
-                </DialogContent>
+                {gradingSubmission && (
+                     <GradingDialog 
+                        student={gradingSubmission.student} 
+                        assignment={gradingSubmission.assignment} 
+                        submission={gradingSubmission.submission}
+                        onOpenChange={setGradingDialogOpen}
+                    />
+                )}
             </Dialog>
         </div>
     );

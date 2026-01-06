@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
@@ -11,10 +11,14 @@ import type { ReactQuillProps } from 'react-quill';
 const QuillEditor = dynamic(
   async () => {
     const { default: RQ } = await import('react-quill');
+
     // The forwardRef is essential to get the Quill instance
+    // eslint-disable-next-line react/display-name
     return ({ forwardedRef, ...props }: { forwardedRef: React.Ref<any> } & ReactQuillProps) => <RQ ref={forwardedRef} {...props} />;
   },
-  { ssr: false }
+  {
+    ssr: false,
+  }
 );
 
 const modules = {
@@ -44,20 +48,6 @@ interface RichTextEditorProps extends ReactQuillProps {
 
 export function RichTextEditor({ id, value, onChange, placeholder, className, ...props }: RichTextEditorProps) {
     const quillRef = useRef<any>(null);
-
-    useEffect(() => {
-        // This is the patch to prevent the findDOMNode error.
-        if (quillRef.current) {
-          const editor = quillRef.current.getEditor();
-          if (editor && editor.getModule('toolbar')) {
-            const toolbar = editor.getModule('toolbar');
-            // This is the critical part of the fix.
-            if (toolbar.container) {
-                (toolbar.container as any)._ref = null;
-            }
-          }
-        }
-    }, []);
 
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>

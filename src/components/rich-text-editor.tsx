@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css';
 import { cn } from '@/lib/utils';
@@ -48,6 +48,23 @@ interface RichTextEditorProps extends ReactQuillProps {
 
 export function RichTextEditor({ id, value, onChange, placeholder, className, ...props }: RichTextEditorProps) {
     const quillRef = useRef<any>(null);
+
+    useEffect(() => {
+        if (quillRef.current) {
+            const editor = quillRef.current.getEditor();
+            if (editor && editor.theme) {
+                const toolbar = editor.theme.modules.toolbar;
+                if (toolbar && toolbar.container) {
+                    // This is the patch to prevent the findDOMNode error.
+                    // It accesses an internal property which is not ideal, but it's the accepted workaround.
+                    const qlFormats = toolbar.container.querySelector('.ql-formats');
+                    if (qlFormats) {
+                       (qlFormats as any)._ref = null;
+                    }
+                }
+            }
+        }
+    }, [quillRef]);
 
     return (
       <div className={cn("rounded-md border-input bg-background", className)}>

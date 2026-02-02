@@ -1,7 +1,7 @@
 
 'use client';
 
-import { BarChart as BarChartIcon, BookOpen, DollarSign, Users, CheckCircle, Activity, ArrowRight, Download, LineChart as LineChartIcon } from 'lucide-react';
+import { BarChart as BarChartIcon, BookOpen, DollarSign, Users, CheckCircle, Activity, ArrowRight, Download, LineChart as LineChartIcon, ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -68,6 +68,19 @@ export default function AdminDashboardPage() {
                 </p>
             </div>
             
+            <Card className="bg-primary/10 border-primary/20">
+                <CardHeader className="flex flex-row items-center gap-4">
+                    <Download className="h-8 w-8 text-primary flex-shrink-0" />
+                    <div>
+                        <CardTitle>Export Your Project</CardTitle>
+                        <CardDescription className="mt-1 text-primary/80">
+                            You can download all your project files at any time. Look for the "Download Code" button in the file explorer toolbar to your left.
+                        </CardDescription>
+                    </div>
+                    <ArrowLeft className="h-10 w-10 text-primary ml-auto hidden md:block" />
+                </CardHeader>
+            </Card>
+
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {stats.map(stat => (
                     <Card key={stat.title}>
